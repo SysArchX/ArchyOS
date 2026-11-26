@@ -1,0 +1,28 @@
+[Unit]
+Description=ArchyOS graphical shell
+Documentation=file:/opt/archyos/packaging/archyos-session
+After=local-fs.target systemd-user-sessions.service NetworkManager.service bluetooth.service
+Wants=NetworkManager.service bluetooth.service
+Conflicts=getty@tty1.service
+ConditionPathExists=/opt/archyos/main.py
+
+[Service]
+Type=simple
+TTYPath=/dev/tty1
+StandardInput=tty
+StandardOutput=journal
+StandardError=journal
+Environment=HOME=/root
+Environment=XDG_RUNTIME_DIR=/run/archyos
+Environment=QT_QUICK_CONTROLS_STYLE=Basic
+Environment=QT_ENABLE_HIGHDPI_SCALING=0
+ExecStartPre=/usr/bin/mkdir -p /run/archyos
+ExecStartPre=/usr/bin/chmod 700 /run/archyos
+ExecStart=/usr/local/bin/archyos-session
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=10
+KillMode=mixed
+
+[Install]
+WantedBy=multi-user.target

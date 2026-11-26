@@ -1,0 +1,8 @@
+{
+  "id": "energy",
+  "name": "Energia",
+  "icon": "power",
+  "tint": "#FF453A",
+  "source": "apps/Energia.qml",
+  "category": "ArchyOS"
+}

@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# ArchyOS first boot: grow the root partition and its filesystem to the
+# full capacity of the SD card or USB drive. Safe to run on every boot.
+set -euo pipefail
+
+log() { printf 'archyos-growfs: %s\n' "$*"; }
+
+ROOT_SRC="$(findmnt -n -o SOURCE /)"
+ROOT_DEV="$(readlink -f "$ROOT_SRC")"
+DISK_NAME="$(lsblk -no PKNAME "$ROOT_DEV" 2>/dev/null | head -n 1)"
+if [ -z "$DISK_NAME" ]; then
+    log "root device $ROOT_DEV is not a partition, nothing to grow"
+    exit 0
+fi
+
+DISK="/dev/$DISK_NAME"
+PART_NAME="$(basename "$ROOT_DEV")"
+PART_NUM="$(cat "/sys/class/block/$PART_NAME/partition" 2>/dev/null || true)"
+if [ -z "$PART_NUM" ]; then
+    log "cannot read partition number of $ROOT_DEV"
+    exit 0
+fi
+
+LAST_PART="$(parted -sm "$DISK" print 2>/dev/null \
+    | awk -F: '/^[0-9]+:/ { n = $1 } END { print n }')"
+if [ "$PART_NUM" != "$LAST_PART" ]; then
+    log "root is partition $PART_NUM, last partition is $LAST_PART, skipping"
+    exit 0
+fi
+
+log "growing $DISK partition $PART_NUM"
+growpart "$DISK" "$PART_NUM" || true
+partprobe "$DISK" 2>/dev/null || true
+udevadm settle 2>/dev/null || true
+
+log "resizing filesystem on $ROOT_DEV"
+resize2fs "$ROOT_DEV"
+log "done: $(df -h / | awk 'NR == 2 { print $2 " total" }')"

@@ -1,0 +1,217 @@
+import QtQuick
+import "../ui"
+
+// iOS 18 Energia: brightness, volume, thermal state and power actions.
+Item {
+    id: energy
+    objectName: "energyApp"
+
+    signal backRequested()
+    signal inputFocus(var field)
+    signal dismissKeyboard()
+
+    function goBack() {
+        energy.backRequested()
+    }
+
+    IOSPage {
+        anchors.fill: parent
+        largeTitle: "Energia"
+        backLabel: "Início"
+        onBackRequested: energy.backRequested()
+
+        Flickable {
+            anchors.fill: parent
+            contentWidth: width
+            contentHeight: column.height + 16
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+
+            Column {
+                id: column
+                x: 16
+                y: 4
+                width: parent.width - 32
+                spacing: 10
+
+                Row {
+                    width: parent.width
+                    spacing: 8
+
+                    Rectangle {
+                        width: (column.width - 8) / 2
+                        height: 84
+                        radius: 14
+                        color: theme.container
+
+                        Text {
+                            x: 12
+                            y: 10
+                            text: "Temperatura"
+                            color: theme.outline
+                            font.pixelSize: 9
+                        }
+                        Text {
+                            x: 12
+                            y: 26
+                            text: Math.round(sys.temp) + "°C"
+                            color: sys.temp > 75 ? theme.red : theme.text
+                            font.pixelSize: 24
+                            font.bold: true
+                        }
+                        Text {
+                            x: 12
+                            y: 60
+                            text: sys.temp > 75 ? "Reforce a ventilação" : "Dentro do normal"
+                            color: sys.temp > 75 ? theme.red : theme.green
+                            font.pixelSize: 9
+                        }
+                    }
+
+                    Rectangle {
+                        width: (column.width - 8) / 2
+                        height: 84
+                        radius: 14
+                        color: theme.container
+
+                        Text {
+                            x: 12
+                            y: 10
+                            text: "Tempo ativo"
+                            color: theme.outline
+                            font.pixelSize: 9
+                        }
+                        Text {
+                            x: 12
+                            y: 26
+                            text: sys.uptimeText
+                            color: theme.text
+                            font.pixelSize: 18
+                            font.bold: true
+                        }
+                        Text {
+                            x: 12
+                            y: 60
+                            text: sys.ecoMode ? "Modo economia" : "Desempenho"
+                            color: sys.ecoMode ? theme.green : theme.outline
+                            font.pixelSize: 9
+                        }
+                    }
+                }
+
+                IOSGroup {
+                    header: "Tela"
+
+                    Item {
+                        width: parent.width
+                        height: 58
+
+                        Icon {
+                            x: 14
+                            y: 14
+                            name: "sun"
+                            size: 17
+                            color: theme.text
+                        }
+
+                        IOSSlider {
+                            x: 44
+                            y: 2
+                            width: parent.width - 62
+                            value: sys.brightness
+                            onMoved: (v) => sys.setBrightness(v)
+                        }
+                        Text {
+                            x: 44
+                            y: 34
+                            text: "Brilho " + sys.brightness + "%"
+                            color: theme.outline
+                            font.pixelSize: 10
+                        }
+                    }
+
+                    Item {
+                        width: parent.width
+                        height: 58
+
+                        Icon {
+                            x: 14
+                            y: 14
+                            name: "speaker"
+                            size: 17
+                            color: theme.text
+                        }
+
+                        IOSSlider {
+                            x: 44
+                            y: 2
+                            width: parent.width - 62
+                            value: sys.volume
+                            onMoved: (v) => sys.setVolume(v)
+                        }
+                        Text {
+                            x: 44
+                            y: 34
+                            text: "Volume " + sys.volume + "% · " + sys.audioOutput
+                            color: theme.outline
+                            font.pixelSize: 10
+                        }
+                    }
+                }
+
+                IOSGroup {
+                    header: "Consumo"
+                    footer: "Economia reduz animações e a frequência de amostragem do monitor."
+
+                    IOSRow {
+                        glyph: "leaf"
+                        glyphColor: theme.green
+                        title: "Modo economia"
+                        subtitle: sys.ecoMode ? "Ativo · menos animações" : "Desativado"
+                        hasSwitch: true
+                        checked: sys.ecoMode
+                        onToggled: sys.toggleFeature("ECO")
+                    }
+
+                    IOSRow {
+                        glyph: "cpu"
+                        glyphColor: theme.indigo
+                        title: "Carga de CPU"
+                        rightText: Math.round(sys.cpu) + "%"
+                        divider: false
+                    }
+                }
+
+                IOSGroup {
+                    header: "Energia do sistema"
+
+                    IOSRow {
+                        glyph: "lock"
+                        glyphColor: theme.blue
+                        title: "Bloquear tela"
+                        showChevron: true
+                        onClicked: sys.powerAction("LOCK")
+                    }
+
+                    IOSRow {
+                        glyph: "refresh"
+                        glyphColor: theme.orange
+                        title: "Reiniciar"
+                        showChevron: true
+                        onClicked: sys.powerAction("REBOOT")
+                    }
+
+                    IOSRow {
+                        glyph: "power"
+                        glyphColor: theme.red
+                        title: "Desligar"
+                        danger: true
+                        showChevron: true
+                        divider: false
+                        onClicked: sys.powerAction("SHUTDOWN")
+                    }
+                }
+            }
+        }
+    }
+}

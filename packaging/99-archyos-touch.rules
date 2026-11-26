@@ -1,0 +1,8 @@
+# ArchyOS 3.5" SPI touchscreen (XPT2046 / ADS7846) in portrait 320x480.
+# The overlay already swaps the panel axes; the matrix below maps the raw
+# touch area onto the full framebuffer. Adjust the six values if the pointer
+# is mirrored or offset:
+#   identity ........ 1 0 0  0 1 0
+#   horizontal flip . -1 0 1  0 1 0
+#   vertical flip ... 1 0 0  0 -1 1
+ACTION=="add|change", SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="ADS7846 Touchscreen", ENV{ID_INPUT_TOUCHSCREEN}="1", ENV{LIBINPUT_CALIBRATION_MATRIX}="1 0 0 0 1 0"

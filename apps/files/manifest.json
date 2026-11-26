@@ -1,0 +1,9 @@
+{
+  "id": "files",
+  "name": "Arquivos",
+  "icon": "files",
+  "tint": "#32ADE6",
+  "ram": 14,
+  "source": "apps/Files.qml",
+  "category": "ArchyOS"
+}

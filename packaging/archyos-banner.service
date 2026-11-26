@@ -1,0 +1,19 @@
+[Unit]
+Description=ArchyOS boot banner
+Documentation=file:/opt/archyos/packaging/banner.txt
+After=local-fs.target
+Before=archyos.service getty@tty1.service
+ConditionPathExists=/opt/archyos/packaging/banner.txt
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+StandardInput=tty
+StandardOutput=tty
+TTYPath=/dev/tty1
+TTYReset=no
+TTYVHangup=no
+ExecStart=/usr/bin/cat /opt/archyos/packaging/banner.txt
+
+[Install]
+WantedBy=multi-user.target

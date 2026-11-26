@@ -1,0 +1,9 @@
+{
+  "id": "notes",
+  "name": "Notas",
+  "icon": "notes",
+  "tint": "#FFD60A",
+  "ram": 9,
+  "source": "apps/Notes.qml",
+  "category": "ArchyOS"
+}

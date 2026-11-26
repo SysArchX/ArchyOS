@@ -1,0 +1,12 @@
+
+[all]
+# --- ArchyOS: 3.5" SPI touch display (ILI9486 + XPT2046), portrait 320x480 ---
+dtparam=spi=on
+dtoverlay=tft35a:rotate=0,speed=32000000,fps=60
+# Analog audio on the P2 jack and Bluetooth audio through bluez/pipewire.
+dtparam=audio=on
+audio_pwm_mode=2
+# The panel is driven by fbtft (/dev/fb1); keep the firmware framebuffer.
+disable_splash=1
+boot_delay=0
+gpu_mem=128

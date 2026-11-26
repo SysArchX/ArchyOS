@@ -1,0 +1,9 @@
+{
+  "id": "terminal",
+  "name": "Terminal",
+  "icon": "terminal",
+  "tint": "#3A3A3C",
+  "ram": 10,
+  "source": "apps/Terminal.qml",
+  "category": "ArchyOS"
+}

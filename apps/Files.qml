@@ -1,0 +1,703 @@
+import QtQuick
+import "../ui"
+
+// iOS 18 Files: breadcrumb, grouped list, share banner and preview sheet.
+Item {
+    id: files
+    objectName: "filesApp"
+
+    signal backRequested()
+    signal inputFocus(var field)
+    signal dismissKeyboard()
+
+    property string dialogMode: ""
+    property string targetPath: ""
+    property string actionName: ""
+    property string actionPath: ""
+    property bool actionsOpen: false
+    property bool previewOpen: false
+    property string previewTitle: ""
+    property string previewBody: ""
+
+    function goBack() {
+        if (files.previewOpen) {
+            files.previewOpen = false
+            return
+        }
+        if (files.actionsOpen) {
+            files.actionsOpen = false
+            return
+        }
+        if (files.dialogMode !== "") {
+            files.dialogMode = ""
+            files.dismissKeyboard()
+            return
+        }
+        files.backRequested()
+    }
+
+    function glyphFor(entry) {
+        if (entry.isDir)
+            return "files"
+        var ext = String(entry.ext || "").toLowerCase()
+        if (["png", "jpg", "jpeg", "gif", "webp", "bmp"].indexOf(ext) >= 0)
+            return "image"
+        if (["txt", "md", "json", "py", "js", "qml", "sh", "conf", "log", "yml", "toml"].indexOf(ext) >= 0)
+            return "notes"
+        return "files"
+    }
+
+    function openEntry(entry) {
+        if (entry.isDir) {
+            sys.openFolder(entry.path)
+        } else {
+            files.previewTitle = entry.name
+            files.previewBody = sys.readFile(entry.path)
+            files.previewOpen = true
+        }
+    }
+
+    function submitName() {
+        var value = nameInput.text.trim()
+        if (value === "") {
+            sys.showToast("Informe um nome")
+            return
+        }
+        if (files.dialogMode === "folder")
+            sys.makeDir(value)
+        else if (files.dialogMode === "rename")
+            sys.renameEntry(files.targetPath, value)
+        files.dialogMode = ""
+        files.dismissKeyboard()
+    }
+
+    IOSPage {
+        anchors.fill: parent
+        largeTitle: "Arquivos"
+        backLabel: "Início"
+        onBackRequested: files.goBack()
+
+        Flickable {
+            anchors.fill: parent
+            contentWidth: width
+            contentHeight: column.height + 16
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+
+            Column {
+                id: column
+                x: 16
+                y: 4
+                width: parent.width - 32
+                spacing: 10
+
+                // breadcrumb
+                Rectangle {
+                    width: parent.width
+                    height: 38
+                    radius: 10
+                    color: theme.container
+
+                    Icon {
+                        x: 10
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "files"
+                        size: 14
+                        color: theme.blue
+                    }
+
+                    Text {
+                        x: 30
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width - 74
+                        text: sys.currentPath
+                        color: theme.text
+                        font.pixelSize: 10
+                        elide: Text.ElideMiddle
+                    }
+
+                    Item {
+                        width: 30
+                        height: 30
+                        anchors.right: parent.right
+                        anchors.rightMargin: 4
+                        anchors.verticalCenter: parent.verticalCenter
+
+                        Icon {
+                            anchors.centerIn: parent
+                            name: "chevron-up"
+                            size: 13
+                            color: theme.blue
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: sys.goUp()
+                        }
+                    }
+                }
+
+                // share banner
+                Rectangle {
+                    visible: sys.httpShareOn
+                    width: parent.width
+                    height: 40
+                    radius: 12
+                    color: Qt.rgba(0.04, 0.52, 1.0, 0.18)
+
+                    Icon {
+                        x: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "share"
+                        size: 13
+                        color: theme.blue
+                    }
+                    Text {
+                        x: 32
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width - 44
+                        text: sys.shareUrl + " · toque para parar"
+                        color: theme.blue
+                        font.pixelSize: 9
+                        elide: Text.ElideRight
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: sys.stopShare()
+                    }
+                }
+
+                // list
+                Rectangle {
+                    width: parent.width
+                    height: Math.min(230, Math.max(92, Math.floor(fileColumn.height / 46) * 46))
+                    radius: 12
+                    color: theme.container
+                    clip: true
+
+                    Flickable {
+                        id: listFlick
+                        anchors.fill: parent
+                        contentWidth: width
+                        contentHeight: fileColumn.height
+                        clip: true
+                        boundsBehavior: Flickable.StopAtBounds
+
+                        Column {
+                            id: fileColumn
+                            width: listFlick.width
+
+                            Repeater {
+                                model: sys.files
+
+                                delegate: Item {
+                                    id: fileRow
+                                    width: fileColumn.width
+                                    height: 46
+
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        color: rowPress.pressed ? Qt.rgba(1, 1, 1, 0.06) : "transparent"
+                                    }
+
+                                    Rectangle {
+                                        x: 12
+                                        width: 28
+                                        height: 28
+                                        radius: 7
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        color: modelData.isDir ? theme.blue : theme.fill
+
+                                        Icon {
+                                            anchors.centerIn: parent
+                                            name: files.glyphFor(modelData)
+                                            size: 14
+                                            color: "#FFFFFF"
+                                        }
+                                    }
+
+                                    Column {
+                                        x: 50
+                                        width: parent.width - 78
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        spacing: 1
+
+                                        Text {
+                                            text: modelData.name
+                                            color: theme.text
+                                            font.pixelSize: 12
+                                            elide: Text.ElideMiddle
+                                            width: parent.width
+                                        }
+                                        Text {
+                                            text: modelData.isDir ? "Pasta" : modelData.size
+                                            color: theme.outline
+                                            font.pixelSize: 9
+                                        }
+                                    }
+
+                                    Icon {
+                                        visible: modelData.isDir
+                                        anchors.right: parent.right
+                                        anchors.rightMargin: 12
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        name: "chevron-right"
+                                        size: 11
+                                        color: theme.outline
+                                    }
+
+                                    Rectangle {
+                                        anchors.bottom: parent.bottom
+                                        x: 50
+                                        width: parent.width - 50
+                                        height: 1
+                                        color: theme.separator
+                                        opacity: 0.45
+                                    }
+
+                                    MouseArea {
+                                        id: rowPress
+                                        anchors.fill: parent
+                                        onClicked: files.openEntry(modelData)
+                                        onPressAndHold: {
+                                            files.actionName = modelData.name
+                                            files.actionPath = modelData.path
+                                            files.actionsOpen = true
+                                        }
+                                    }
+                                }
+                            }
+
+                            Item {
+                                visible: sys.files.length === 0
+                                width: fileColumn.width
+                                height: 110
+
+                                Column {
+                                    anchors.centerIn: parent
+                                    spacing: 5
+
+                                    Icon {
+                                        name: "files"
+                                        size: 24
+                                        color: theme.outline
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        opacity: 0.7
+                                    }
+                                    Text {
+                                        text: "Pasta vazia"
+                                        color: theme.outline
+                                        font.pixelSize: 10
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Row {
+                    width: parent.width
+                    spacing: 8
+
+                    Rectangle {
+                        width: (parent.width - 8) / 2
+                        height: 36
+                        radius: 10
+                        color: theme.container
+
+                        Row {
+                            anchors.centerIn: parent
+                            spacing: 5
+
+                            Icon {
+                                name: "plus"
+                                size: 11
+                                color: theme.blue
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                            Text {
+                                text: "Nova pasta"
+                                color: theme.blue
+                                font.pixelSize: 11
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: {
+                                files.targetPath = ""
+                                files.dialogMode = "folder"
+                                nameInput.text = ""
+                                Qt.callLater(function () { nameInput.forceActiveFocus() })
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        width: (parent.width - 8) / 2
+                        height: 36
+                        radius: 10
+                        color: theme.container
+
+                        Row {
+                            anchors.centerIn: parent
+                            spacing: 5
+
+                            Icon {
+                                name: sys.httpShareOn ? "stop" : "share"
+                                size: 11
+                                color: theme.blue
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                            Text {
+                                text: sys.httpShareOn ? "Parar envio" : "Compartilhar"
+                                color: theme.blue
+                                font.pixelSize: 11
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: {
+                                if (sys.httpShareOn)
+                                    sys.stopShare()
+                                else
+                                    sys.shareFolder()
+                            }
+                        }
+                    }
+                }
+
+                Text {
+                    x: 4
+                    text: sys.files.length + " itens · segure para renomear"
+                    color: theme.outline
+                    font.pixelSize: 9
+                }
+            }
+        }
+
+        // ------------------------------------------------------- preview
+        Rectangle {
+            visible: files.previewOpen
+            anchors.fill: parent
+            color: Qt.rgba(0, 0, 0, 0.6)
+
+            MouseArea {
+                anchors.fill: parent
+                onClicked: files.previewOpen = false
+            }
+
+            Rectangle {
+                width: parent.width - 24
+                height: parent.height - 24
+                y: 12
+                x: 12
+                radius: 20
+                color: "#1C1C1E"
+                border.width: 1
+                border.color: Qt.rgba(1, 1, 1, 0.08)
+
+                Text {
+                    id: previewHeading
+                    x: 16
+                    y: 12
+                    width: parent.width - 60
+                    text: files.previewTitle
+                    color: theme.text
+                    font.pixelSize: 13
+                    font.bold: true
+                    elide: Text.ElideMiddle
+                }
+
+                Icon {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 14
+                    y: 14
+                    name: "close"
+                    size: 13
+                    color: theme.outline
+
+                    MouseArea {
+                        anchors.fill: parent
+                        anchors.margins: -10
+                        onClicked: files.previewOpen = false
+                    }
+                }
+
+                Flickable {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: previewHeading.bottom
+                    anchors.bottom: parent.bottom
+                    anchors.topMargin: 8
+                    anchors.bottomMargin: 12
+                    anchors.leftMargin: 16
+                    anchors.rightMargin: 12
+                    clip: true
+                    contentWidth: width
+                    contentHeight: previewText.height
+
+                    Text {
+                        id: previewText
+                        width: parent.width
+                        text: files.previewBody
+                        color: "#E8E8EA"
+                        font.family: "Consolas"
+                        font.pixelSize: 9
+                        lineHeight: 1.35
+                        wrapMode: Text.WrapAnywhere
+                        textFormat: Text.PlainText
+                    }
+                }
+            }
+        }
+
+        // -------------------------------------------------------- actions
+        Rectangle {
+            visible: files.actionsOpen
+            anchors.fill: parent
+            color: Qt.rgba(0, 0, 0, 0.55)
+
+            MouseArea {
+                anchors.fill: parent
+                onClicked: files.actionsOpen = false
+            }
+
+            Column {
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 14
+                width: parent.width - 28
+                spacing: 8
+
+                Rectangle {
+                    width: parent.width
+                    height: 64
+                    radius: 14
+                    color: Qt.rgba(0.17, 0.17, 0.18, 0.98)
+
+                    Column {
+                        anchors.fill: parent
+                        anchors.margins: 8
+                        spacing: 1
+
+                        Text {
+                            text: files.actionName
+                            color: theme.text
+                            font.pixelSize: 11
+                            font.bold: true
+                            elide: Text.ElideMiddle
+                            width: parent.width
+                        }
+                        Text {
+                            text: files.actionPath
+                            color: theme.outline
+                            font.pixelSize: 8
+                            elide: Text.ElideMiddle
+                            width: parent.width
+                        }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: files.actionsOpen = false
+                    }
+                }
+
+                Rectangle {
+                    width: parent.width
+                    radius: 14
+                    height: actions.height
+                    color: Qt.rgba(0.17, 0.17, 0.18, 0.98)
+
+                    Column {
+                        id: actions
+                        width: parent.width
+
+                        Repeater {
+                            model: [
+                                { label: "Renomear", danger: false, kind: "rename" },
+                                { label: "Compartilhar pasta atual", danger: false, kind: "share" },
+                                { label: "Excluir", danger: true, kind: "delete" }
+                            ]
+
+                            delegate: Item {
+                                width: actions.width
+                                height: 46
+
+                                Rectangle {
+                                    anchors.top: parent.top
+                                    width: parent.width
+                                    height: 1
+                                    color: theme.separator
+                                    opacity: 0.5
+                                }
+
+                                Rectangle {
+                                    anchors.fill: parent
+                                    color: actionPress.pressed ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
+                                }
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: modelData.label
+                                    color: modelData.danger ? theme.red : theme.blue
+                                    font.pixelSize: 13
+                                }
+
+                                MouseArea {
+                                    id: actionPress
+                                    anchors.fill: parent
+                                    onClicked: {
+                                        if (modelData.kind === "rename") {
+                                            files.targetPath = files.actionPath
+                                            files.dialogMode = "rename"
+                                            nameInput.text = files.actionName
+                                            Qt.callLater(function () { nameInput.forceActiveFocus() })
+                                        } else if (modelData.kind === "share") {
+                                            sys.shareFolder()
+                                        } else {
+                                            sys.deleteEntry(files.actionPath)
+                                        }
+                                        files.actionsOpen = false
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Rectangle {
+                    width: parent.width
+                    height: 46
+                    radius: 14
+                    color: Qt.rgba(0.17, 0.17, 0.18, 0.98)
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "Cancelar"
+                        color: theme.blue
+                        font.pixelSize: 13
+                        font.bold: true
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: files.actionsOpen = false
+                    }
+                }
+            }
+        }
+
+        // --------------------------------------------------- name dialog
+        Rectangle {
+            visible: files.dialogMode !== ""
+            anchors.fill: parent
+            color: Qt.rgba(0, 0, 0, 0.55)
+
+            MouseArea {
+                anchors.fill: parent
+                onClicked: {
+                    files.dialogMode = ""
+                    files.dismissKeyboard()
+                }
+            }
+
+            Rectangle {
+                width: parent.width - 48
+                height: 156
+                radius: 20
+                anchors.centerIn: parent
+                color: Qt.rgba(0.17, 0.17, 0.18, 0.98)
+                border.width: 1
+                border.color: Qt.rgba(1, 1, 1, 0.08)
+
+                Column {
+                    anchors.fill: parent
+                    anchors.margins: 16
+                    spacing: 8
+
+                    Text {
+                        text: files.dialogMode === "rename" ? "Renomear" : "Nova pasta"
+                        color: theme.text
+                        font.pixelSize: 14
+                        font.bold: true
+                    }
+
+                    Rectangle {
+                        width: parent.width
+                        height: 34
+                        radius: 9
+                        color: theme.high
+
+                        TextInput {
+                            id: nameInput
+                            objectName: "filesNameInput"
+                            anchors.fill: parent
+                            anchors.leftMargin: 10
+                            anchors.rightMargin: 10
+                            verticalAlignment: TextInput.AlignVCenter
+                            color: theme.text
+                            font.pixelSize: 12
+                            selectionColor: theme.blue
+                            property var commit: function () { files.submitName() }
+
+                            onActiveFocusChanged: {
+                                if (activeFocus)
+                                    files.inputFocus(nameInput)
+                            }
+                            onAccepted: files.submitName()
+                        }
+                    }
+
+                    Row {
+                        width: parent.width
+                        spacing: 8
+
+                        Rectangle {
+                            width: (parent.width - 8) / 2
+                            height: 34
+                            radius: 9
+                            color: theme.fill
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: "Cancelar"
+                                color: theme.text
+                                font.pixelSize: 12
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: {
+                                    files.dialogMode = ""
+                                    files.dismissKeyboard()
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            width: (parent.width - 8) / 2
+                            height: 34
+                            radius: 9
+                            color: theme.blue
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: "Salvar"
+                                color: "#FFFFFF"
+                                font.pixelSize: 12
+                                font.bold: true
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: files.submitName()
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

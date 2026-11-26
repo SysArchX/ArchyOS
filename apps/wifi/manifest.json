@@ -1,0 +1,9 @@
+{
+  "id": "wifi",
+  "name": "Wi-Fi",
+  "icon": "wifi",
+  "tint": "#32ADE6",
+  "ram": 16,
+  "source": "apps/Wifi.qml",
+  "category": "ArchyOS"
+}

@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.pyo
+build/
+.inject_work/
+ArchyOS.img
+ArchyOS.img.xz
+ArchyOS-ios18.img.xz
+*.img
+*.img.xz
+*.sha256
+data/
+shots/

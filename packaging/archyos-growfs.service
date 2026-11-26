@@ -1,0 +1,15 @@
+[Unit]
+Description=ArchyOS expand root filesystem to the whole SD card
+Documentation=file:/usr/local/bin/archyos-growfs
+After=local-fs.target
+Before=archyos.service
+ConditionPathExists=/usr/local/bin/archyos-growfs
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/archyos-growfs
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target

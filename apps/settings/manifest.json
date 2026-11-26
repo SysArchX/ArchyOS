@@ -1,0 +1,9 @@
+{
+  "id": "settings",
+  "name": "Ajustes",
+  "icon": "settings",
+  "tint": "#8E8E93",
+  "ram": 13,
+  "source": "apps/Settings.qml",
+  "category": "ArchyOS"
+}

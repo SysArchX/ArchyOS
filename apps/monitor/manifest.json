@@ -1,0 +1,9 @@
+{
+  "id": "monitor",
+  "name": "Monitor",
+  "icon": "monitor",
+  "tint": "#0A84FF",
+  "ram": 21,
+  "source": "apps/Monitor.qml",
+  "category": "ArchyOS"
+}

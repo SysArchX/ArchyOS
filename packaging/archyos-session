@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# ArchyOS graphical session.
+#
+# The 3.5" ILI9486 panel is driven by the fbtft driver, which exposes a plain
+# framebuffer (/dev/fb1) and no DRM node. Qt therefore runs with the linuxfb
+# platform and the software scene graph. When a DRM/KMS device is available
+# (HDMI or a DRM panel driver) the session can run inside cage, which also
+# starts Xwayland on demand so X11 apps open alongside Wayland ones.
+set -u
+
+APP_DIR=/opt/archyos
+FB_DEVICE="${ARCHYOS_FB:-/dev/fb1}"
+REQUESTED="${ARCHYOS_SESSION:-auto}"
+
+export HOME="${HOME:-/root}"
+export XDG_RUNTIME_DIR=/run/archyos
+mkdir -p "$XDG_RUNTIME_DIR"
+chmod 700 "$XDG_RUNTIME_DIR"
+
+# Keep the console clean: no blinking cursor over the boot banner.
+if [ -w /sys/class/graphics/fbcon/cursor_blink ]; then
+    echo 0 > /sys/class/graphics/fbcon/cursor_blink 2>/dev/null || true
+fi
+if command -v setterm >/dev/null 2>&1; then
+    setterm -blank 0 -cursor off >/dev/tty1 2>/dev/null || true
+fi
+
+has_fb() { [ -c "$1" ] || [ -e "$1" ]; }
+has_drm() { [ -e /dev/dri/card0 ]; }
+
+case "$REQUESTED" in
+    auto)
+        if has_fb "$FB_DEVICE"; then
+            MODE=linuxfb
+        elif has_drm && command -v cage >/dev/null 2>&1; then
+            MODE=wayland
+        else
+            MODE=linuxfb
+        fi
+        ;;
+    wayland|linuxfb|eglfs)
+        MODE="$REQUESTED"
+        ;;
+    *)
+        echo "archyos-session: modo desconhecido '$REQUESTED', usando linuxfb" >&2
+        MODE=linuxfb
+        ;;
+esac
+
+if [ "$MODE" = linuxfb ] && ! has_fb "$FB_DEVICE"; then
+    for candidate in /dev/fb1 /dev/fb0; do
+        if has_fb "$candidate"; then
+            FB_DEVICE="$candidate"
+            break
+        fi
+    done
+fi
+
+echo "archyos-session: mode=$MODE fb=$FB_DEVICE" >&2
+
+case "$MODE" in
+    linuxfb)
+        export QT_QPA_PLATFORM="linuxfb:fb=$FB_DEVICE"
+        export QT_QPA_FB_HIDECURSOR=1
+        export QT_QUICK_BACKEND=software
+        ;;
+    eglfs)
+        export QT_QPA_PLATFORM=eglfs
+        export QT_QPA_EGLFS_FB="$FB_DEVICE"
+        export QT_QPA_EGLFS_HIDECURSOR=1
+        ;;
+    wayland)
+        export QT_QPA_PLATFORM=wayland
+        export QT_WAYLAND_DISABLE_WINDOWDECORATION=1
+        export XDG_SESSION_TYPE=wayland
+        ;;
+esac
+
+if [ "$MODE" = wayland ]; then
+    # cage provides the Wayland compositor; XWayland is spawned automatically
+    # for X11 clients, so both toolkits land inside ArchyOS.
+    exec cage -- /usr/bin/python3 "$APP_DIR/main.py"
+fi
+
+exec /usr/bin/python3 "$APP_DIR/main.py"
