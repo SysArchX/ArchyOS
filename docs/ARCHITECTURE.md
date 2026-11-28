@@ -10,7 +10,8 @@ Main.qml
            -> backend/config.py, vault.py, store.py, network.py, ...
               -> arquivos em /opt/archyos/data
               -> serviços do sistema (NetworkManager, PipeWire, systemd, VPS)
-                 -> Store HTTP: https://<host>/catalog.json + /packages/<id>.tar.gz
+                 -> Store HTTP: /catalog.json + /packages/<id>.tar.gz
+                  -> ArchyOS UI: /updates/ui/ui-update.json + ui-update-<version>.tar.gz
 ```
 
 A janela raiz expõe dois contextos QML:
@@ -52,6 +53,15 @@ são renderizados por `packaging/store_templates/rich.qml` via `TEMPLATE_FOR_ID`
 | `sys.prepareSystemUpdate(json)` | void | Chama `archyos-system-update prepare` com a URL do manifest. |
 | `sys.applySystemUpdate()` | void | Chama `archyos-system-update commit`. |
 | `sys.rollbackSystemUpdate()` | void | Chama `archyos-system-update rollback`. |
+| `sys.uiUpdateState` | string | Estado do canal **ArchyOS UI**: `idle`, `available`, `ready`, `applying`, `success` ou `failed`. |
+| `sys.uiUpdateInfo` | objeto | Manifesto do patch (`version`, `sha256`, `size`, `url`, `changelog`, `baseVersion`). |
+| `sys.uiUpdateAvailable` | bool | Versão do patch mais nova que `uiUpdateVersion`. |
+| `sys.uiUpdateSlots` | objeto | Slots A/B do canal de UI (`current`, `previous`). |
+| `sys.uiUpdateError` | string | Último erro do canal de UI. |
+| `sys.checkUiUpdate()` | bool | Busca `uiUpdateManifestUrl` e atualiza `uiUpdateInfo`. |
+| `sys.prepareUiUpdate(json)` | bool | Baixa/valida o bundle e grava no slot inativo. |
+| `sys.applyUiUpdate()` | bool | Aplica o slot preparado; nunca automático. |
+| `sys.rollbackUiUpdate()` | bool | Volta ao slot anterior. |
 
 `python main.py --skip-onboarding` define `ARCHYOS_SKIP_ONBOARDING=1` e marca
 `onboardingComplete` apenas em memória; nada é persistido no config do usuário.
@@ -95,7 +105,8 @@ pacote. Clientes v1 ignoram os campos novos.
 | Flag | Padrão | Finalidade |
 | --- | --- | --- |
 | `enableCloud` | `true` | Backup/cloud. |
-| `enableStoreUpdates` | `true` | Atualizações pela Store. |
+| `enableStoreUpdates` | `true` | **ArchyOS System** (imagem completa) pela Store. |
+| `enableUiUpdates` | `true` | **ArchyOS UI** (QML/backend/config, poucos MB). |
 | `enableWidgets` | `true` | Widgets e Spotlight. |
 | `enableSafeMode` | `true` | Entrada/saída do Safe Mode. |
 | `enableOnboarding` | `true` | Wizard de primeiro uso. |
@@ -118,6 +129,20 @@ sobrescreve valores escolhidos pelo usuário.
 - `prepare` aceita um JSON local ou HTTPS, valida `version`, `released`,
   `sha256`, `size`, `url`, `changelog`, baixa com `curl` e verifica o hash antes
   de gravar o slot inativo.
+- `/usr/local/bin/archyos-ui-update prepare|commit|rollback|status` é o canal
+  **ArchyOS UI**. Usa `/var/lib/archyos/ui-update/slots/{a,b}` e links
+  `current`/`previous` próprios. `prepare` rejeita qualquer arquivo fora da
+  allowlist (`Main.qml`, `apps/`, `ui/`, `backend/`, `store/apps_data.py`,
+  `store/build_packages.py`, `store/server.py`,
+  `packaging/release-config.json`, `README.md`) e nunca toca `data/config.json`,
+  notas, cofre ou lixeira.
+- `scripts/build-ui-update.sh` gera o bundle determinístico e
+  `store/updates/ui/ui-update.json`. `uiUpdateVersion` é a versão instalada na
+  imagem; `uiUpdateReleaseVersion` é a versão publicada pelo bundle. Assim o
+  patch recém-publicado aparece como disponível no primeiro boot.
+- **ArchyOS Update** é o botão único da interface: `updateAll()` verifica os
+  dois canais, baixa o ArchyOS UI primeiro e só baixa o ArchyOS System se houver
+  versão nova. Download e aplicação exigem confirmações distintas.
 
 ## Diretórios de dados criados no first boot
 

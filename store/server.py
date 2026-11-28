@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Small hardened HTTP server for the ArchyOS Store.
 
-Serves exactly three URL shapes from ARCHY_STORE_ROOT:
+Serves exactly these URL shapes from ARCHY_STORE_ROOT:
 
     /catalog.json
     /catalog.json.sha256
     /packages/<safe-app-id>.tar.gz
+    /updates/ui/ui-update.json
+    /updates/ui/ui-update-<version>.tar.gz
 
 Everything else returns 404, directory listings are disabled and CORS is never
 wildcard: it is enabled only for exact origins listed in
@@ -48,6 +50,9 @@ CORS_ORIGINS = tuple(item.rstrip("/") for item in _CORS_RAW if item)
 CATALOG_RE = re.compile(r"^/catalog\.json$")
 CATALOG_SHA_RE = re.compile(r"^/catalog\.json\.sha256$")
 PACKAGE_RE = re.compile(r"^/packages/([A-Za-z0-9][A-Za-z0-9._-]*)\.tar\.gz$")
+UI_UPDATE_RE = re.compile(
+    r"^/updates/ui/(ui-update\.json|ui-update-[A-Za-z0-9][A-Za-z0-9._-]*\.tar\.gz)$"
+)
 
 
 def setup_logging():
@@ -87,6 +92,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         match = PACKAGE_RE.fullmatch(path)
         if match:
             return ROOT / "packages" / (match.group(1) + ".tar.gz")
+        match = UI_UPDATE_RE.fullmatch(path)
+        if match:
+            return ROOT / "updates" / "ui" / match.group(1)
         return None
 
     def translate_path(self, path):

@@ -105,6 +105,21 @@ SLOTS_7_35 = (
 )
 
 
+UI_UPDATE_PROPERTIES = (
+    "uiUpdateState",
+    "uiUpdateInfo",
+    "uiUpdateAvailable",
+    "uiUpdateSlots",
+    "uiUpdateError",
+)
+
+UI_UPDATE_SLOTS = (
+    "checkUiUpdate",
+    "prepareUiUpdate",
+    "applyUiUpdate",
+    "rollbackUiUpdate",
+)
+
 NEW_PROPERTIES = (
     "mailAccounts",
     "mailMessages",
@@ -171,6 +186,11 @@ class ApiContractTests(unittest.TestCase):
         missing = [name for name in NEW_PROPERTIES + NEW_SLOTS
                    if not hasattr(Bridge, name)]
         self.assertEqual(missing, [], f"novo lote ausente: {missing}")
+
+    def test_bridge_exposes_lightweight_ui_update_contract(self):
+        missing = [name for name in UI_UPDATE_PROPERTIES + UI_UPDATE_SLOTS
+                   if not hasattr(Bridge, name)]
+        self.assertEqual(missing, [], f"canal ArchyOS UI ausente: {missing}")
 
 
 if __name__ == "__main__":

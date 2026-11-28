@@ -34,5 +34,8 @@ shots/
 release.manifest.json.tmp
 .release-notes.tmp-*
 
+# Generated lightweight UI bundle (manifest is tracked, tarball is rebuilt)
+store/updates/ui/*.tar.gz
+
 # Runtime state (created on first launch)
 data/

@@ -218,6 +218,7 @@ check_host() {
     for f in "$PKG_DIR/chroot-setup.sh" "$PKG_DIR/archyos.service" "$PKG_DIR/archyos-session" \
              "$PKG_DIR/archyos-growfs" "$PKG_DIR/archyos-banner.service" "$PKG_DIR/archyos-growfs.service" \
              "$PKG_DIR/archyos-safe-mode" "$PKG_DIR/archyos-system-update" \
+             "$PKG_DIR/archyos-ui-update" \
              "$PKG_DIR/calibrate-touch.sh" "$PKG_DIR/set-brightness.sh" \
              "$PKG_DIR/hardware-selftest.sh" "$PKG_DIR/release-manifest.example.json" \
              "$PKG_DIR/tft35a.dts" "$PKG_DIR/99-archyos-touch.rules" \
@@ -440,7 +441,8 @@ copy_application() {
               "$MNT_ROOT/opt/archyos/packaging/archyos-growfs" \
               "$MNT_ROOT/opt/archyos/packaging/chroot-setup.sh" \
               "$MNT_ROOT/opt/archyos/packaging/archyos-safe-mode" \
-              "$MNT_ROOT/opt/archyos/packaging/archyos-system-update"
+              "$MNT_ROOT/opt/archyos/packaging/archyos-system-update" \
+              "$MNT_ROOT/opt/archyos/packaging/archyos-ui-update"
 }
 
 write_release_file() {
@@ -461,10 +463,14 @@ EOF
 install_system_tools() {
     log "instalando utilitarios de sistema (safe mode, atualizador A/B)"
     local slots="$MNT_ROOT/var/lib/archyos/update/slots"
+    local ui_slots="$MNT_ROOT/var/lib/archyos/ui-update/slots"
     mkdir -p "$MNT_ROOT/usr/local/bin" "$slots/a" "$slots/b" \
-             "$MNT_ROOT/var/lib/archyos/update/tmp"
+             "$MNT_ROOT/var/lib/archyos/update/tmp" \
+             "$ui_slots/a" "$ui_slots/b" \
+             "$MNT_ROOT/var/lib/archyos/ui-update/tmp"
     install -m 755 "$PKG_DIR/archyos-safe-mode" "$MNT_ROOT/usr/local/bin/archyos-safe-mode"
     install -m 755 "$PKG_DIR/archyos-system-update" "$MNT_ROOT/usr/local/bin/archyos-system-update"
+    install -m 755 "$PKG_DIR/archyos-ui-update" "$MNT_ROOT/usr/local/bin/archyos-ui-update"
     install -m 755 "$PKG_DIR/calibrate-touch.sh" "$MNT_ROOT/usr/local/bin/archyos-calibrate-touch"
     install -m 755 "$PKG_DIR/set-brightness.sh" "$MNT_ROOT/usr/local/bin/archyos-set-brightness"
     install -m 755 "$PKG_DIR/hardware-selftest.sh" "$MNT_ROOT/usr/local/bin/archyos-hardware-selftest"

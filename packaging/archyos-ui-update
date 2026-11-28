@@ -1,0 +1,138 @@
+#!/usr/bin/env bash
+# Aplica o canal leve de atualização de UI/config do ArchyOS.
+# Uso:
+#   archyos-ui-update prepare <bundle.tar.gz> <slot_dir>
+#   archyos-ui-update commit <slot_dir> [current_link] [previous_link]
+#   archyos-ui-update rollback [current_link] [previous_link]
+#   archyos-ui-update status [current_link] [previous_link]
+set -Eeuo pipefail
+
+BASE="${ARCHYOS_UI_UPDATE_ROOT:-/var/lib/archyos/ui-update}"
+CURRENT="${2:-$BASE/current}"
+PREVIOUS="${3:-$BASE/previous}"
+
+log() { printf '[archyos-ui-update] %s\n' "$*"; }
+die() { printf '[archyos-ui-update] erro: %s\n' "$*" >&2; exit 1; }
+
+PYTHON="${PYTHON:-python3}"
+command -v "$PYTHON" >/dev/null 2>&1 || PYTHON="python"
+command -v "$PYTHON" >/dev/null 2>&1 || die "python ausente"
+command -v tar >/dev/null 2>&1 || die "tar ausente"
+
+usage() {
+    cat >&2 <<'EOF'
+Uso:
+  archyos-ui-update prepare <bundle.tar.gz> <slot_dir>
+  archyos-ui-update commit <slot_dir> [current_link] [previous_link]
+  archyos-ui-update rollback [current_link] [previous_link]
+  archyos-ui-update status  [current_link] [previous_link]
+EOF
+    exit 2
+}
+
+validate_tree() {
+    "$PYTHON" - "$1" <<'PY'
+import pathlib
+import sys
+
+root = pathlib.Path(sys.argv[1]).resolve()
+allowed_prefixes = (
+    "Main.qml",
+    "apps/",
+    "ui/",
+    "backend/",
+    "store/apps_data.py",
+    "store/build_packages.py",
+    "store/server.py",
+    "packaging/release-config.json",
+    "README.md",
+)
+for path in sorted(root.rglob("*")):
+    if not path.is_file():
+        continue
+    rel = path.relative_to(root).as_posix()
+    if rel.startswith("../") or any(part == ".." for part in path.parts):
+        raise SystemExit("caminho invalido no slot: %s" % rel)
+    if not any(rel == p or rel.startswith(p) for p in allowed_prefixes):
+        raise SystemExit("arquivo fora da allowlist: %s" % rel)
+print("slot validado")
+PY
+}
+
+swap_links() {
+    local target="$1" current="$2" previous="$3" old tmp
+    if [ -L "$current" ] || [ -e "$current" ]; then
+        old="$(readlink -f "$current" 2>/dev/null || true)"
+        if [ -n "$old" ] && [ -d "$old" ]; then
+            tmp="${previous}.tmp-$$"
+            ln -sfn "$old" "$tmp"
+            mv -Tf "$tmp" "$previous"
+        fi
+    fi
+    tmp="${current}.tmp-$$"
+    ln -sfn "$target" "$tmp"
+    mv -Tf "$tmp" "$current"
+}
+
+prepare() {
+    local bundle="${1:-}" slot="${2:-}"
+    [ -f "$bundle" ] || die "bundle ausente: $bundle"
+    [ -n "$slot" ] || die "slot ausente"
+    mkdir -p "$slot"
+    local tmp="${slot}.prepare-$$"
+    mkdir -p "$tmp"
+    tar -xzf "$bundle" -C "$tmp"
+    validate_tree "$tmp"
+    rm -rf "$slot"
+    mv -Tf "$tmp" "$slot"
+    log "preparado: $slot"
+}
+
+commit() {
+    local slot="${1:-}"
+    [ -d "$slot" ] || die "slot ausente: $slot"
+    validate_tree "$slot"
+    swap_links "$slot" "$CURRENT" "$PREVIOUS"
+    log "aplicado: $slot"
+}
+
+rollback() {
+    local target
+    target="$(readlink -f "$PREVIOUS" 2>/dev/null || true)"
+    [ -n "$target" ] && [ -d "$target" ] || die "sem slot anterior para rollback"
+    swap_links "$target" "$CURRENT" "$PREVIOUS"
+    log "revertido para: $target"
+}
+
+status() {
+    log "atual: $(readlink -f "$CURRENT" 2>/dev/null || echo none)"
+    log "anterior: $(readlink -f "$PREVIOUS" 2>/dev/null || echo none)"
+}
+
+case "${1:-}" in
+    prepare)
+        shift
+        [ "$#" -eq 2 ] || usage
+        prepare "$1" "$2"
+        ;;
+    commit)
+        shift
+        [ "$#" -ge 1 ] || usage
+        CURRENT="${2:-$CURRENT}"
+        PREVIOUS="${3:-$PREVIOUS}"
+        commit "$1"
+        ;;
+    rollback)
+        CURRENT="${2:-$CURRENT}"
+        PREVIOUS="${3:-$PREVIOUS}"
+        rollback
+        ;;
+    status)
+        CURRENT="${2:-$CURRENT}"
+        PREVIOUS="${3:-$PREVIOUS}"
+        status
+        ;;
+    *)
+        usage
+        ;;
+esac

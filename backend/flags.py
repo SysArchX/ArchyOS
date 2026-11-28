@@ -11,6 +11,7 @@ ALIASES = {
     "ecoMode": "enableEcoMode",
     "externalApps": "enableExternalApps",
     "telemetry": "enableTelemetry",
+    "uiUpdates": "enableUiUpdates",
 }
 
 DEFAULTS = {
@@ -26,6 +27,7 @@ DEFAULTS = {
     "enableOfflineCache": True,
     "enableAutomations": True,
     "enableAlerts": True,
+    "enableUiUpdates": True,
 }
 
 

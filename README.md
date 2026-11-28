@@ -152,12 +152,14 @@ Both paths keep `root:root` ownership and write `ArchyOS-ios18.img.xz` next to t
 
 ## Store and VPS
 
-`store/server.py` serves only `/catalog.json`, `/catalog.json.sha256` and `/packages/<id>.tar.gz`, disables directory listing, never sends CORS `*` and uses exact origins from `ARCHY_STORE_CORS_ORIGIN`. `store/build_packages.py` produces deterministic archives (`SOURCE_DATE_EPOCH`), emits manifest v2 fields (`manifestVersion`, `version`, `permissions`, `dependencies`, `changelog`, `minOsVersion`, `capabilities`) in both the catalog and each package's `manifest.json`, validates `manifest.id`, skips unchanged packages and writes `store/catalog.json.sha256`. `packaging/deploy-store.sh` rechecks the catalog hash and every package hash/size before swapping `current`.
+`store/server.py` serves only `/catalog.json`, `/catalog.json.sha256`, `/packages/<id>.tar.gz`, `/updates/ui/ui-update.json` and `/updates/ui/ui-update-<version>.tar.gz`; it disables directory listing, never sends CORS `*` and uses exact origins from `ARCHY_STORE_CORS_ORIGIN`. `store/build_packages.py` produces deterministic archives (`SOURCE_DATE_EPOCH`), emits manifest v2 fields (`manifestVersion`, `version`, `permissions`, `dependencies`, `changelog`, `minOsVersion`, `capabilities`) in both the catalog and each package's `manifest.json`, validates `manifest.id`, skips unchanged packages and writes `store/catalog.json.sha256`. `packaging/deploy-store.sh` rechecks the catalog hash and every package hash/size before swapping `current`.
 
 ```
 SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" python store/build_packages.py
 python -m store.build_packages               # also supported
 (cd store && sha256sum -c catalog.json.sha256)
+bash scripts/build-ui-update.sh               # deterministic ArchyOS UI patch (~200 KB)
+bash packaging/deploy-ui-update.sh            # Store + ArchyOS UI, atomic symlink + health check
 bash packaging/deploy-store.sh               # staging + atomic symlink + health check
 bash packaging/deploy-image.sh               # same flow for ArchyOS.img.xz
 bash scripts/check-release.sh                # full release validation
@@ -194,10 +196,12 @@ Exact VPS commands, firewall, `systemd --user`, health checks and rollback are i
 ## Feature flags, Safe Mode e atualizador
 
 `packaging/release-config.json` defines `enableCloud`, `enableStoreUpdates`,
-`enableWidgets`, `enableSafeMode`, `enableOnboarding`, `enableEcoMode`,
-`enableExternalApps` and `enableTelemetry` (defaults: essentials on, external
-apps and telemetry off), plus `onboardingVersion`, `timezone`, `deviceName` and
-`cloudEnabled`. The wizard writes `onboardingComplete` to the user config via
+`enableUiUpdates`, `enableWidgets`, `enableSafeMode`, `enableOnboarding`,
+`enableEcoMode`, `enableExternalApps` and `enableTelemetry` (defaults: essentials
+on, external apps and telemetry off), plus `uiUpdateVersion` (installed in the
+factory image), `uiUpdateReleaseVersion` (version built by
+`scripts/build-ui-update.sh`), `uiUpdateManifestUrl`, `onboardingVersion`,
+`timezone`, `deviceName` and `cloudEnabled`. The wizard writes `onboardingComplete` to the user config via
 `sys.completeOnboarding(json)`; automation uses `--skip-onboarding`.
 
 Enter Safe Mode with `archyos-safe-mode enable` (creates `/boot/archyos-safe`
@@ -220,6 +224,29 @@ the previous slot. State is published at
 `/var/lib/archyos/update/state.json` for `sys.updateState`/`sys.updateInfo`.
 The full QML → backend → VPS contract and capability table are in
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+### ArchyOS UI, ArchyOS System e ArchyOS Update
+
+Os canais têm nomes próprios e não são genéricos:
+
+| Nome | Conteúdo | Tamanho | Aplicação |
+| --- | --- | --- | --- |
+| **ArchyOS UI** | `Main.qml`, `apps/`, `ui/`, `backend/`, `store/` e `packaging/release-config.json` | poucos MB (~200 KB na release atual) | troca de slots A/B própria, sem reboot |
+| **ArchyOS System** | imagem completa `.img.xz` (kernel/rootfs) | ~1,6 GB | A/B com reboot |
+
+**ArchyOS Update** é o botão único na tela de ajustes: ele verifica os dois
+canais e baixa o que estiver disponível, começando pelo ArchyOS UI. Nada é
+aplicado automaticamente — download e aplicação têm confirmações separadas, e
+ambos os canais têm rollback.
+
+O contrato QML é `sys.uiUpdateState`, `sys.uiUpdateInfo`,
+`sys.uiUpdateAvailable`, `sys.uiUpdateSlots`, `sys.uiUpdateError`,
+`sys.checkUiUpdate()`, `sys.prepareUiUpdate(manifestJson)`,
+`sys.applyUiUpdate()` e `sys.rollbackUiUpdate()`. O estado fica em
+`data/ui-update/state.json`; no Linux o helper
+`/usr/local/bin/archyos-ui-update` troca `current`/`previous` por symlink
+atômico em `/var/lib/archyos/ui-update/`. Nenhum arquivo de `data/notes`,
+cofre, lixeira ou `data/config.json` entra no bundle.
 
 | Variable | Meaning | Default |
 | --- | --- | --- |

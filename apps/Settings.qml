@@ -28,6 +28,18 @@ Item {
             updateConfirm.open = false
             return
         }
+        if (uiApplyConfirm.open) {
+            uiApplyConfirm.open = false
+            return
+        }
+        if (updateAllConfirm.open) {
+            updateAllConfirm.open = false
+            return
+        }
+        if (applyAllConfirm.open) {
+            applyAllConfirm.open = false
+            return
+        }
         if (firmwareConfirm.open) {
             firmwareConfirm.open = false
             return
@@ -228,6 +240,150 @@ Item {
     function rollbackUpdate() {
         callBackend("rollbackSystemUpdate", [],
                     "Atualização desfeita", "Não foi possível desfazer a atualização")
+    }
+
+    // -- lightweight UI/config channel ---------------------------------
+    function uiUpdateState() {
+        return typeof sys.uiUpdateState === "string" ? sys.uiUpdateState : "idle"
+    }
+
+    function uiUpdateInfo() {
+        return (typeof sys.uiUpdateInfo === "object" && sys.uiUpdateInfo)
+            ? sys.uiUpdateInfo : {}
+    }
+
+    function uiInfoValue(key, fallback) {
+        var info = settings.uiUpdateInfo()
+        var value = info[key]
+        return (value === undefined || value === null || value === "")
+            ? fallback : String(value)
+    }
+
+    function uiUpdateStateLabel() {
+        var state = settings.uiUpdateState()
+        if (state === "available") return "Disponível"
+        if (state === "ready") return "Pronto para aplicar"
+        if (state === "applying") return "Aplicando…"
+        if (state === "success") return "Instalado"
+        if (state === "failed") return "Falhou"
+        return "Atualizado"
+    }
+
+    function canUiDownload() {
+        var state = settings.uiUpdateState()
+        return state === "idle" || state === "available" || state === "failed"
+    }
+
+    function canUiApply() {
+        var state = settings.uiUpdateState()
+        return state === "ready" || state === "available" || state === "success"
+    }
+
+    function canUiRollback() {
+        var state = settings.uiUpdateState()
+        return state === "success" || state === "ready"
+    }
+
+    function uiManifestJson() {
+        if (settings.uiInfoValue("version", "") === ""
+                || settings.uiInfoValue("sha256", "") === "")
+            return ""
+        return JSON.stringify(settings.uiUpdateInfo())
+    }
+
+    function checkUiUpdate() {
+        return callBackend("checkUiUpdate", [],
+                           "Verificando ArchyOS UI…", "Não foi possível verificar o ArchyOS UI")
+    }
+
+    function downloadUiUpdate() {
+        var manifest = settings.uiManifestJson()
+        if (manifest === "")
+            return settings.checkUiUpdate()
+        return callBackend("prepareUiUpdate", [manifest],
+                           "ArchyOS UI baixado e verificado",
+                           "Não foi possível baixar o ArchyOS UI")
+    }
+
+    function applyUiUpdate() {
+        return callBackend("applyUiUpdate", [],
+                           "ArchyOS UI atualizado", "Não foi possível atualizar o ArchyOS UI")
+    }
+
+    function rollbackUiUpdate() {
+        return callBackend("rollbackUiUpdate", [],
+                           "ArchyOS UI revertido", "Não foi possível reverter o ArchyOS UI")
+    }
+
+    function confirmUiApply() {
+        uiApplyConfirm.titleText = "Aplicar ArchyOS UI?"
+        uiApplyConfirm.messageText = "O ArchyOS UI e os apps serão atualizados. O ArchyOS System não reinicia."
+        uiApplyConfirm.confirmLabel = "Aplicar"
+        uiApplyConfirm.confirmName = "APPLY"
+        uiApplyConfirm.destructive = false
+        uiApplyConfirm.open = true
+    }
+
+    function uiAction(action) {
+        if (action === "check") return settings.checkUiUpdate()
+        if (action === "download") return settings.downloadUiUpdate()
+        if (action === "apply") return settings.confirmUiApply()
+        if (action === "rollback") return settings.rollbackUiUpdate()
+        return false
+    }
+
+    // -- one button for every available channel ------------------------
+    function updateAll() {
+        var work = 0
+        if (typeof sys.checkUiUpdate === "function") {
+            sys.checkUiUpdate()
+            work++
+        }
+        var uiManifest = settings.uiManifestJson()
+        if (uiManifest !== "" && typeof sys.prepareUiUpdate === "function") {
+            sys.prepareUiUpdate(uiManifest)
+            work++
+        }
+        var info = settings.updateInfo()
+        if (settings.infoValue("version", "") !== ""
+                && settings.infoValue("sha256", "") !== ""
+                && typeof sys.prepareSystemUpdate === "function") {
+            sys.prepareSystemUpdate(JSON.stringify(info))
+            work++
+        }
+        if (typeof sys.showToast === "function")
+            sys.showToast(work > 0 ? "Verificando e baixando ArchyOS Update…"
+                          : "Nenhuma atualização ArchyOS disponível")
+        return work > 0
+    }
+
+    function applyAll() {
+        var ok = true
+        if (settings.canUiApply() && typeof sys.applyUiUpdate === "function")
+            ok = sys.applyUiUpdate() && ok
+        if (settings.updateState() === "ready" && typeof sys.applySystemUpdate === "function")
+            ok = sys.applySystemUpdate() && ok
+        if (typeof sys.showToast === "function")
+            sys.showToast(ok ? "ArchyOS Update aplicado" : "Falha ao aplicar ArchyOS Update")
+        return ok
+    }
+
+    function confirmUpdateAll() {
+        updateAllConfirm.titleText = "Baixar ArchyOS Update?"
+        updateAllConfirm.messageText = "ArchyOS UI (poucos MB) e ArchyOS System (imagem completa) serão baixados se houver versão mais nova. Nada será aplicado sem confirmação."
+        updateAllConfirm.confirmLabel = "Baixar"
+        updateAllConfirm.confirmName = "DOWNLOAD"
+        updateAllConfirm.destructive = false
+        updateAllConfirm.open = true
+    }
+
+    function confirmApplyAll() {
+        applyAllConfirm.titleText = "Aplicar ArchyOS Update?"
+        applyAllConfirm.messageText = "O ArchyOS UI é aplicado primeiro. O ArchyOS System reinicia o aparelho."
+        applyAllConfirm.confirmLabel = "Aplicar"
+        applyAllConfirm.confirmName = "APPLY"
+        applyAllConfirm.destructive = false
+        applyAllConfirm.open = true
     }
 
     function confirmApply() {
@@ -610,8 +766,17 @@ Item {
                         visible: settings.feature("enableStoreUpdates", true)
                         glyph: "refresh"
                         glyphColor: theme.blue
-                        title: "Atualização do sistema"
+                        title: "ArchyOS System"
                         rightText: settings.updateStateLabel()
+                        showChevron: true
+                        onClicked: settings.section = "advanced"
+                    }
+                    IOSRow {
+                        visible: settings.feature("enableUiUpdates", true)
+                        glyph: "settings"
+                        glyphColor: theme.purple
+                        title: "ArchyOS UI"
+                        rightText: settings.uiUpdateStateLabel()
                         showChevron: true
                         onClicked: settings.section = "advanced"
                     }
@@ -1534,6 +1699,93 @@ Item {
 
                 Rectangle {
                     visible: settings.feature("enableStoreUpdates", true)
+                             || settings.feature("enableUiUpdates", true)
+                    width: parent.width
+                    height: allUpdateColumn.height + 24
+                    radius: 13
+                    color: theme.container
+                    border.width: 1
+                    border.color: Qt.rgba(1, 1, 1, 0.06)
+
+                    Column {
+                        id: allUpdateColumn
+                        x: 12
+                        y: 12
+                        width: parent.width - 24
+                        spacing: 7
+
+                        Text {
+                            width: parent.width
+                            text: "ArchyOS Update"
+                            color: theme.text
+                            font.pixelSize: 13
+                            font.bold: true
+                        }
+                        Text {
+                            width: parent.width
+                            text: "ArchyOS UI: " + settings.uiUpdateStateLabel()
+                                  + " · Sistema: " + settings.updateStateLabel()
+                            color: theme.outline
+                            font.pixelSize: 11
+                            wrapMode: Text.WordWrap
+                        }
+                        Text {
+                            width: parent.width
+                            text: "Um botão verifica os dois canais. O ArchyOS UI vem primeiro, em poucos MB; o ArchyOS System só é baixado se houver versão nova."
+                            color: theme.accent
+                            font.pixelSize: 11
+                            wrapMode: Text.WordWrap
+                        }
+                        Row {
+                            width: parent.width
+                            spacing: 6
+
+                            Rectangle {
+                                width: (parent.width - 6) / 2
+                                height: 44
+                                radius: 11
+                                color: theme.blue
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: "Verificar e baixar"
+                                    color: "#FFFFFF"
+                                    font.pixelSize: 12
+                                    font.bold: true
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onClicked: settings.confirmUpdateAll()
+                                    Accessible.name: "Verificar e baixar ArchyOS Update"
+                                    Accessible.role: Accessible.Button
+                                }
+                            }
+                            Rectangle {
+                                width: (parent.width - 6) / 2
+                                height: 44
+                                radius: 11
+                                color: theme.green
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: "Aplicar tudo"
+                                    color: "#FFFFFF"
+                                    font.pixelSize: 12
+                                    font.bold: true
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onClicked: settings.confirmApplyAll()
+                                    Accessible.name: "Aplicar ArchyOS Update"
+                                    Accessible.role: Accessible.Button
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Rectangle {
+                    visible: settings.feature("enableStoreUpdates", true)
                     width: parent.width
                     height: updateCardColumn.height + 24
                     radius: 13
@@ -1553,7 +1805,7 @@ Item {
                             spacing: 8
 
                             Text {
-                                text: "Atualização do sistema"
+                                text: "ArchyOS System"
                                 color: theme.text
                                 font.pixelSize: 13
                                 font.bold: true
@@ -1708,6 +1960,151 @@ Item {
                     }
                 }
 
+                Rectangle {
+                    visible: settings.feature("enableUiUpdates", true)
+                    width: parent.width
+                    height: uiUpdateCardColumn.height + 24
+                    radius: 13
+                    color: theme.container
+                    border.width: 1
+                    border.color: Qt.rgba(1, 1, 1, 0.06)
+
+                    Column {
+                        id: uiUpdateCardColumn
+                        x: 12
+                        y: 12
+                        width: parent.width - 24
+                        spacing: 7
+
+                        Row {
+                            width: parent.width
+                            spacing: 8
+
+                            Text {
+                                text: "ArchyOS UI"
+                                color: theme.text
+                                font.pixelSize: 13
+                                font.bold: true
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                            Rectangle {
+                                radius: 9
+                                height: 22
+                                width: uiStateLabel.implicitWidth + 14
+                                color: settings.uiUpdateState() === "failed"
+                                    ? Qt.rgba(1, 0.27, 0.23, 0.18)
+                                    : Qt.rgba(0.27, 0.85, 0.53, 0.16)
+                                anchors.verticalCenter: parent.verticalCenter
+                                Text {
+                                    id: uiStateLabel
+                                    anchors.centerIn: parent
+                                    text: settings.uiUpdateStateLabel()
+                                    color: settings.uiUpdateState() === "failed" ? theme.red : theme.green
+                                    font.pixelSize: 11
+                                    font.bold: true
+                                }
+                            }
+                            LoadingSpinner {
+                                visible: settings.uiUpdateState() === "applying"
+                                running: visible
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                        }
+
+                        Text {
+                            width: parent.width
+                            text: "Versão " + settings.uiInfoValue("version", "—")
+                                  + (settings.uiInfoValue("released", "") !== ""
+                                     ? " · " + settings.uiInfoValue("released", "") : "")
+                            color: theme.accent
+                            font.pixelSize: 11
+                        }
+                        Text {
+                            visible: settings.uiInfoValue("changelog", "") !== ""
+                            width: parent.width
+                            text: "Novidades: " + settings.uiInfoValue("changelog", "")
+                            color: theme.text
+                            font.pixelSize: 11
+                            wrapMode: Text.WordWrap
+                            maximumLineCount: 3
+                            elide: Text.ElideRight
+                        }
+                        Text {
+                            width: parent.width
+                            text: "Só QML, backend e configuração: alguns MB, sem reiniciar."
+                            color: theme.outline
+                            font.pixelSize: 11
+                            wrapMode: Text.WordWrap
+                        }
+
+                        Rectangle {
+                            width: parent.width
+                            height: 5
+                            radius: 2
+                            color: theme.high
+
+                            Rectangle {
+                                width: parent.width * ({
+                                    idle: 0.05,
+                                    available: 0.25,
+                                    ready: 0.60,
+                                    applying: 0.82,
+                                    success: 1,
+                                    failed: 1
+                                }[settings.uiUpdateState()] || 0.05)
+                                height: parent.height
+                                radius: 2
+                                color: settings.uiUpdateState() === "failed" ? theme.red : theme.accent
+                                Behavior on width {
+                                    NumberAnimation { duration: settings.animMs }
+                                }
+                            }
+                        }
+
+                        Grid {
+                            width: parent.width
+                            columns: 2
+                            rows: 2
+                            spacing: 6
+
+                            Repeater {
+                                model: [
+                                    { label: "Verificar", action: "check", enabled: true, color: theme.fill },
+                                    { label: "Baixar", action: "download",
+                                      enabled: settings.canUiDownload(), color: theme.blue },
+                                    { label: "Aplicar", action: "apply",
+                                      enabled: settings.canUiApply(), color: theme.green },
+                                    { label: "Desfazer", action: "rollback",
+                                      enabled: settings.canUiRollback(), color: theme.fill }
+                                ]
+                                delegate: Rectangle {
+                                    width: (parent.width - 6) / 2
+                                    height: 44
+                                    radius: 11
+                                    color: modelData.color
+                                    opacity: modelData.enabled ? 1 : 0.5
+
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: modelData.label
+                                        color: (modelData.action === "download" || modelData.action === "apply")
+                                               && modelData.enabled ? "#FFFFFF" : theme.text
+                                        font.pixelSize: 12
+                                        font.bold: true
+                                    }
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        enabled: modelData.enabled
+                                        onClicked: settings.uiAction(modelData.action)
+                                        Accessible.name: modelData.label + " ArchyOS UI"
+                                        Accessible.role: Accessible.Button
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
                 IOSGroup {
                     header: "Recursos"
                     footer: "As flags são lidas de sys.featureEnabled; quando disponível, sys.setFeatureFlag persiste a mudança."
@@ -1725,10 +2122,19 @@ Item {
                         glyph: "refresh"
                         glyphColor: theme.blue
                         title: "enableStoreUpdates"
-                        subtitle: "Atualizações do sistema pela Store"
+                        subtitle: "ArchyOS System: imagem completa pela Store"
                         hasSwitch: true
                         checked: settings.feature("enableStoreUpdates", true)
                         onToggled: settings.setFeature("enableStoreUpdates", !settings.feature("enableStoreUpdates", true))
+                    }
+                    IOSRow {
+                        glyph: "settings"
+                        glyphColor: theme.purple
+                        title: "enableUiUpdates"
+                        subtitle: "ArchyOS UI: QML e configuração em poucos MB"
+                        hasSwitch: true
+                        checked: settings.feature("enableUiUpdates", true)
+                        onToggled: settings.setFeature("enableUiUpdates", !settings.feature("enableUiUpdates", true))
                     }
                     IOSRow {
                         glyph: "widgets"
@@ -2606,6 +3012,42 @@ Item {
             updateConfirm.open = false
         }
         onDismissed: updateConfirm.open = false
+    }
+
+    PowerDialog {
+        id: uiApplyConfirm
+        anchors.fill: parent
+        z: 10
+        onAction: (name) => {
+            if (name === "APPLY")
+                settings.applyUiUpdate()
+            uiApplyConfirm.open = false
+        }
+        onDismissed: uiApplyConfirm.open = false
+    }
+
+    PowerDialog {
+        id: updateAllConfirm
+        anchors.fill: parent
+        z: 10
+        onAction: (name) => {
+            if (name === "DOWNLOAD")
+                settings.updateAll()
+            updateAllConfirm.open = false
+        }
+        onDismissed: updateAllConfirm.open = false
+    }
+
+    PowerDialog {
+        id: applyAllConfirm
+        anchors.fill: parent
+        z: 10
+        onAction: (name) => {
+            if (name === "APPLY")
+                settings.applyAll()
+            applyAllConfirm.open = false
+        }
+        onDismissed: applyAllConfirm.open = false
     }
 
     PowerDialog {

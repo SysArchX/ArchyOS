@@ -6,6 +6,8 @@ Servidor: Oracle ARM (aarch64), Arch Linux ARM, usuário `lazaro`, web root
 - `/catalog.json`
 - `/catalog.json.sha256`
 - `/packages/<id>.tar.gz`
+- `/updates/ui/ui-update.json`
+- `/updates/ui/ui-update-<version>.tar.gz` (canal **ArchyOS UI**)
 
 Qualquer outro caminho responde `404` (sem directory listing, sem CORS `*`).
 As imagens `.img.xz` ficam em `~/archy-store-server/current/images/` para
@@ -58,6 +60,27 @@ tail -n 50 ~/archy-store-server/logs/server.log
 curl -fsS http://127.0.0.1:8090/catalog.json.sha256
 ```
 
+### ArchyOS UI e ArchyOS Update
+
+```bash
+cd ~/ArchyOS
+SOURCE_DATE_EPOCH=1700000000 bash scripts/build-ui-update.sh
+bash packaging/deploy-ui-update.sh
+curl -fsS http://127.0.0.1:8090/updates/ui/ui-update.json
+```
+
+`deploy-ui-update.sh` gera o bundle determinístico, chama
+`packaging/deploy-store.sh` com `SKIP_BUILD=1` (staging + symlink atômico) e faz
+health check do manifesto. O bundle atual tem ~200 KB e contém apenas
+`Main.qml`, `apps/`, `ui/`, `backend/`, arquivos selecionados de `store/`,
+`packaging/release-config.json` e `README.md`. `uiUpdateVersion` no config é a
+versão instalada na imagem; `uiUpdateReleaseVersion` é a versão publicada.
+
+Na interface, **ArchyOS Update** verifica os dois canais e baixa o que existir,
+começando pelo **ArchyOS UI**. **ArchyOS System** é a imagem completa e só é
+baixada quando há versão nova. Nada é aplicado sem confirmação explícita, e os
+dois canais têm rollback.
+
 O catálogo publicado usa manifesto v2: `manifestVersion`, `version`,
 `permissions`, `dependencies`, `changelog`, `minOsVersion` e `capabilities`,
 além de `sha256`/`bytes` por pacote. O `deploy-store.sh` valida o `.sha256` do
@@ -104,6 +127,7 @@ A imagem instalada contém:
 ```
 /usr/local/bin/archyos-safe-mode
 /usr/local/bin/archyos-system-update
+/usr/local/bin/archyos-ui-update
 /usr/local/bin/archyos-calibrate-touch
 /usr/local/bin/archyos-set-brightness
 /usr/local/bin/archyos-hardware-selftest

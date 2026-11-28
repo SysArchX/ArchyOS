@@ -81,6 +81,15 @@ rsync -a --delete \
 rsync -a --delete --exclude='__pycache__/' --exclude='*.pyc' \
     "$SRC_STORE/packages/" "$release/packages/"
 
+# Lightweight UI/config channel (served by server.py allowlist).
+mkdir -p "$release/updates/ui"
+if [ -d "$SRC_STORE/updates/ui" ]; then
+    rsync -a --delete --exclude='*.tmp-*' \
+        "$SRC_STORE/updates/ui/" "$release/updates/ui/"
+else
+    warn "sem $SRC_STORE/updates/ui; rode scripts/build-ui-update.sh"
+fi
+
 # An image deployment may have added a downloadable image to the live release;
 # keep it when publishing a new catalog release.
 if [ -d "$ROOT/current/images" ]; then

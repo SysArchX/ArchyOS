@@ -54,6 +54,7 @@ from .store import BUILTIN_IDS, StoreService
 from .system import AutoThemeService, DisplayFirmwareService, FontService, SystemMonitor
 from .totp import TotpService
 from .trash import TrashService
+from .uiupdater import UiUpdateManager
 from .updater import UpdateManager
 from .vault import Vault
 from .webdata import fetch as fetch_webdata
@@ -417,6 +418,7 @@ class Bridge(QObject):
     cloudChanged = Signal()
     systemChanged = Signal()
     updateChanged = Signal()
+    uiUpdateChanged = Signal()
     storeDataChanged = Signal(str, str)
     toastRequested = Signal(str)
     lockRequested = Signal()
@@ -435,6 +437,7 @@ class Bridge(QObject):
             self._feature("enableSafeMode") and safe_mode_service.is_active(self.cfg)
         )
         self._updater = UpdateManager(self.cfg)
+        self._ui_updater = UiUpdateManager(self.cfg)
         self.net = NetworkService(self.cfg)
         self.share = ShareServer()
         self.notes_store = NotesStore(DATA_DIR / "notes.json")
@@ -1177,6 +1180,75 @@ class Bridge(QObject):
             "Revertido para o slot anterior" if ok else f"Falha: {self._updater.error[:90]}"
         )
         return ok
+
+    # ------------------------------------------------------------------
+    # lightweight UI/config update channel (separate from full-image updates)
+    def _ui_update_allowed(self):
+        if not self._feature("enableUiUpdates"):
+            self._ui_updater.error = "Canal de atualização de UI desativado"
+            self.uiUpdateChanged.emit()
+            self.toastRequested.emit(self._ui_updater.error[:110])
+            return False
+        return self._guard("system")
+
+    def _finish_ui_update(self, ok, success_message):
+        self.uiUpdateChanged.emit()
+        error = self._ui_updater.error
+        if error:
+            self.toastRequested.emit(f"Falha: {error[:90]}")
+        elif ok and success_message:
+            self.toastRequested.emit(success_message)
+        return ok
+
+    @Property(str, notify=uiUpdateChanged)
+    def uiUpdateState(self):
+        return self._ui_updater.state
+
+    @Property("QVariant", notify=uiUpdateChanged)
+    def uiUpdateInfo(self):
+        return dict(self._ui_updater.info)
+
+    @Property(bool, notify=uiUpdateChanged)
+    def uiUpdateAvailable(self):
+        return bool(self._ui_updater.available)
+
+    @Property("QVariant", notify=uiUpdateChanged)
+    def uiUpdateSlots(self):
+        return self._ui_updater.slots()
+
+    @Property(str, notify=uiUpdateChanged)
+    def uiUpdateError(self):
+        return self._ui_updater.error
+
+    @Slot(result=bool)
+    def checkUiUpdate(self):
+        if not self._ui_update_allowed():
+            return False
+        ok = self._ui_updater.check()
+        return self._finish_ui_update(
+            ok, f"Atualização de UI disponível: {self._ui_updater.info.get('version', '')}"
+        )
+
+    @Slot(str, result=bool)
+    def prepareUiUpdate(self, manifestJson):
+        if not self._ui_update_allowed():
+            return False
+        ok = self._ui_updater.prepare(manifestJson)
+        return self._finish_ui_update(ok, "Atualização de UI preparada")
+
+    @Slot(result=bool)
+    def applyUiUpdate(self):
+        if not self._ui_update_allowed():
+            return False
+        ok = self._ui_updater.apply()
+        return self._finish_ui_update(ok, "Atualização de UI aplicada")
+
+    @Slot(result=bool)
+    def rollbackUiUpdate(self):
+        if not self._ui_update_allowed():
+            return False
+        ok = self._ui_updater.rollback()
+        return self._finish_ui_update(ok, "UI revertida para o slot anterior")
 
     @Property(int, notify=statsChanged)
     def cores(self):

@@ -117,7 +117,10 @@ def main() -> int:
     if forbidden:
         failures.extend(forbidden)
 
-    required_props = ("cloudError", "wifiScanning", "homeColumns", "storeUpdateAvailable")
+    required_props = (
+        "cloudError", "wifiScanning", "homeColumns", "storeUpdateAvailable",
+        "uiUpdateState", "uiUpdateAvailable",
+    )
     bridge = backend_sources.get("bridge.py", "")
     missing_props = [prop for prop in required_props if prop not in bridge]
     print("bridge props", "OK" if not missing_props else "FAIL", missing_props)
@@ -135,7 +138,13 @@ def main() -> int:
                 bash = candidate
                 break
     if bash:
-        for shell_script in (ROOT / "build_archyos.sh", ROOT / "inject_ui.sh"):
+        for shell_script in (
+            ROOT / "build_archyos.sh",
+            ROOT / "inject_ui.sh",
+            ROOT / "scripts" / "build-ui-update.sh",
+            ROOT / "packaging" / "deploy-ui-update.sh",
+            ROOT / "packaging" / "archyos-ui-update",
+        ):
             result = run([bash, "-n", str(shell_script)])
             print(shell_script.name, "OK" if result.returncode == 0 else "FAIL")
             if result.returncode:
@@ -145,7 +154,11 @@ def main() -> int:
 
     required_files = [
         "backend/securefs.py",
+        "backend/uiupdater.py",
         "packaging/release-config.json",
+        "packaging/archyos-ui-update",
+        "scripts/build-ui-update.sh",
+        "store/updates/ui/ui-update.json",
         ".github/workflows/ci.yml",
     ]
     missing_files = [item for item in required_files if not (ROOT / item).exists()]
