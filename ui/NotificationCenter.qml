@@ -5,6 +5,12 @@ Item {
     id: nc
 
     property bool open: false
+    readonly property int animMs: sys.ecoMode ? 90 : 260
+
+    // Stay in the visual tree until the exit fade has finished.
+    opacity: nc.open ? 1 : 0
+    visible: opacity > 0.01
+    Behavior on opacity { NumberAnimation { duration: nc.animMs; easing.type: Easing.OutCubic } }
 
     signal closeRequested()
     signal appRequested(string id)
@@ -20,7 +26,7 @@ Item {
         border.color: Qt.rgba(1, 1, 1, 0.06)
 
         Behavior on y {
-            NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
+            NumberAnimation { duration: nc.animMs; easing.type: Easing.OutCubic }
         }
 
         MouseArea { anchors.fill: parent }
@@ -77,8 +83,11 @@ Item {
 
                 MouseArea {
                     anchors.fill: parent
-                    anchors.margins: -8
+                    anchors.margins: -14
                     onClicked: sys.clearNotifications()
+                    Accessible.name: "Limpar notificações"
+                    Accessible.role: Accessible.Button
+                    activeFocusOnTab: nc.open
                 }
             }
         }
@@ -140,7 +149,7 @@ Item {
                             Text {
                                 text: modelData.title
                                 color: theme.text
-                                font.pixelSize: 11
+                                font.pixelSize: 13
                                 font.bold: true
                                 elide: Text.ElideRight
                                 width: parent.width
@@ -148,7 +157,7 @@ Item {
                             Text {
                                 text: modelData.body
                                 color: theme.subtext
-                                font.pixelSize: 9
+                                font.pixelSize: 11
                                 elide: Text.ElideRight
                                 width: parent.width
                             }
@@ -161,7 +170,7 @@ Item {
                             anchors.topMargin: 10
                             text: modelData.time
                             color: theme.outline
-                            font.pixelSize: 8
+                            font.pixelSize: 11
                         }
 
                         MouseArea {
@@ -224,8 +233,8 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 432
             text: "Deslize para cima ou toque aqui para fechar"
-            color: theme.outline
-            font.pixelSize: 9
+            color: theme.subtext
+            font.pixelSize: 11
         }
 
         // Without this the notification center had no way out: the panel

@@ -1,0 +1,42 @@
+[Unit]
+Description=ArchyOS Store catalog and package server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/archy-store-server/current
+Environment=ARCHY_STORE_ROOT=%h/archy-store-server/current
+Environment=ARCHY_STORE_BIND=0.0.0.0
+Environment=ARCHY_STORE_PORT=8090
+Environment=ARCHY_STORE_LOG=%h/archy-store-server/logs/server.log
+Environment=ARCHY_STORE_CORS_ORIGIN=
+ExecStart=/usr/bin/python3 %h/archy-store-server/current/server.py
+Restart=always
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=archy-store
+LogRateLimitIntervalSec=30s
+LogRateLimitBurst=100
+
+# Hardening. The release root is read-only to the service except for the
+# explicitly listed paths; logs rotate under logs/, never inside releases/.
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+UMask=0077
+ReadWritePaths=%h/archy-store-server/current %h/archy-store-server/logs
+
+[Install]
+WantedBy=default.target

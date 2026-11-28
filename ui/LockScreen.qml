@@ -12,6 +12,7 @@ Item {
     property bool authOpen: false
     property string entered: ""
     property bool pinError: false
+    readonly property int animMs: sys.ecoMode ? 90 : 160
 
     function beginUnlock() {
         if (!sys.lockEnabled) {
@@ -79,7 +80,7 @@ Item {
         opacity: lock.authOpen ? 0 : 1
 
         Behavior on opacity {
-            NumberAnimation { duration: 160 }
+            NumberAnimation { duration: lock.animMs }
         }
 
         Text {
@@ -110,7 +111,7 @@ Item {
         opacity: lock.authOpen ? 0 : 1
 
         Behavior on opacity {
-            NumberAnimation { duration: 160 }
+            NumberAnimation { duration: lock.animMs }
         }
 
         Icon {
@@ -138,19 +139,19 @@ Item {
             Text {
                 text: sys.wifiOn ? sys.ssid : "Wi-Fi desligado"
                 color: theme.text
-                font.pixelSize: 9
+                font.pixelSize: 11
                 opacity: 0.6
             }
             Text {
                 text: "·"
                 color: theme.text
-                font.pixelSize: 9
+                font.pixelSize: 11
                 opacity: 0.4
             }
             Text {
                 text: sys.ip
                 color: theme.text
-                font.pixelSize: 9
+                font.pixelSize: 11
                 opacity: 0.6
             }
         }
@@ -178,7 +179,7 @@ Item {
         opacity: lock.authOpen ? 1 : 0
 
         Behavior on opacity {
-            NumberAnimation { duration: 160 }
+            NumberAnimation { duration: lock.animMs }
         }
 
         Rectangle {
@@ -191,12 +192,16 @@ Item {
             y: 18
             text: "Cancelar"
             color: theme.blue
-            font.pixelSize: 12
+            font.pixelSize: 13
 
             MouseArea {
                 anchors.fill: parent
-                anchors.margins: -10
+                anchors.margins: -14
                 onClicked: lock.closeAuth()
+                Accessible.name: "Cancelar desbloqueio"
+                Accessible.role: Accessible.Button
+                activeFocusOnTab: lock.authOpen
+                Keys.onReturnPressed: lock.closeAuth()
             }
         }
 
@@ -242,9 +247,9 @@ Item {
 
             SequentialAnimation {
                 id: dotsShake
-                NumberAnimation { target: dots; property: "x"; to: -8; duration: 50 }
-                NumberAnimation { target: dots; property: "x"; to: 8; duration: 80 }
-                NumberAnimation { target: dots; property: "x"; to: 0; duration: 50 }
+                NumberAnimation { target: dots; property: "x"; to: -8; duration: lock.animMs / 3 }
+                NumberAnimation { target: dots; property: "x"; to: 8; duration: lock.animMs / 2 }
+                NumberAnimation { target: dots; property: "x"; to: 0; duration: lock.animMs / 3 }
             }
         }
 
@@ -254,7 +259,7 @@ Item {
             y: 154
             text: "Credencial incorreta"
             color: theme.red
-            font.pixelSize: 10
+            font.pixelSize: 11
         }
 
         // Numeric keypad
@@ -319,8 +324,8 @@ Item {
         Column {
             visible: sys.lockMode !== "pin"
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 160
-            spacing: 12
+            y: 148
+            spacing: 10
             width: parent.width - 48
 
             Rectangle {
@@ -352,7 +357,7 @@ Item {
 
             Rectangle {
                 width: parent.width
-                height: 42
+                height: 44
                 radius: 12
                 color: theme.blue
 

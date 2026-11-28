@@ -51,7 +51,12 @@ Item {
 
             MouseArea {
                 anchors.fill: parent
+                anchors.margins: -8
                 onClicked: page.backRequested()
+                Accessible.name: "Voltar"
+                Accessible.role: Accessible.Button
+                activeFocusOnTab: page.showBack
+                Keys.onReturnPressed: page.backRequested()
             }
         }
 
@@ -78,8 +83,12 @@ Item {
 
             MouseArea {
                 anchors.fill: parent
-                anchors.margins: -8
+                anchors.margins: -14
                 onClicked: page.rightClicked()
+                Accessible.name: page.rightLabel
+                Accessible.role: Accessible.Button
+                activeFocusOnTab: page.rightLabel !== ""
+                Keys.onReturnPressed: page.rightClicked()
             }
         }
     }

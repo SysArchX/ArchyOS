@@ -1,5 +1,13 @@
-import os
-import random
+"""Wi-Fi / hotspot / SSH / Bluetooth / audio routing.
+
+Simulates on desktop, drives nmcli, rfkill, bluetoothctl and pactl on Linux.
+Every external command is built as an argv list: no shell interpolation.
+"""
+
+from __future__ import annotations
+
+import re
+import secrets
 import shutil
 import socket
 import subprocess
@@ -40,28 +48,40 @@ SIM_BLUETOOTH = [
 
 AUDIO_OUTPUTS = ["Alto-falante", "Fone P2", "Bluetooth"]
 
+SSID_RE = re.compile(r"^[\w .@#-]{1,32}$", re.UNICODE)
+PASSWORD_RE = re.compile(r"^[^\x00-\x1f\x7f\"'\\;$|`]{8,63}$")
+MAC_RE = re.compile(r"^(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$")
 
-def _run(cmd, timeout=6):
+
+def valid_ssid(value):
+    return isinstance(value, str) and bool(SSID_RE.fullmatch(value))
+
+
+def valid_password(value):
+    return isinstance(value, str) and bool(PASSWORD_RE.fullmatch(value))
+
+
+def _run(argv, timeout=6):
+    """Return (stdout, ok) for an argv command, never using a shell."""
     try:
-        return subprocess.run(
-            cmd,
-            shell=True,
+        result = subprocess.run(
+            list(argv),
             capture_output=True,
             text=True,
             timeout=timeout,
             errors="replace",
-        ).stdout.strip()
+        )
+        return result.stdout.strip(), result.returncode == 0
     except Exception:
-        return ""
+        return "", False
 
 
 class NetworkService:
-    """Wi-Fi / hotspot / SSH / Bluetooth / audio routing.
+    """Wi-Fi / hotspot / SSH / Bluetooth / audio routing."""
 
-    Simulates on desktop, drives nmcli, rfkill, bluetoothctl and pactl on Linux.
-    """
-
-    def __init__(self):
+    def __init__(self, config=None):
+        self.cfg = config
+        self.scanning = False
         self.simulated = shutil.which("nmcli") is None
         self.ssid = "ArchyOS-Lab" if self.simulated else (self._active_ssid() or "Desconectado")
         self._sim_nets = [dict(n) for n in SIM_NETWORKS]
@@ -97,67 +117,99 @@ class NetworkService:
             pass
         return "B8:27:EB:4A:2F:19"
 
+    def hotspot_password(self):
+        """Random WPA2 password persisted in the config, never a fixed one."""
+        stored = str(self.cfg.get("hotspot_password", "") or "") if self.cfg else ""
+        if valid_password(stored):
+            return stored
+        alphabet = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@-_"
+        password = "".join(secrets.choice(alphabet) for _ in range(16))
+        if self.cfg is not None:
+            self.cfg.set("hotspot_password", password)
+        return password
+
     # ------------------------------------------------------------------
     def _active_ssid(self):
-        out = _run("nmcli -t -f ACTIVE,SSID dev wifi")
+        out, _ = _run(["nmcli", "-t", "-f", "ACTIVE,SSID", "dev", "wifi"])
         for line in out.splitlines():
-            if line.startswith("yes:"):
-                return line.split(":", 1)[1]
+            fields = line.split(":", 1)
+            if len(fields) == 2 and fields[0].strip() == "yes":
+                return fields[1].strip()[:32]
         return ""
 
     def scan(self):
+        self.scanning = True
         nets = []
-        if self.simulated:
-            for net in self._sim_nets:
-                net["signal"] = max(12, min(99, int(net["signal"] + random.uniform(-4, 4))))
-                net["active"] = net["ssid"] == self.ssid
-                nets.append(dict(net))
-            nets.sort(key=lambda n: (not n["active"], -n["signal"]))
-            return nets
-
-        out = _run("nmcli -t -f SSID,SIGNAL,SECURITY dev wifi list --rescan yes", timeout=12)
-        seen = set()
-        for line in out.splitlines():
-            parts = line.rsplit(":", 2)
-            if len(parts) < 3:
-                continue
-            ssid, signal, security = parts[0].strip(), parts[1].strip(), parts[2].strip()
-            if not ssid or ssid in seen:
-                continue
-            seen.add(ssid)
-            try:
-                strength = int(signal)
-            except Exception:
-                strength = 0
-            nets.append(
-                {
-                    "ssid": ssid,
-                    "signal": strength,
-                    "secured": bool(security) and security != "--",
-                    "active": ssid == self.ssid,
-                }
-            )
+        try:
+            if self.simulated:
+                for net in self._sim_nets:
+                    net["signal"] = max(12, min(99, int(net["signal"] + secrets.randbelow(9) - 4)))
+                    net["active"] = net["ssid"] == self.ssid
+                    nets.append(dict(net))
+            else:
+                out, _ = _run(
+                    [
+                        "nmcli", "-t", "-f", "SSID,SIGNAL,SECURITY", "dev", "wifi",
+                        "list", "--rescan", "yes",
+                    ],
+                    timeout=12,
+                )
+                seen = set()
+                for line in out.splitlines():
+                    parts = line.rsplit(":", 2)
+                    if len(parts) < 3:
+                        continue
+                    ssid, signal, security = (
+                        parts[0].strip()[:32], parts[1].strip(), parts[2].strip()
+                    )
+                    if not ssid or ssid in seen:
+                        continue
+                    seen.add(ssid)
+                    try:
+                        strength = max(0, min(100, int(signal)))
+                    except ValueError:
+                        strength = 0
+                    nets.append(
+                        {
+                            "ssid": ssid,
+                            "signal": strength,
+                            "secured": bool(security) and security != "--",
+                            "active": ssid == self.ssid,
+                        }
+                    )
+        finally:
+            self.scanning = False
         nets.sort(key=lambda n: (not n["active"], -n["signal"]))
         return nets
 
     # ------------------------------------------------------------------
     def connect(self, ssid, password):
-        self.ssid = ssid
+        ssid = str(ssid or "").strip()
+        if not valid_ssid(ssid):
+            return False, "SSID invalido"
+        password = str(password or "")
+        if password and not valid_password(password):
+            return False, "Senha invalida (8 a 63 caracteres)"
         if self.simulated:
+            self.ssid = ssid
             for net in self._sim_nets:
                 net["active"] = net["ssid"] == ssid
             if ssid not in [n["ssid"] for n in self._sim_nets]:
                 self._sim_nets.append(
-                    {"ssid": ssid, "signal": 88, "secured": True, "active": True}
+                    {"ssid": ssid, "signal": 88, "secured": bool(password), "active": True}
                 )
             return True, f"Conectado a {ssid} (simulado)"
-        out = _run(f'nmcli dev wifi connect "{ssid}" password "{password}"', timeout=30)
-        ok = "successfully activated" in out.lower() or not out
-        return ok, out or f"Conectado a {ssid}"
+        argv = ["nmcli", "dev", "wifi", "connect", ssid]
+        if password:
+            argv += ["password", password]
+        out, ok = _run(argv, timeout=30)
+        if ok:
+            self.ssid = ssid
+        return ok, out or ("Conectado a " + ssid if ok else "Falha ao conectar")
 
     def set_wifi(self, enabled):
         if not self.simulated:
-            _run(f"nmcli radio wifi {'on' if enabled else 'off'}")
+            _run(["nmcli", "radio", "wifi", "on" if enabled else "off"])
         if not enabled:
             self.ssid = "Desconectado"
         else:
@@ -167,23 +219,29 @@ class NetworkService:
 
     def set_bluetooth(self, enabled):
         if not self.simulated:
-            _run(f"rfkill {'unblock' if enabled else 'block'} bluetooth")
-            _run(f"bluetoothctl power {'on' if enabled else 'off'}")
+            _run(["rfkill", "unblock" if enabled else "block", "bluetooth"])
+            _run(["bluetoothctl", "power", "on" if enabled else "off"])
 
     def set_ssh(self, enabled):
         if not self.simulated:
             action = "start" if enabled else "stop"
-            _run(f"systemctl {action} sshd || systemctl {action} ssh")
+            for unit in ("sshd", "ssh"):
+                _, ok = _run(["systemctl", action, unit])
+                if ok:
+                    break
 
     def set_hotspot(self, enabled):
         if not self.simulated:
             if enabled:
                 _run(
-                    "nmcli dev wifi hotspot ifname wlan0 "
-                    'ssid "ArchyOS" password "archyos123"'
+                    [
+                        "nmcli", "dev", "wifi", "hotspot", "ifname", "wlan0",
+                        "ssid", "ArchyOS", "password", self.hotspot_password(),
+                    ],
+                    timeout=30,
                 )
             else:
-                _run('nmcli connection down "Hotspot"')
+                _run(["nmcli", "connection", "down", "Hotspot"])
         if enabled:
             self.ssid = "ArchyOS"
 
@@ -193,28 +251,26 @@ class NetworkService:
             return [dict(d) for d in self._bt_devices]
 
         devices = []
-        out = _run("bluetoothctl devices")
+        out, _ = _run(["bluetoothctl", "devices"])
         for line in out.splitlines():
             parts = line.split(" ", 2)
-            if len(parts) < 3 or not parts[1].count(":"):
+            if len(parts) < 3 or not MAC_RE.fullmatch(parts[1]):
                 continue
-            mac, name = parts[1], parts[2].strip()
-            info = _run(f"bluetoothctl info {mac}")
-            paired = "Paired: yes" in info
-            connected = "Connected: yes" in info
-            kind = "Caixa de som" if "audio" in info.lower() else "Dispositivo"
+            mac, name = parts[1], parts[2].strip()[:60]
+            info, _ = _run(["bluetoothctl", "info", mac])
             devices.append(
                 {
                     "name": name,
                     "mac": mac,
-                    "kind": kind,
-                    "paired": paired,
-                    "connected": connected,
+                    "kind": "Caixa de som" if "audio" in info.lower() else "Dispositivo",
+                    "paired": "Paired: yes" in info,
+                    "connected": "Connected: yes" in info,
                 }
             )
         return devices
 
     def pair_bluetooth(self, name):
+        name = str(name or "")
         if self.simulated:
             for device in self._bt_devices:
                 if device["name"] == name:
@@ -225,17 +281,17 @@ class NetworkService:
             return False, "Dispositivo não encontrado"
 
         target = next((d for d in self.bluetooth_devices() if d["name"] == name), None)
-        if target is None:
+        if target is None or not MAC_RE.fullmatch(str(target.get("mac", ""))):
             return False, "Dispositivo não encontrado"
-        _run(f"bluetoothctl pair {target['mac']}", timeout=25)
-        out = _run(f"bluetoothctl connect {target['mac']}", timeout=25)
+        _run(["bluetoothctl", "pair", target["mac"]], timeout=25)
+        out, _ = _run(["bluetoothctl", "connect", target["mac"]], timeout=25)
         ok = "successful" in out.lower() or "connected" in out.lower()
-        return ok, out or f"{name} pareado"
+        return ok, out or (f"{name} pareado" if ok else "Falha ao parear")
 
     def connected_bluetooth(self):
         for device in self.bluetooth_devices():
-            if device["connected"]:
-                return device["name"]
+            if device.get("connected"):
+                return str(device.get("name", ""))
         return ""
 
     # ------------------------------------------------------------------
@@ -246,29 +302,25 @@ class NetworkService:
     def current_audio_output(self):
         if self.simulated:
             return ""
-
-        sinks = _run("pactl list short sinks")
-        if not sinks:
-            return ""
-        labels = []
+        sinks, _ = _run(["pactl", "list", "short", "sinks"])
         for line in sinks.splitlines():
             fields = line.split("\t")
             if len(fields) < 2:
                 continue
             name = fields[1].lower()
             if "bluez" in name:
-                labels.append("Bluetooth")
-            elif "head" in name or "analog" in name:
-                labels.append("Fone P2")
-            else:
-                labels.append("Alto-falante")
-        return labels[0] if labels else ""
+                return "Bluetooth"
+            if "head" in name or "analog" in name:
+                return "Fone P2"
+            return "Alto-falante"
+        return ""
 
     def set_audio_output(self, label):
+        if label not in AUDIO_OUTPUTS:
+            return False, "Saída invalida"
         if self.simulated:
             return True, label
-
-        sinks = _run("pactl list short sinks")
+        sinks, _ = _run(["pactl", "list", "short", "sinks"])
         wanted = None
         for line in sinks.splitlines():
             fields = line.split("\t")
@@ -286,5 +338,5 @@ class NetworkService:
                 break
         if wanted is None:
             return False, "Saída não encontrada"
-        _run(f'pactl set-default-sink "{wanted}"')
-        return True, label
+        _, ok = _run(["pactl", "set-default-sink", wanted])
+        return ok, label if ok else "Falha ao trocar a saída"

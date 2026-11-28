@@ -1,0 +1,8 @@
+{
+  "id": "store",
+  "name": "ArchyOS Store",
+  "icon": "apps",
+  "tint": "#0A84FF",
+  "ram": 18,
+  "source": "apps/Store.qml"
+}

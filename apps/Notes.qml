@@ -2,6 +2,7 @@ import QtQuick
 import "../ui"
 
 // iOS 18 Notes: card grid plus a focused editor with colour accents.
+// A new note only exists in the backend after it has text and is committed.
 Item {
     id: notes
     objectName: "notesApp"
@@ -14,6 +15,9 @@ Item {
     property string draft: ""
     property int draftColor: 0
     property bool editing: false
+    property bool draftNew: false
+    property string editingTitle: ""
+    property int pendingDeleteId: -1
 
     readonly property var palette: ["#FFD60A", "#FF9F0A", "#FF375F", "#BF5AF2", "#0A84FF", "#30D158"]
 
@@ -29,37 +33,84 @@ Item {
         return notes.palette[index % notes.palette.length]
     }
 
+    function finishEditor() {
+        notes.editing = false
+        notes.editingId = -1
+        notes.draftNew = false
+        notes.editingTitle = ""
+        notes.draft = ""
+        notes.dismissKeyboard()
+    }
+
+    function saveDraft() {
+        if (!notes.editing)
+            return
+        var value = notes.draft
+        if (notes.editingId < 0) {
+            if (value.trim() === "") {
+                notes.finishEditor()
+                return
+            }
+            notes.editingId = sys.createNote(notes.draftColor)
+        }
+        sys.saveNote(notes.editingId, value, notes.draftColor)
+        notes.finishEditor()
+    }
+
+    function closeEditor() {
+        notes.saveDraft()
+    }
+
     function openNote(note) {
         notes.editingId = note.id
         notes.draft = note.body
+        notes.editingTitle = note.title
         notes.draftColor = note.color
+        notes.draftNew = false
         notes.editing = true
         Qt.callLater(function () { editor.forceActiveFocus() })
     }
 
     function newNote() {
-        notes.editingId = sys.createNote(notes.draftColor)
+        notes.editingId = -1
         notes.draft = ""
+        notes.draftColor = 0
+        notes.draftNew = true
         notes.editing = true
         Qt.callLater(function () { editor.forceActiveFocus() })
     }
 
-    function closeEditor() {
-        if (notes.editingId >= 0)
-            sys.saveNote(notes.editingId, notes.draft, notes.draftColor)
-        notes.editing = false
-        notes.editingId = -1
-        notes.draft = ""
-        notes.dismissKeyboard()
+    function confirmDelete(id, name) {
+        notes.pendingDeleteId = id
+        deleteConfirm.titleText = "Excluir nota?"
+        deleteConfirm.messageText = "“" + name + "” será removida do dispositivo."
+        deleteConfirm.confirmLabel = "Excluir"
+        deleteConfirm.confirmName = "DELETE"
+        deleteConfirm.destructive = true
+        deleteConfirm.open = true
     }
 
     function discard() {
-        if (notes.editingId >= 0)
-            sys.deleteNote(notes.editingId)
-        notes.editing = false
-        notes.editingId = -1
-        notes.draft = ""
-        notes.dismissKeyboard()
+        if (notes.editingId < 0) {
+            notes.finishEditor()
+            return
+        }
+        notes.confirmDelete(notes.editingId, notes.editingTitle !== "" ? notes.editingTitle : "esta nota")
+    }
+
+    // Autosave when the app is destroyed (switcher close, lock) or the OS
+    // moves the window to the background.
+    Component.onDestruction: {
+        if (notes.editing)
+            notes.saveDraft()
+    }
+
+    Connections {
+        target: Qt.application
+        function onStateChanged(state) {
+            if (state !== Qt.ApplicationActive && notes.editing)
+                notes.saveDraft()
+        }
     }
 
     IOSPage {
@@ -114,22 +165,23 @@ Item {
                                 width: parent.width - 34
                                 text: modelData.title
                                 color: theme.text
-                                font.pixelSize: 11
+                                font.pixelSize: 13
                                 font.bold: true
                                 elide: Text.ElideRight
                             }
 
                             Text {
                                 x: 10
-                                y: 26
+                                y: 28
                                 width: parent.width - 20
-                                height: 76
+                                height: 74
                                 text: modelData.body
                                 color: theme.subtext
-                                font.pixelSize: 9
-                                lineHeight: 1.25
+                                font.pixelSize: 11
+                                lineHeight: 1.2
                                 wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                                 elide: Text.ElideRight
+                                maximumLineCount: 4
                                 clip: true
                             }
                         }
@@ -137,6 +189,10 @@ Item {
                         MouseArea {
                             anchors.fill: parent
                             onClicked: notes.openNote(modelData)
+                            Accessible.name: "Abrir nota " + modelData.title
+                            Accessible.role: Accessible.Button
+                            activeFocusOnTab: true
+                            Keys.onReturnPressed: notes.openNote(modelData)
                         }
                     }
                 }
@@ -144,12 +200,12 @@ Item {
         }
 
         Item {
-            visible: sys.notes.length === 0
+            visible: sys.notes.length === 0 && !notes.editing
             anchors.fill: parent
 
             Column {
                 anchors.centerIn: parent
-                spacing: 6
+                spacing: 8
 
                 Icon {
                     name: "notes"
@@ -159,15 +215,14 @@ Item {
                 }
                 Text {
                     text: "Nenhuma nota"
-                    color: theme.outline
-                    font.pixelSize: 11
+                    color: theme.text
+                    font.pixelSize: 13
                     anchors.horizontalCenter: parent.horizontalCenter
                 }
                 Text {
-                    text: "toque em Nova"
-                    color: theme.outline
-                    font.pixelSize: 9
-                    opacity: 0.7
+                    text: "toque em Nova para escrever"
+                    color: theme.subtext
+                    font.pixelSize: 11
                     anchors.horizontalCenter: parent.horizontalCenter
                 }
             }
@@ -194,8 +249,8 @@ Item {
                 height: 44
 
                 Item {
-                    x: 2
-                    width: 74
+                    x: 0
+                    width: 84
                     height: 44
 
                     Row {
@@ -204,7 +259,7 @@ Item {
 
                         Icon {
                             name: "chevron-left"
-                            size: 13
+                            size: 14
                             color: theme.blue
                             anchors.verticalCenter: parent.verticalCenter
                         }
@@ -218,6 +273,10 @@ Item {
                     MouseArea {
                         anchors.fill: parent
                         onClicked: notes.closeEditor()
+                        Accessible.name: "Salvar e voltar"
+                        Accessible.role: Accessible.Button
+                        activeFocusOnTab: notes.editing
+                        Keys.onReturnPressed: notes.closeEditor()
                     }
                 }
 
@@ -225,25 +284,28 @@ Item {
                     anchors.centerIn: parent
                     text: sys.dateStr + " · " + sys.clock
                     color: theme.outline
-                    font.pixelSize: 9
+                    font.pixelSize: 11
                 }
 
                 Row {
                     anchors.right: parent.right
-                    anchors.rightMargin: 4
+                    anchors.rightMargin: 0
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 10
 
                     Icon {
                         name: "trash"
-                        size: 15
+                        size: 16
                         color: theme.red
                         anchors.verticalCenter: parent.verticalCenter
 
                         MouseArea {
                             anchors.fill: parent
-                            anchors.margins: -10
+                            anchors.margins: -14
                             onClicked: notes.discard()
+                            Accessible.name: "Excluir nota"
+                            Accessible.role: Accessible.Button
+                            activeFocusOnTab: notes.editing
                         }
                     }
 
@@ -256,8 +318,12 @@ Item {
 
                         MouseArea {
                             anchors.fill: parent
-                            anchors.margins: -8
+                            anchors.margins: -14
                             onClicked: notes.closeEditor()
+                            Accessible.name: "Salvar nota"
+                            Accessible.role: Accessible.Button
+                            activeFocusOnTab: notes.editing
+                            Keys.onReturnPressed: notes.closeEditor()
                         }
                     }
                 }
@@ -280,7 +346,11 @@ Item {
 
                         MouseArea {
                             anchors.fill: parent
+                            anchors.margins: -10
                             onClicked: notes.draftColor = index
+                            Accessible.name: "Cor " + (index + 1)
+                            Accessible.role: Accessible.Button
+                            activeFocusOnTab: notes.editing
                         }
                     }
                 }
@@ -292,24 +362,32 @@ Item {
                 radius: 14
                 color: theme.container
 
-                TextEdit {
-                    id: editor
-                    objectName: "notesEditor"
+                Flickable {
                     anchors.fill: parent
                     anchors.margins: 12
-                    color: theme.text
-                    font.pixelSize: 12
-                    selectionColor: theme.blue
-                    selectedTextColor: "#FFFFFF"
-                    wrapMode: TextEdit.WrapAtWordBoundaryOrAnywhere
-                    text: notes.draft
-                    textFormat: TextEdit.PlainText
+                    contentWidth: width
+                    contentHeight: Math.max(editor.implicitHeight, height)
                     clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+                    flickableDirection: Flickable.VerticalFlick
 
-                    onTextChanged: notes.draft = text
-                    onActiveFocusChanged: {
-                        if (activeFocus)
-                            notes.inputFocus(editor)
+                    TextEdit {
+                        id: editor
+                        objectName: "notesEditor"
+                        width: parent.width
+                        color: theme.text
+                        font.pixelSize: 13
+                        selectionColor: theme.blue
+                        selectedTextColor: "#FFFFFF"
+                        wrapMode: TextEdit.WrapAtWordBoundaryOrAnywhere
+                        text: notes.draft
+                        textFormat: TextEdit.PlainText
+
+                        onTextChanged: notes.draft = text
+                        onActiveFocusChanged: {
+                            if (activeFocus)
+                                notes.inputFocus(editor)
+                        }
                     }
                 }
 
@@ -319,9 +397,28 @@ Item {
                     y: 14
                     text: "Escreva algo…"
                     color: theme.outline
-                    font.pixelSize: 11
+                    font.pixelSize: 13
                 }
             }
+        }
+    }
+
+    PowerDialog {
+        id: deleteConfirm
+        anchors.fill: parent
+        z: 10
+        onAction: (name) => {
+            if (name === "DELETE" && notes.pendingDeleteId >= 0) {
+                sys.deleteNote(notes.pendingDeleteId)
+                if (notes.editingId === notes.pendingDeleteId)
+                    notes.finishEditor()
+            }
+            notes.pendingDeleteId = -1
+            deleteConfirm.open = false
+        }
+        onDismissed: {
+            notes.pendingDeleteId = -1
+            deleteConfirm.open = false
         }
     }
 }

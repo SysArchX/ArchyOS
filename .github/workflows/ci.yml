@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Shell syntax
+        run: |
+          bash -n build_archyos.sh
+          bash -n inject_ui.sh
+          for f in packaging/*.sh packaging/archyos-safe-mode packaging/archyos-system-update scripts/*.sh; do bash -n "$f"; done
+          if command -v shellcheck >/dev/null 2>&1; then
+            shellcheck build_archyos.sh inject_ui.sh packaging/*.sh packaging/archyos-safe-mode packaging/archyos-system-update scripts/*.sh
+          else
+            echo "shellcheck indisponível; ignorando"
+          fi
+
+      - name: Python compile
+        run: |
+          python -m compileall -q backend store packaging scripts
+          python -m py_compile main.py
+          python -m json.tool packaging/release-config.json >/dev/null
+          python -m json.tool packaging/release-manifest.example.json >/dev/null
+
+      - name: QML selftest (offscreen)
+        run: |
+          python -m pip install --quiet PySide6
+          QT_QPA_PLATFORM=offscreen python main.py --selftest
+
+      - name: Reproducible store packages
+        run: |
+          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          python store/build_packages.py
+          cp store/catalog.json /tmp/catalog-before.json
+          find store/packages -maxdepth 1 -name '*.tar.gz' -print0 \
+            | sort -z | xargs -0 sha256sum > /tmp/packages-before.sha256
+          python store/build_packages.py
+          diff -u /tmp/catalog-before.json store/catalog.json
+          find store/packages -maxdepth 1 -name '*.tar.gz' -print0 \
+            | sort -z | xargs -0 sha256sum > /tmp/packages-after.sha256
+          diff -u /tmp/packages-before.sha256 /tmp/packages-after.sha256
+          (cd store && sha256sum -c catalog.json.sha256)
+
+      - name: Image checksums (when artifacts are present)
+        run: |
+          for img in *.img.xz; do
+            [ -e "$img" ] || continue
+            xz -t "$img"
+          done
+          for sha in *.img.xz.sha256; do
+            [ -e "$sha" ] || continue
+            sha256sum -c "$sha"
+          done

@@ -10,6 +10,7 @@ Item {
     property real step: 1
     property color fillColor: "#FFFFFF"
     property color trackColor: theme.fill
+    readonly property int animMs: sys.ecoMode ? 60 : 90
 
     signal moved(real value)
 
@@ -38,7 +39,7 @@ Item {
         radius: 2
         color: slider.fillColor
         Behavior on width {
-            NumberAnimation { duration: 80 }
+            NumberAnimation { duration: slider.animMs }
         }
     }
 
@@ -52,7 +53,7 @@ Item {
 
         Behavior on x {
             enabled: !pointer.pressed
-            NumberAnimation { duration: 90 }
+            NumberAnimation { duration: slider.animMs }
         }
     }
 

@@ -14,6 +14,15 @@ Item {
         energy.backRequested()
     }
 
+    function confirmPower(name, label, message, destructive) {
+        powerConfirm.titleText = "Confirmar " + label.toLowerCase() + "?"
+        powerConfirm.messageText = message
+        powerConfirm.confirmLabel = label
+        powerConfirm.confirmName = name
+        powerConfirm.destructive = destructive
+        powerConfirm.open = true
+    }
+
     IOSPage {
         anchors.fill: parent
         largeTitle: "Energia"
@@ -49,7 +58,7 @@ Item {
                             y: 10
                             text: "Temperatura"
                             color: theme.outline
-                            font.pixelSize: 9
+                            font.pixelSize: 11
                         }
                         Text {
                             x: 12
@@ -64,7 +73,7 @@ Item {
                             y: 60
                             text: sys.temp > 75 ? "Reforce a ventilação" : "Dentro do normal"
                             color: sys.temp > 75 ? theme.red : theme.green
-                            font.pixelSize: 9
+                            font.pixelSize: 11
                         }
                     }
 
@@ -79,7 +88,7 @@ Item {
                             y: 10
                             text: "Tempo ativo"
                             color: theme.outline
-                            font.pixelSize: 9
+                            font.pixelSize: 11
                         }
                         Text {
                             x: 12
@@ -94,7 +103,7 @@ Item {
                             y: 60
                             text: sys.ecoMode ? "Modo economia" : "Desempenho"
                             color: sys.ecoMode ? theme.green : theme.outline
-                            font.pixelSize: 9
+                            font.pixelSize: 11
                         }
                     }
                 }
@@ -126,7 +135,7 @@ Item {
                             y: 34
                             text: "Brilho " + sys.brightness + "%"
                             color: theme.outline
-                            font.pixelSize: 10
+                            font.pixelSize: 11
                         }
                     }
 
@@ -154,7 +163,7 @@ Item {
                             y: 34
                             text: "Volume " + sys.volume + "% · " + sys.audioOutput
                             color: theme.outline
-                            font.pixelSize: 10
+                            font.pixelSize: 11
                         }
                     }
                 }
@@ -198,7 +207,8 @@ Item {
                         glyphColor: theme.orange
                         title: "Reiniciar"
                         showChevron: true
-                        onClicked: sys.powerAction("REBOOT")
+                        onClicked: energy.confirmPower("REBOOT", "Reiniciar",
+                            "O sistema será reiniciado. Notes e ajustes salvos permanecem.", false)
                     }
 
                     IOSRow {
@@ -208,10 +218,22 @@ Item {
                         danger: true
                         showChevron: true
                         divider: false
-                        onClicked: sys.powerAction("SHUTDOWN")
+                        onClicked: energy.confirmPower("SHUTDOWN", "Desligar",
+                            "O ArchyOS será desligado. Salve seu trabalho antes de continuar.", true)
                     }
                 }
             }
         }
+    }
+
+    PowerDialog {
+        id: powerConfirm
+        anchors.fill: parent
+        z: 10
+        onAction: (name) => {
+            powerConfirm.open = false
+            sys.powerAction(name)
+        }
+        onDismissed: powerConfirm.open = false
     }
 }

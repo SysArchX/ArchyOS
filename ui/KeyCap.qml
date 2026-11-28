@@ -1,6 +1,7 @@
 import QtQuick
 
-// iOS 18 keyboard key: rounded 6 px, dark grey, white label.
+// iOS 18 keyboard key: rounded 6 px, dark grey, white label.  The visual cap
+// stays compact while the touch surface can grow to the 44 px guideline.
 Rectangle {
     id: cap
 
@@ -10,7 +11,8 @@ Rectangle {
     property color textColor: "#FFFFFF"
     property real keyWidth: 28
     property real keyHeight: 29
-    property int labelSize: label.length > 1 ? 9 : 15
+    property int labelSize: label.length > 1 ? 10 : 15
+    property int touchMargin: 0
 
     signal tapped()
 
@@ -26,8 +28,9 @@ Rectangle {
         anchors.centerIn: parent
         text: cap.label
         color: cap.textColor
-        font.pixelSize: cap.labelSize
+        font.pixelSize: Math.max(10, cap.labelSize)
         font.bold: cap.label.length > 1
+        elide: Text.ElideNone
     }
 
     Icon {
@@ -41,6 +44,12 @@ Rectangle {
     MouseArea {
         id: mouse
         anchors.fill: parent
+        anchors.topMargin: -cap.touchMargin
+        anchors.bottomMargin: -cap.touchMargin
         onClicked: cap.tapped()
+        Accessible.name: cap.iconName !== "" ? cap.iconName : cap.label
+        Accessible.role: Accessible.Button
+        activeFocusOnTab: true
+        Keys.onReturnPressed: cap.tapped()
     }
 }

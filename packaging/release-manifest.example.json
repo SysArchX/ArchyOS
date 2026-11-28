@@ -1,0 +1,8 @@
+{
+  "version": "1.1.0",
+  "released": "2026-11-28T12:00:00Z",
+  "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "size": 1073741824,
+  "url": "https://update.example.com/ArchyOS-1.1.0.img.xz",
+  "changelog": "Manifesto v2, Safe Mode, atualizador A/B, feature flags e onboarding."
+}

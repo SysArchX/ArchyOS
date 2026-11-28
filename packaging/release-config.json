@@ -1,0 +1,51 @@
+{
+  "version": "1.0.0",
+  "schema": 1,
+  "theme": 0,
+  "wallpaper": {
+    "kind": "gradient",
+    "value": "0"
+  },
+  "lock_enabled": false,
+  "lock_mode": "pin",
+  "lock_hash": "",
+  "grid_cols": 4,
+  "pinned": [
+    "monitor",
+    "store",
+    "energy"
+  ],
+  "dock": [
+    "files",
+    "terminal",
+    "notes",
+    "settings"
+  ],
+  "brightness": 88,
+  "wifi": true,
+  "bt": false,
+  "ssh": false,
+  "hotspot": false,
+  "eco": false,
+  "audio_output": "Alto-falante",
+  "store_url": "http://163.176.170.31:8090",
+  "cloud_host": "163.176.170.31",
+  "cloud_user": "lazaro",
+  "cloud_remote": "~/ArchyCloudBackup",
+  "cloud_ssh_key": "",
+  "cloud_passphrase": "",
+  "cloud_auto": false,
+  "enableCloud": true,
+  "enableStoreUpdates": true,
+  "enableWidgets": true,
+  "enableSafeMode": true,
+  "enableOnboarding": true,
+  "enableEcoMode": true,
+  "enableExternalApps": false,
+  "enableTelemetry": false,
+  "onboardingVersion": "1",
+  "timezone": "America/Sao_Paulo",
+  "deviceName": "ArchyOS",
+  "cloudEnabled": true,
+  "penButtonGpio": null
+}

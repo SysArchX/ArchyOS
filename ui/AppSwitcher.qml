@@ -6,6 +6,11 @@ Item {
     id: switcher
 
     property bool open: false
+    readonly property int animMs: sys.ecoMode ? 90 : 240
+
+    opacity: switcher.open ? 1 : 0
+    visible: opacity > 0.01
+    Behavior on opacity { NumberAnimation { duration: switcher.animMs; easing.type: Easing.OutCubic } }
 
     signal closeRequested()
     signal appRequested(string id)
@@ -42,8 +47,12 @@ Item {
 
         MouseArea {
             anchors.fill: parent
-            anchors.margins: -8
+            anchors.margins: -14
             onClicked: sys.closeAllApps()
+            Accessible.name: "Fechar todos os apps"
+            Accessible.role: Accessible.Button
+            activeFocusOnTab: switcher.open
+            Keys.onReturnPressed: sys.closeAllApps()
         }
     }
 
@@ -87,7 +96,7 @@ Item {
 
                         Behavior on y {
                             enabled: !cardDrag.pressed
-                            NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                            NumberAnimation { duration: switcher.animMs; easing.type: Easing.OutCubic }
                         }
 
                         Rectangle {
@@ -136,7 +145,7 @@ Item {
                             anchors.bottomMargin: 14
                             text: "Em segundo plano · " + modelData.ram + " MB"
                             color: theme.subtext
-                            font.pixelSize: 9
+                            font.pixelSize: 11
                         }
 
                         // One gesture surface for both tap-to-resume and
@@ -177,8 +186,8 @@ Item {
                         anchors.horizontalCenter: parent.horizontalCenter
                         y: 316
                         text: "Deslize para cima para fechar"
-                        color: theme.outline
-                        font.pixelSize: 8
+                        color: theme.subtext
+                        font.pixelSize: 11
                         opacity: cardSlot.lift > 10 ? 1 : 0
                     }
                 }
@@ -211,7 +220,7 @@ Item {
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 18
         text: "Toque em um card para retomar"
-        color: theme.outline
-        font.pixelSize: 9
+        color: theme.subtext
+        font.pixelSize: 11
     }
 }

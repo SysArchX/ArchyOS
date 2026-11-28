@@ -1,0 +1,70 @@
+#!/bin/sh
+# ArchyOS Safe Mode switch.
+#
+# Installed as /usr/local/bin/archyos-safe-mode by the image builder and by
+# inject_ui.sh.  The marker /boot/archyos-safe is read by the boot scripts to
+# start the shell with a minimal service set (no cloud, no external apps and no
+# hosted Store updates).  Every state change is synced before rebooting.
+#
+# Usage:
+#   archyos-safe-mode            # toggle (used by sys.rebootSafeMode())
+#   archyos-safe-mode enable     # enter Safe Mode, then reboot
+#   archyos-safe-mode disable    # leave Safe Mode, then reboot
+#   archyos-safe-mode status     # print on/off without rebooting
+
+set -eu
+
+MARKER="/boot/archyos-safe"
+
+die() {
+    printf 'archyos-safe-mode: %s\n' "$*" >&2
+    exit 1
+}
+
+for command in /usr/bin/mkdir /usr/bin/touch /usr/bin/rm /usr/bin/sync; do
+    [ -x "$command" ] || die "comando ausente: $command"
+done
+
+reboot_now() {
+    if [ -x /usr/bin/reboot ]; then
+        /usr/bin/reboot
+    elif [ -x /usr/bin/systemctl ]; then
+        /usr/bin/systemctl reboot
+    else
+        die "reboot nao encontrado; reinicie manualmente"
+    fi
+}
+
+status() {
+    if [ -f "$MARKER" ]; then
+        printf 'safe-mode: on\n'
+    else
+        printf 'safe-mode: off\n'
+    fi
+}
+
+enable() {
+    /usr/bin/mkdir -p /boot
+    /usr/bin/touch "$MARKER"
+    /usr/bin/sync
+    printf 'safe-mode: ativado; reiniciando\n'
+    reboot_now
+}
+
+disable() {
+    /usr/bin/rm -f "$MARKER"
+    /usr/bin/sync
+    printf 'safe-mode: desativado; reiniciando\n'
+    reboot_now
+}
+
+case "${1:-toggle}" in
+    enable|on) enable ;;
+    disable|off) disable ;;
+    status) status ;;
+    toggle) if [ -f "$MARKER" ]; then disable; else enable; fi ;;
+    -h|--help|help)
+        sed -n '2,/^set -eu$/p' "$0" | sed 's/^# \{0,1\}//' | head -n -1
+        ;;
+    *) die "comando desconhecido: $1 (use enable|disable|status|toggle)" ;;
+esac

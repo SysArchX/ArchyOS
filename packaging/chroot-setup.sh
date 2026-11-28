@@ -69,6 +69,14 @@ for pkg in qt6-wayland qt6-virtualkeyboard xorg-xwayland cage noto-fonts ttf-dej
         || echo "[archyos] aviso: $pkg indisponível, seguindo sem ele" >&2
 done
 
+# Touch calibration helpers are optional: some mirrors carry them under a
+# different name, and the shell falls back to the stored calibration matrix.
+log "instalando utilitários de calibração (opcionais)"
+for pkg in xinput-calibrator tslib xorg-xinput; do
+    pacman -S --needed --noconfirm --disable-download-timeout "$pkg" \
+        || echo "[archyos] aviso: $pkg indisponível, seguindo sem ele" >&2
+done
+
 log "ativando serviços"
 systemctl enable NetworkManager.service
 systemctl enable bluetooth.service
@@ -88,6 +96,10 @@ install -m 755 "$PKG_DIR/archyos-session" /usr/local/bin/archyos-session
 install -m 755 "$PKG_DIR/archyos-growfs" /usr/local/bin/archyos-growfs
 install -d /etc/udev/rules.d
 install -m 644 "$PKG_DIR/99-archyos-touch.rules" /etc/udev/rules.d/99-archyos-touch.rules
+install -m 644 "$PKG_DIR/99-archyos-backlight.rules" /etc/udev/rules.d/99-archyos-backlight.rules
+if command -v usermod >/dev/null 2>&1 && getent group video >/dev/null 2>&1; then
+    usermod -aG video alarm >/dev/null 2>&1 || true
+fi
 
 systemctl enable archyos.service
 systemctl enable archyos-banner.service

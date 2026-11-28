@@ -1,10 +1,12 @@
 import QtQuick
 
-// iOS 18 switch, 44x26 with the round knob and springy travel.
+// iOS 18 switch, 44x26 with the round knob and springy travel.  The touch
+// surface is 44x44 even though the visual track is only 26 px tall.
 Item {
     id: sw
 
     property bool checked: false
+    readonly property int animMs: sys.ecoMode ? 80 : 190
 
     signal toggled()
 
@@ -17,7 +19,7 @@ Item {
         color: sw.checked ? theme.green : theme.fill
 
         Behavior on color {
-            ColorAnimation { duration: 150 }
+            ColorAnimation { duration: sw.animMs }
         }
     }
 
@@ -30,13 +32,23 @@ Item {
         color: "#FFFFFF"
 
         Behavior on x {
-            NumberAnimation { duration: 190; easing.type: Easing.OutBack; easing.overshoot: 1.1 }
+            NumberAnimation {
+                duration: sw.animMs
+                easing.type: Easing.OutBack
+                easing.overshoot: sys.ecoMode ? 1.0 : 1.1
+            }
         }
     }
 
     MouseArea {
         anchors.fill: parent
-        anchors.margins: -6
+        anchors.topMargin: -9
+        anchors.bottomMargin: -9
         onClicked: sw.toggled()
+        Accessible.name: sw.checked ? "Ativado" : "Desativado"
+        Accessible.role: Accessible.Switch
+        Accessible.checked: sw.checked
+        activeFocusOnTab: true
+        Keys.onReturnPressed: sw.toggled()
     }
 }

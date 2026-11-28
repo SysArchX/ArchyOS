@@ -8,6 +8,7 @@ Item {
     property real value: 50
     property string glyph: "sun"
     property color activeColor: "#FFFFFF"
+    readonly property int animMs: sys.ecoMode ? 55 : 70
 
     signal moved(real value)
 
@@ -29,7 +30,7 @@ Item {
         color: slider.activeColor
 
         Behavior on height {
-            NumberAnimation { duration: 70 }
+            NumberAnimation { duration: slider.animMs }
         }
     }
 

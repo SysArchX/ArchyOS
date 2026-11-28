@@ -1,19 +1,26 @@
 import QtQuick
 
 // iOS 18 home screen: one clock widget, one paged icon grid, frosted dock.
+// Grid layout is read from sys.homeColumns and changed through the backend
+// setGrid() / togglePin() / toggleDock() methods so it survives a reboot.
 Item {
     id: home
 
     signal appRequested(string id)
+    signal spotlightRequested()
 
-    readonly property int cols: 4
-    readonly property int rows: 2
-    readonly property int perPage: cols * rows
+    property int cols: (sys.homeColumns >= 3 && sys.homeColumns <= 5) ? sys.homeColumns : 4
+    property int rows: home.cols === 3 ? 3 : 2
+    readonly property int perPage: home.cols * home.rows
     readonly property var apps: sys.pinnedApps
     readonly property int pages: Math.max(1, Math.ceil(apps.length / perPage))
     readonly property var dock: sys.dockApps
-    readonly property real cellW: width / cols
-    readonly property real cellH: Math.max(84, (dock.y - pages.y - 18) / rows)
+    readonly property real cellW: width / home.cols
+    readonly property real cellH: Math.max(70, (dock.y - pages.y - 18) / home.rows)
+    readonly property real iconSize: Math.min(54, home.cellW - 8, home.cellH - 20)
+
+    property bool editing: false
+    property string editAppId: ""
 
     function meta(id) {
         var list = sys.appsCatalog
@@ -21,6 +28,24 @@ Item {
             if (list[i].id === id)
                 return list[i]
         return { "id": id, "name": id, "icon": "grid", "tint": "#0A84FF" }
+    }
+
+    function isPinned(id) {
+        return sys.pinnedApps.indexOf(id) >= 0
+    }
+
+    function isDocked(id) {
+        return sys.dockApps.indexOf(id) >= 0
+    }
+
+    function selectApp(id) {
+        home.editAppId = id
+        home.editing = true
+    }
+
+    function finishEditing() {
+        home.editing = false
+        home.editAppId = ""
     }
 
     // ------------------------------------------------------------- widget
@@ -62,13 +87,44 @@ Item {
             width: parent.width - 40
             text: sys.greeting + " · " + sys.hostname
             color: theme.accent
-            font.pixelSize: 10
+            font.pixelSize: 11
             elide: Text.ElideRight
         }
 
         MouseArea {
             anchors.fill: parent
             onClicked: home.appRequested("monitor")
+            Accessible.name: "Abrir Monitor"
+            Accessible.role: Accessible.Button
+            activeFocusOnTab: true
+            Keys.onReturnPressed: home.appRequested("monitor")
+        }
+
+        Rectangle {
+            anchors.right: parent.right
+            anchors.rightMargin: 8
+            anchors.top: parent.top
+            anchors.topMargin: 8
+            width: 44
+            height: 44
+            radius: 22
+            color: Qt.rgba(1, 1, 1, 0.10)
+
+            Icon {
+                anchors.centerIn: parent
+                name: "search"
+                size: 17
+                color: theme.accent
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                onClicked: home.spotlightRequested()
+                Accessible.name: "Buscar no ArchyOS"
+                Accessible.role: Accessible.Button
+                activeFocusOnTab: true
+                Keys.onReturnPressed: home.spotlightRequested()
+            }
         }
     }
 
@@ -82,7 +138,7 @@ Item {
         contentWidth: home.pages * width
         contentHeight: height
         clip: true
-        interactive: home.pages > 1
+        interactive: home.pages > 1 && !home.editing
         boundsBehavior: Flickable.StopAtBounds
         flickableDirection: Flickable.HorizontalFlick
 
@@ -114,18 +170,18 @@ Item {
                                 scale: press.pressed ? 0.9 : 1
 
                                 Behavior on scale {
-                                    NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+                                    NumberAnimation { duration: sys.ecoMode ? 80 : 120; easing.type: Easing.OutCubic }
                                 }
 
                                 Item {
                                     width: parent.width
-                                    height: 80
-                                    y: Math.max(0, (home.cellH - 80) / 2 - 4)
+                                    height: home.cellH - 4
+                                    y: 0
 
                                     AppIcon {
                                         anchors.horizontalCenter: parent.horizontalCenter
                                         y: 0
-                                        size: 54
+                                        size: home.iconSize
                                         appId: cell.info.id
                                         glyph: cell.info.icon
                                         tint: cell.info.tint
@@ -134,11 +190,11 @@ Item {
 
                                     Text {
                                         anchors.top: parent.top
-                                        anchors.topMargin: 60
+                                        anchors.topMargin: home.iconSize + 3
                                         anchors.horizontalCenter: parent.horizontalCenter
                                         width: home.cellW - 4
                                         text: cell.info.name
-                                        color: "#FFFFFF"
+                                        color: home.editAppId === cell.info.id && home.editing ? theme.accent : "#FFFFFF"
                                         font.pixelSize: 11
                                         horizontalAlignment: Text.AlignHCenter
                                         elide: Text.ElideRight
@@ -148,7 +204,17 @@ Item {
                                 MouseArea {
                                     id: press
                                     anchors.fill: parent
-                                    onClicked: home.appRequested(cell.info.id)
+                                    onClicked: {
+                                        if (home.editing)
+                                            home.selectApp(cell.info.id)
+                                        else
+                                            home.appRequested(cell.info.id)
+                                    }
+                                    onPressAndHold: home.selectApp(cell.info.id)
+                                    Accessible.name: cell.info.name
+                                    Accessible.role: Accessible.Button
+                                    activeFocusOnTab: true
+                                    Keys.onReturnPressed: home.appRequested(cell.info.id)
                                 }
                             }
                         }
@@ -166,7 +232,7 @@ Item {
     // -------------------------------------------------------- page dots
     Row {
         id: dots
-        visible: home.pages > 1
+        visible: home.pages > 1 && !home.editing
         anchors.horizontalCenter: parent.horizontalCenter
         y: pages.y + pages.height + 4
         spacing: 6
@@ -197,10 +263,11 @@ Item {
         color: theme.dock
         border.width: 1
         border.color: Qt.rgba(1, 1, 1, 0.07)
+        visible: !home.editing
 
         Row {
             anchors.centerIn: parent
-            spacing: 17
+            spacing: Math.max(2, Math.min(17, (dock.width - home.dock.length * 54) / Math.max(1, home.dock.length - 1)))
 
             Repeater {
                 model: home.dock
@@ -212,7 +279,7 @@ Item {
                     scale: dockPress.pressed ? 0.9 : 1
 
                     Behavior on scale {
-                        NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+                        NumberAnimation { duration: sys.ecoMode ? 80 : 120; easing.type: Easing.OutCubic }
                     }
 
                     AppIcon {
@@ -227,8 +294,153 @@ Item {
                     MouseArea {
                         id: dockPress
                         anchors.fill: parent
+                        anchors.margins: -5
                         onClicked: home.appRequested(info.id)
+                        onPressAndHold: home.selectApp(info.id)
+                        Accessible.name: info.name
+                        Accessible.role: Accessible.Button
+                        activeFocusOnTab: true
                     }
+                }
+            }
+        }
+    }
+
+    // --------------------------------------------------- home editor bar
+    Rectangle {
+        visible: home.editing
+        x: 8
+        width: home.width - 16
+        height: 60
+        radius: 18
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 8
+        color: Qt.rgba(0.17, 0.17, 0.18, 0.98)
+        border.width: 1
+        border.color: Qt.rgba(1, 1, 1, 0.10)
+
+        Row {
+            x: 8
+            y: 8
+            spacing: 4
+
+            Text {
+                text: "Grade"
+                color: theme.outline
+                font.pixelSize: 11
+                anchors.verticalCenter: parent.verticalCenter
+            }
+
+            Repeater {
+                model: [3, 4, 5]
+
+                delegate: Rectangle {
+                    width: 32
+                    height: 44
+                    radius: 10
+                    color: home.cols === modelData ? theme.accent : theme.fill
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: modelData + ""
+                        color: home.cols === modelData ? "#FFFFFF" : theme.text
+                        font.pixelSize: 12
+                        font.bold: true
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        anchors.leftMargin: -5
+                        anchors.rightMargin: -5
+                        onClicked: sys.setGrid(modelData)
+                        Accessible.name: modelData + " colunas"
+                        Accessible.role: Accessible.Button
+                        activeFocusOnTab: home.editing
+                    }
+                }
+            }
+        }
+
+        Text {
+            id: editName
+            x: 8
+            y: 42
+            width: home.width - 150
+            text: home.editAppId !== "" ? home.meta(home.editAppId).name : "Selecione um app"
+            color: theme.text
+            font.pixelSize: 11
+            elide: Text.ElideRight
+        }
+
+        Row {
+            anchors.right: parent.right
+            anchors.rightMargin: 4
+            y: 8
+            spacing: 2
+
+            Rectangle {
+                width: 52
+                height: 44
+                radius: 10
+                color: home.editAppId !== "" && home.isPinned(home.editAppId) ? theme.blue : theme.fill
+                Text {
+                    anchors.centerIn: parent
+                    text: "Fixar"
+                    color: "#FFFFFF"
+                    font.pixelSize: 11
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.leftMargin: -4
+                    anchors.rightMargin: -4
+                    enabled: home.editAppId !== ""
+                    onClicked: sys.togglePin(home.editAppId)
+                    Accessible.name: "Fixar na Home"
+                    Accessible.role: Accessible.Button
+                    activeFocusOnTab: home.editing
+                }
+            }
+
+            Rectangle {
+                width: 52
+                height: 44
+                radius: 10
+                color: home.editAppId !== "" && home.isDocked(home.editAppId) ? theme.blue : theme.fill
+                Text {
+                    anchors.centerIn: parent
+                    text: "Dock"
+                    color: "#FFFFFF"
+                    font.pixelSize: 11
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.leftMargin: -4
+                    anchors.rightMargin: -4
+                    enabled: home.editAppId !== ""
+                    onClicked: sys.toggleDock(home.editAppId)
+                    Accessible.name: "Adicionar ao Dock"
+                    Accessible.role: Accessible.Button
+                    activeFocusOnTab: home.editing
+                }
+            }
+
+            Rectangle {
+                width: 44
+                height: 44
+                radius: 10
+                color: theme.green
+                Text {
+                    anchors.centerIn: parent
+                    text: "OK"
+                    color: "#FFFFFF"
+                    font.pixelSize: 12
+                    font.bold: true
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: home.finishEditing()
+                    Accessible.name: "Concluir edição"
+                    Accessible.role: Accessible.Button
+                    activeFocusOnTab: home.editing
                 }
             }
         }

@@ -5,7 +5,11 @@ from PySide6.QtCore import QThread, Signal
 
 
 class CommandRunner(QThread):
-    """Runs a shell command off the UI thread and streams its result once."""
+    """Runs a shell command off the UI thread and streams its result once.
+
+    INTENCIONAL: este é o Terminal do usuário, não uma chamada interna.
+    Outros módulos devem sempre usar subprocess com argv.
+    """
 
     resultReady = Signal(str)
 

@@ -12,9 +12,13 @@ Item {
     property color tint2: "#5E5CE6"
     property string glyph: "grid"
     property real size: 54
+    readonly property bool artworkReady: root.image !== "" && artwork.status === Image.Ready
 
     width: size
     height: size
+
+    Accessible.name: appId !== "" ? appId : glyph
+    Accessible.role: Accessible.Graphic
 
     Rectangle {
         id: shape
@@ -27,13 +31,15 @@ Item {
             GradientStop { position: 1.0; color: root.tint2 }
         }
 
+        // The gradient + glyph below stay visible while the real artwork is
+        // decoded off the UI thread, so no icon ever pops in as a blank tile.
         Image {
             id: artwork
             anchors.fill: parent
             source: root.image
-            visible: root.image !== "" && status === Image.Ready
+            visible: root.artworkReady
             fillMode: Image.PreserveAspectCrop
-            asynchronous: false
+            asynchronous: true
             cache: true
             smooth: true
             sourceSize.width: 108
@@ -41,7 +47,7 @@ Item {
         }
 
         Icon {
-            visible: !artwork.visible
+            visible: !root.artworkReady
             anchors.centerIn: parent
             name: root.glyph
             size: root.size * 0.46

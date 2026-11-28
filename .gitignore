@@ -1,13 +1,38 @@
+# Python
 __pycache__/
 *.pyc
 *.pyo
+
+# Build/injection work areas
 build/
 .inject_work/
-ArchyOS.img
-ArchyOS.img.xz
-ArchyOS-ios18.img.xz
+backups/
+*.tmp-*
+*.tmp
+*.part
+
+# Local images and boot artifacts (never committed, never deleted)
 *.img
 *.img.xz
-*.sha256
-data/
+*.xz
+*.img.sha256
+*.img.xz.sha256
+Image
+*.dtb
+0.fat
+*.fat
+
+# Local logs/screenshots/secrets
+*.log
+build-archyos.log
 shots/
+*.enc
+
+# Generated release metadata kept out of git unless explicitly added
+*.manifest.json.tmp*
+*.update.json
+release.manifest.json.tmp
+.release-notes.tmp-*
+
+# Runtime state (created on first launch)
+data/

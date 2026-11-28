@@ -1,4 +1,4 @@
-from PySide6.QtCore import Property, QObject, Signal, Slot
+from PySide6.QtCore import Property, QObject, QTimer, Signal, Slot
 from PySide6.QtGui import QColor
 
 # iOS 18 dark mode: true black chrome, #1C1C1E grouped cards and the system
@@ -51,9 +51,29 @@ class Theme(QObject):
             self._index = int(config.get("theme", 0)) % len(PALETTES)
         except Exception:
             self._index = 0
-        wall = config.get("wallpaper") or {}
+        wall = config.get("wallpaper")
+        if not isinstance(wall, dict):
+            wall = {}
         self._wall_kind = str(wall.get("kind", "gradient"))
-        self._wall_value = str(wall.get("value", "0"))
+        if self._wall_kind not in ("gradient", "image"):
+            self._wall_kind = "gradient"
+        self._wall_value = str(wall.get("value", "0"))[:240]
+
+        # Auto-theme writes the palette index back to config from the bridge.
+        # Polling keeps an already-running Theme in sync without a QML wiring
+        # change, and is a no-op when nothing changed.
+        self._sync_timer = QTimer(self)
+        self._sync_timer.timeout.connect(self._sync_from_config)
+        self._sync_timer.start(30_000)
+
+    def _sync_from_config(self):
+        try:
+            index = int(self._cfg.get("theme", 0)) % len(PALETTES)
+        except (TypeError, ValueError):
+            return
+        if index != self._index:
+            self._index = index
+            self.changed.emit()
 
     def _hex(self, key):
         return PALETTES[self._index][key]

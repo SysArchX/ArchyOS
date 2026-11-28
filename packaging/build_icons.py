@@ -42,6 +42,7 @@ GLYPHS = {
     "monitor": ("activity", "#0A84FF", "#5E5CE6"),
     "wifi": ("wifi", "#32ADE6", "#007AFF"),
     "energy": ("zap", "#FF453A", "#FF6961"),
+    "store": ("store", "#0A84FF", "#5E5CE6"),
 }
 
 # Used when GitHub is unreachable so the build never breaks.
@@ -49,6 +50,7 @@ FALLBACK = {
     "activity": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>',
     "wifi": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13a11 11 0 0 1 14 0"/><path d="M8.5 16.5a6 6 0 0 1 7 0"/><path d="M2 9a16 16 0 0 1 20 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>',
     "zap": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h8l-1 8 10-12h-8l1-8z"/></svg>',
+    "store": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l-1 12H5L4 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M4 8 3 4h18l-1 4"/></svg>',
 }
 
 

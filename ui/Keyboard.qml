@@ -1,10 +1,11 @@
 import QtQuick
 
 // iOS 18 dark keyboard: prediction strip pinned above the keys, numbers layer
-// and a blue return key.
+// and a blue return key.  Keys keep the compact look but expose 44 px touch
+// surfaces through KeyCap.touchMargin.
 Item {
     id: kb
-    height: 186
+    height: 200
 
     property var target: null
     property string appId: ""
@@ -19,7 +20,8 @@ Item {
 
     readonly property int pad: 4
     readonly property int keyGap: 3
-    readonly property int keyH: 27
+    readonly property int keyH: 32
+    readonly property int touchMargin: 6
     readonly property real keyW: (width - pad * 2 - keyGap * 9) / 10
 
     function refreshPredictions() {
@@ -93,14 +95,19 @@ Item {
                             width: parent.width - 4
                             text: modelData
                             color: "#FFFFFF"
-                            font.pixelSize: 10
+                            font.pixelSize: 11
                             elide: Text.ElideRight
                             horizontalAlignment: Text.AlignHCenter
                         }
                         MouseArea {
                             id: predMouse
                             anchors.fill: parent
+                            anchors.topMargin: -10
+                            anchors.bottomMargin: -10
                             onClicked: kb.applyPrediction(modelData)
+                            Accessible.name: "Sugestão " + modelData
+                            Accessible.role: Accessible.Button
+                            activeFocusOnTab: true
                         }
                     }
                 }
@@ -113,13 +120,20 @@ Item {
 
                 Icon {
                     name: "chevron-down"
-                    size: 11
+                    size: 12
                     color: "#8E8E93"
                     anchors.centerIn: parent
                 }
                 MouseArea {
                     anchors.fill: parent
+                    anchors.leftMargin: -10
+                    anchors.topMargin: -10
+                    anchors.bottomMargin: -10
+                    anchors.rightMargin: -10
                     onClicked: kb.hideRequested()
+                    Accessible.name: "Ocultar teclado"
+                    Accessible.role: Accessible.Button
+                    activeFocusOnTab: true
                 }
             }
         }
@@ -134,8 +148,9 @@ Item {
                 delegate: KeyCap {
                     keyWidth: (kb.width - kb.pad * 2 - kb.keyGap * 4) / 5
                     keyHeight: 19
+                    touchMargin: 12
                     label: modelData
-                    labelSize: 10
+                    labelSize: 11
                     baseColor: "#2C2C2E"
                     onTapped: kb.keyText(modelData)
                 }
@@ -153,6 +168,7 @@ Item {
                 delegate: KeyCap {
                     keyWidth: kb.keyW
                     keyHeight: kb.keyH
+                    touchMargin: kb.touchMargin
                     label: kb.shift && kb.mode === 0 ? modelData.toUpperCase() : modelData
                     onTapped: kb.keyPressed(modelData)
                 }
@@ -170,6 +186,7 @@ Item {
                 delegate: KeyCap {
                     keyWidth: kb.keyW
                     keyHeight: kb.keyH
+                    touchMargin: kb.touchMargin
                     label: kb.shift && kb.mode === 0 ? modelData.toUpperCase() : modelData
                     onTapped: kb.keyPressed(modelData)
                 }
@@ -181,6 +198,7 @@ Item {
             KeyCap {
                 keyWidth: kb.keyW * 1.4 + 2
                 keyHeight: kb.keyH
+                touchMargin: kb.touchMargin
                 iconName: "shift"
                 baseColor: kb.shift ? "#FFFFFF" : "#2C2C2E"
                 textColor: kb.shift ? "#000000" : "#FFFFFF"
@@ -195,6 +213,7 @@ Item {
                 delegate: KeyCap {
                     keyWidth: kb.keyW
                     keyHeight: kb.keyH
+                    touchMargin: kb.touchMargin
                     label: kb.shift && kb.mode === 0 ? modelData.toUpperCase() : modelData
                     onTapped: kb.keyPressed(modelData)
                 }
@@ -202,6 +221,7 @@ Item {
             KeyCap {
                 keyWidth: kb.keyW * 1.4 + 2
                 keyHeight: kb.keyH
+                touchMargin: kb.touchMargin
                 iconName: "backspace"
                 baseColor: "#2C2C2E"
                 onTapped: kb.backspace()
@@ -213,35 +233,40 @@ Item {
             KeyCap {
                 keyWidth: kb.keyW * 1.5
                 keyHeight: kb.keyH
+                touchMargin: kb.touchMargin
                 label: kb.mode === 0 ? "?123" : "ABC"
-                labelSize: 9
+                labelSize: 10
                 baseColor: "#2C2C2E"
                 onTapped: kb.mode = kb.mode === 0 ? 1 : 0
             }
             KeyCap {
                 keyWidth: kb.keyW * 0.75
                 keyHeight: kb.keyH
+                touchMargin: kb.touchMargin
                 label: ","
                 onTapped: kb.keyText(",")
             }
             KeyCap {
                 keyWidth: kb.keyW * 4.5 + kb.keyGap * 3
                 keyHeight: kb.keyH
+                touchMargin: kb.touchMargin
                 label: "espaço"
-                labelSize: 9
+                labelSize: 10
                 onTapped: kb.keyText(" ")
             }
             KeyCap {
                 keyWidth: kb.keyW * 0.75
                 keyHeight: kb.keyH
+                touchMargin: kb.touchMargin
                 label: "."
                 onTapped: kb.keyText(".")
             }
             KeyCap {
                 keyWidth: kb.keyW * 1.9 + kb.keyGap
                 keyHeight: kb.keyH
+                touchMargin: kb.touchMargin
                 label: "return"
-                labelSize: 8
+                labelSize: 10
                 baseColor: "#0A84FF"
                 onTapped: kb.enter()
             }

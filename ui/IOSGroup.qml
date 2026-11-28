@@ -25,7 +25,7 @@ Item {
             verticalAlignment: Text.AlignBottom
             text: group.header.toUpperCase()
             color: theme.outline
-            font.pixelSize: 10
+            font.pixelSize: 11
             font.letterSpacing: 0.4
         }
 
@@ -50,7 +50,7 @@ Item {
             bottomPadding: 2
             text: group.footer
             color: theme.outline
-            font.pixelSize: 10
+            font.pixelSize: 11
             wrapMode: Text.WordWrap
         }
     }

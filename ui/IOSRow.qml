@@ -69,7 +69,7 @@ Item {
             visible: row.subtitle !== ""
             text: row.subtitle
             color: theme.outline
-            font.pixelSize: 10
+            font.pixelSize: 11
             elide: Text.ElideRight
             width: parent.width
         }
@@ -127,6 +127,14 @@ Item {
                 row.toggled()
             else
                 row.clicked()
+        }
+        Accessible.name: row.title + (row.subtitle !== "" ? ", " + row.subtitle : "")
+        Accessible.role: row.hasSwitch ? Accessible.Switch : Accessible.Button
+        Accessible.checked: row.hasSwitch && row.checked
+        activeFocusOnTab: true
+        Keys.onReturnPressed: {
+            if (row.hasSwitch) row.toggled()
+            else row.clicked()
         }
     }
 }

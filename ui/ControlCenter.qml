@@ -7,13 +7,26 @@ Item {
     signal closeRequested()
     signal powerRequested(string name)
     signal appRequested(string id)
+    signal settingsRequested(string section)
 
     property bool open: false
+    readonly property int animMs: sys.ecoMode ? 90 : 260
 
-    // --------------------------------------------------------- connectivity
     function toggleCircle(key) {
         sys.toggleFeature(key)
     }
+
+    function circleOn(key) {
+        if (key === "WIFI") return sys.wifiOn
+        if (key === "BT") return sys.btOn
+        if (key === "HOTSPOT") return sys.hotspotOn
+        return sys.sshOn
+    }
+
+    // Kept visible while the exit animation is still running.
+    opacity: cc.open ? 1 : 0
+    visible: opacity > 0.01
+    Behavior on opacity { NumberAnimation { duration: cc.animMs; easing.type: Easing.OutCubic } }
 
     Rectangle {
         id: panel
@@ -26,12 +39,10 @@ Item {
         border.color: Qt.rgba(1, 1, 1, 0.06)
 
         Behavior on y {
-            NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
+            NumberAnimation { duration: cc.animMs; easing.type: Easing.OutCubic }
         }
 
-        MouseArea {
-            anchors.fill: parent
-        }
+        MouseArea { anchors.fill: parent }
 
         Rectangle {
             id: grabber
@@ -58,45 +69,52 @@ Item {
                 columns: 2
                 spacing: 12
 
+                // Static model: toggles only rebind the delegate, they never
+                // destroy and recreate the four circles.
                 Repeater {
-                    model: [
-                        { key: "WIFI", glyph: "wifi", on: sys.wifiOn, tint: theme.blue },
-                        { key: "BT", glyph: "bluetooth", on: sys.btOn, tint: theme.blue },
-                        { key: "HOTSPOT", glyph: "hotspot", on: sys.hotspotOn, tint: theme.green },
-                        { key: "SSH", glyph: "terminal", on: sys.sshOn, tint: theme.indigo }
-                    ]
+                model: [
+                    { key: "WIFI", glyph: "wifi", tint: theme.blue, label: "Wi-Fi" },
+                    { key: "BT", glyph: "bluetooth", tint: theme.blue, label: "Bluetooth" },
+                    { key: "HOTSPOT", glyph: "hotspot", tint: theme.green, label: "Hotspot" },
+                    { key: "SSH", glyph: "terminal", tint: theme.indigo, label: "SSH" }
+                ]
 
-                    delegate: Item {
-                        width: 58
-                        height: 58
-                        scale: circlePress.pressed ? 0.92 : 1
+                delegate: Item {
+                    id: circle
+                    property bool on: cc.circleOn(modelData.key)
+                    width: 58
+                    height: 58
+                    scale: circlePress.pressed ? 0.92 : 1
 
-                        Behavior on scale {
-                            NumberAnimation { duration: 110; easing.type: Easing.OutCubic }
-                        }
-
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: 29
-                            color: modelData.on ? modelData.tint : Qt.rgba(1, 1, 1, 0.16)
-                            Behavior on color {
-                                ColorAnimation { duration: 140 }
-                            }
-                        }
-
-                        Icon {
-                            anchors.centerIn: parent
-                            name: modelData.glyph
-                            size: 22
-                            color: "#FFFFFF"
-                        }
-
-                        MouseArea {
-                            id: circlePress
-                            anchors.fill: parent
-                            onClicked: cc.toggleCircle(modelData.key)
-                        }
+                    Behavior on scale {
+                        NumberAnimation { duration: cc.animMs / 2; easing.type: Easing.OutCubic }
                     }
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 29
+                        color: circle.on ? modelData.tint : Qt.rgba(1, 1, 1, 0.16)
+                        Behavior on color { ColorAnimation { duration: cc.animMs / 2 } }
+                    }
+
+                    Icon {
+                        anchors.centerIn: parent
+                        name: modelData.glyph
+                        size: 22
+                        color: "#FFFFFF"
+                    }
+
+                    MouseArea {
+                        id: circlePress
+                        anchors.fill: parent
+                        onClicked: cc.toggleCircle(modelData.key)
+                        Accessible.name: modelData.label
+                        Accessible.role: Accessible.Button
+                        Accessible.checked: circle.on
+                        activeFocusOnTab: cc.open
+                        Keys.onReturnPressed: cc.toggleCircle(modelData.key)
+                    }
+                }
                 }
             }
         }
@@ -152,27 +170,32 @@ Item {
 
             Column {
                 x: 54
+                width: parent.width - 70
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 1
 
                 Text {
                     text: "Compartilhamento Web"
                     color: theme.text
-                    font.pixelSize: 12
+                    font.pixelSize: 13
                     font.bold: true
                 }
                 Text {
                     text: sys.httpShareOn ? sys.shareUrl : "Servidor HTTP parado"
-                    color: theme.outline
-                    font.pixelSize: 9
+                    color: theme.subtext
+                    font.pixelSize: 11
                     elide: Text.ElideRight
-                    width: 190
+                    width: parent.width
                 }
             }
 
             MouseArea {
                 anchors.fill: parent
                 onClicked: sys.toggleFeature("HTTP")
+                Accessible.name: "Compartilhamento Web"
+                Accessible.role: Accessible.Switch
+                Accessible.checked: sys.httpShareOn
+                activeFocusOnTab: cc.open
             }
         }
 
@@ -184,46 +207,53 @@ Item {
             spacing: 8
 
             Repeater {
-                model: [
-                    { name: "LOCK", glyph: "lock", label: "Bloquear", tint: Qt.rgba(1, 1, 1, 0.09), icon: "#FFFFFF" },
-                    { name: "REBOOT", glyph: "refresh", label: "Reiniciar", tint: Qt.rgba(1, 1, 1, 0.09), icon: "#FFD60A" },
-                    { name: "SHUTDOWN", glyph: "power", label: "Desligar", tint: Qt.rgba(1, 0.27, 0.23, 0.20), icon: "#FF453A" }
-                ]
+            model: [
+                { name: "LOCK", glyph: "lock", label: "Bloquear", tint: Qt.rgba(1, 1, 1, 0.09), icon: "#FFFFFF" },
+                { name: "REBOOT", glyph: "refresh", label: "Reiniciar", tint: Qt.rgba(1, 1, 1, 0.09), icon: "#FFD60A" },
+                { name: "SHUTDOWN", glyph: "power", label: "Desligar", tint: Qt.rgba(1, 0.27, 0.23, 0.20), icon: "#FF453A" }
+            ]
 
-                delegate: Rectangle {
-                    width: (cc.width - 48) / 3
-                    height: 52
-                    radius: 16
-                    color: modelData.tint
+            delegate: Rectangle {
+                width: (cc.width - 48) / 3
+                height: 52
+                radius: 16
+                color: modelData.tint
 
-                    Column {
-                        anchors.centerIn: parent
-                        spacing: 3
+                Column {
+                    anchors.centerIn: parent
+                    spacing: 3
 
-                        Icon {
-                            name: modelData.glyph
-                            size: 17
-                            color: modelData.icon
-                            anchors.horizontalCenter: parent.horizontalCenter
-                        }
-                        Text {
-                            text: modelData.label
-                            color: theme.text
-                            font.pixelSize: 9
-                            anchors.horizontalCenter: parent.horizontalCenter
-                        }
+                    Icon {
+                        name: modelData.glyph
+                        size: 17
+                        color: modelData.icon
+                        anchors.horizontalCenter: parent.horizontalCenter
                     }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: {
-                            if (modelData.name === "LOCK")
-                                sys.powerAction("LOCK")
-                            else
-                                cc.powerRequested(modelData.name)
-                        }
+                    Text {
+                        text: modelData.label
+                        color: theme.text
+                        font.pixelSize: 11
+                        anchors.horizontalCenter: parent.horizontalCenter
                     }
                 }
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: {
+                        if (modelData.name === "LOCK")
+                            sys.powerAction("LOCK")
+                        else
+                            cc.powerRequested(modelData.name)
+                    }
+                    Accessible.name: modelData.label
+                    Accessible.role: Accessible.Button
+                    activeFocusOnTab: cc.open
+                    Keys.onReturnPressed: {
+                        if (modelData.name === "LOCK") sys.powerAction("LOCK")
+                        else cc.powerRequested(modelData.name)
+                    }
+                }
+            }
             }
         }
 
@@ -248,11 +278,28 @@ Item {
             Text {
                 x: 32
                 anchors.verticalCenter: parent.verticalCenter
-                width: parent.width - 44
+                width: parent.width - 76
                 text: (sys.wifiOn ? sys.ssid : "Wi-Fi desligado") + "  ·  " + sys.ip
                 color: theme.subtext
-                font.pixelSize: 10
+                font.pixelSize: 11
                 elide: Text.ElideRight
+            }
+
+            Icon {
+                anchors.right: parent.right
+                anchors.rightMargin: 12
+                anchors.verticalCenter: parent.verticalCenter
+                name: "chevron-right"
+                size: 12
+                color: theme.outline
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                onClicked: cc.settingsRequested("wifi")
+                Accessible.name: "Abrir ajustes de Wi-Fi"
+                Accessible.role: Accessible.Button
+                activeFocusOnTab: cc.open
             }
         }
 
@@ -260,13 +307,16 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 358
             text: "Deslize para cima ou toque aqui para fechar"
-            color: theme.outline
-            font.pixelSize: 9
+            color: theme.subtext
+            font.pixelSize: 11
 
             MouseArea {
                 anchors.fill: parent
                 anchors.margins: -12
                 onClicked: cc.closeRequested()
+                Accessible.name: "Fechar Centro de Controle"
+                Accessible.role: Accessible.Button
+                activeFocusOnTab: cc.open
             }
         }
 

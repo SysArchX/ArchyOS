@@ -18,10 +18,16 @@ Item {
     property bool previewOpen: false
     property string previewTitle: ""
     property string previewBody: ""
+    property string pendingDeletePath: ""
+    property string pendingDeleteName: ""
 
     function goBack() {
         if (files.previewOpen) {
             files.previewOpen = false
+            return
+        }
+        if (deleteConfirm.open) {
+            deleteConfirm.open = false
             return
         }
         if (files.actionsOpen) {
@@ -51,10 +57,25 @@ Item {
         if (entry.isDir) {
             sys.openFolder(entry.path)
         } else {
+            var raw = sys.readFile(entry.path) || ""
+            // Previews are capped; the full file stays untouched on disk.
+            files.previewBody = raw.length > 20000
+                ? raw.substring(0, 20000) + "\n\n… visualização truncada em 20.000 caracteres. O arquivo completo permanece no disco."
+                : raw
             files.previewTitle = entry.name
-            files.previewBody = sys.readFile(entry.path)
             files.previewOpen = true
         }
+    }
+
+    function confirmDelete(path, name) {
+        files.pendingDeletePath = path
+        files.pendingDeleteName = name
+        deleteConfirm.titleText = "Excluir item?"
+        deleteConfirm.messageText = "“" + name + "” será removido permanentemente."
+        deleteConfirm.confirmLabel = "Excluir"
+        deleteConfirm.confirmName = "DELETE"
+        deleteConfirm.destructive = true
+        deleteConfirm.open = true
     }
 
     function submitName() {
@@ -112,7 +133,7 @@ Item {
                         width: parent.width - 74
                         text: sys.currentPath
                         color: theme.text
-                        font.pixelSize: 10
+                        font.pixelSize: 13
                         elide: Text.ElideMiddle
                     }
 
@@ -131,7 +152,12 @@ Item {
                         }
                         MouseArea {
                             anchors.fill: parent
+                            anchors.margins: -7
                             onClicked: sys.goUp()
+                            Accessible.name: "Pasta superior"
+                            Accessible.role: Accessible.Button
+                            activeFocusOnTab: true
+                            Keys.onReturnPressed: sys.goUp()
                         }
                     }
                 }
@@ -157,12 +183,17 @@ Item {
                         width: parent.width - 44
                         text: sys.shareUrl + " · toque para parar"
                         color: theme.blue
-                        font.pixelSize: 9
+                        font.pixelSize: 13
                         elide: Text.ElideRight
                     }
                     MouseArea {
                         anchors.fill: parent
+                        anchors.topMargin: -2
+                        anchors.bottomMargin: -2
                         onClicked: sys.stopShare()
+                        Accessible.name: "Parar compartilhamento"
+                        Accessible.role: Accessible.Button
+                        activeFocusOnTab: sys.httpShareOn
                     }
                 }
 
@@ -224,14 +255,14 @@ Item {
                                         Text {
                                             text: modelData.name
                                             color: theme.text
-                                            font.pixelSize: 12
+                                            font.pixelSize: 13
                                             elide: Text.ElideMiddle
                                             width: parent.width
                                         }
                                         Text {
                                             text: modelData.isDir ? "Pasta" : modelData.size
                                             color: theme.outline
-                                            font.pixelSize: 9
+                                            font.pixelSize: 13
                                         }
                                     }
 
@@ -286,7 +317,7 @@ Item {
                                     Text {
                                         text: "Pasta vazia"
                                         color: theme.outline
-                                        font.pixelSize: 10
+                                        font.pixelSize: 13
                                         anchors.horizontalCenter: parent.horizontalCenter
                                     }
                                 }
@@ -301,7 +332,7 @@ Item {
 
                     Rectangle {
                         width: (parent.width - 8) / 2
-                        height: 36
+                        height: 44
                         radius: 10
                         color: theme.container
 
@@ -318,7 +349,7 @@ Item {
                             Text {
                                 text: "Nova pasta"
                                 color: theme.blue
-                                font.pixelSize: 11
+                                font.pixelSize: 13
                                 anchors.verticalCenter: parent.verticalCenter
                             }
                         }
@@ -336,7 +367,7 @@ Item {
 
                     Rectangle {
                         width: (parent.width - 8) / 2
-                        height: 36
+                        height: 44
                         radius: 10
                         color: theme.container
 
@@ -353,7 +384,7 @@ Item {
                             Text {
                                 text: sys.httpShareOn ? "Parar envio" : "Compartilhar"
                                 color: theme.blue
-                                font.pixelSize: 11
+                                font.pixelSize: 13
                                 anchors.verticalCenter: parent.verticalCenter
                             }
                         }
@@ -374,7 +405,7 @@ Item {
                     x: 4
                     text: sys.files.length + " itens · segure para renomear"
                     color: theme.outline
-                    font.pixelSize: 9
+                    font.pixelSize: 13
                 }
             }
         }
@@ -388,6 +419,9 @@ Item {
             MouseArea {
                 anchors.fill: parent
                 onClicked: files.previewOpen = false
+                Accessible.name: "Fechar visualização"
+                Accessible.role: Accessible.Button
+                activeFocusOnTab: files.previewOpen
             }
 
             Rectangle {
@@ -422,8 +456,11 @@ Item {
 
                     MouseArea {
                         anchors.fill: parent
-                        anchors.margins: -10
+                        anchors.margins: -16
                         onClicked: files.previewOpen = false
+                        Accessible.name: "Fechar visualização"
+                        Accessible.role: Accessible.Button
+                        activeFocusOnTab: files.previewOpen
                     }
                 }
 
@@ -446,7 +483,7 @@ Item {
                         text: files.previewBody
                         color: "#E8E8EA"
                         font.family: "Consolas"
-                        font.pixelSize: 9
+                        font.pixelSize: 13
                         lineHeight: 1.35
                         wrapMode: Text.WrapAnywhere
                         textFormat: Text.PlainText
@@ -487,7 +524,7 @@ Item {
                         Text {
                             text: files.actionName
                             color: theme.text
-                            font.pixelSize: 11
+                            font.pixelSize: 13
                             font.bold: true
                             elide: Text.ElideMiddle
                             width: parent.width
@@ -495,7 +532,7 @@ Item {
                         Text {
                             text: files.actionPath
                             color: theme.outline
-                            font.pixelSize: 8
+                            font.pixelSize: 13
                             elide: Text.ElideMiddle
                             width: parent.width
                         }
@@ -560,7 +597,7 @@ Item {
                                         } else if (modelData.kind === "share") {
                                             sys.shareFolder()
                                         } else {
-                                            sys.deleteEntry(files.actionPath)
+                                            files.confirmDelete(files.actionPath, files.actionName)
                                         }
                                         files.actionsOpen = false
                                     }
@@ -607,7 +644,7 @@ Item {
 
             Rectangle {
                 width: parent.width - 48
-                height: 156
+                height: 196
                 radius: 20
                 anchors.centerIn: parent
                 color: Qt.rgba(0.17, 0.17, 0.18, 0.98)
@@ -640,7 +677,7 @@ Item {
                             anchors.rightMargin: 10
                             verticalAlignment: TextInput.AlignVCenter
                             color: theme.text
-                            font.pixelSize: 12
+                            font.pixelSize: 13
                             selectionColor: theme.blue
                             property var commit: function () { files.submitName() }
 
@@ -658,7 +695,7 @@ Item {
 
                         Rectangle {
                             width: (parent.width - 8) / 2
-                            height: 34
+                            height: 44
                             radius: 9
                             color: theme.fill
 
@@ -666,7 +703,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: "Cancelar"
                                 color: theme.text
-                                font.pixelSize: 12
+                                font.pixelSize: 13
                             }
                             MouseArea {
                                 anchors.fill: parent
@@ -674,12 +711,15 @@ Item {
                                     files.dialogMode = ""
                                     files.dismissKeyboard()
                                 }
+                                Accessible.name: "Cancelar"
+                                Accessible.role: Accessible.Button
+                                activeFocusOnTab: files.dialogMode !== ""
                             }
                         }
 
                         Rectangle {
                             width: (parent.width - 8) / 2
-                            height: 34
+                            height: 44
                             radius: 9
                             color: theme.blue
 
@@ -687,17 +727,40 @@ Item {
                                 anchors.centerIn: parent
                                 text: "Salvar"
                                 color: "#FFFFFF"
-                                font.pixelSize: 12
+                                font.pixelSize: 13
                                 font.bold: true
                             }
                             MouseArea {
                                 anchors.fill: parent
                                 onClicked: files.submitName()
+                                Accessible.name: "Salvar"
+                                Accessible.role: Accessible.Button
+                                activeFocusOnTab: files.dialogMode !== ""
+                                Keys.onReturnPressed: files.submitName()
                             }
                         }
                     }
                 }
             }
+        }
+    }
+
+    PowerDialog {
+        id: deleteConfirm
+        anchors.fill: parent
+        z: 10
+        onAction: (name) => {
+            if (name === "DELETE" && files.pendingDeletePath !== "")
+                sys.deleteEntry(files.pendingDeletePath)
+            files.pendingDeletePath = ""
+            files.pendingDeleteName = ""
+            deleteConfirm.open = false
+            files.actionsOpen = false
+        }
+        onDismissed: {
+            files.pendingDeletePath = ""
+            files.pendingDeleteName = ""
+            deleteConfirm.open = false
         }
     }
 }

@@ -21,11 +21,32 @@ APP_NAME = "ArchyOS"
 def main():
     args = sys.argv[1:]
     selftest = "--selftest" in args
+    # Automation must not be blocked by the first-run wizard.  This flag is
+    # process-local: it never writes onboardingComplete to the user's config.
+    skip_onboarding = "--skip-onboarding" in args or selftest or "--shot" in args
+    if skip_onboarding:
+        os.environ["ARCHYOS_SKIP_ONBOARDING"] = "1"
     shot_path = None
     if "--shot" in args:
         index = args.index("--shot")
         if index + 1 < len(args):
             shot_path = args[index + 1]
+    shot_size = (320, 480)
+    raw_size = os.environ.get("ARCHYOS_SHOT_SIZE", "320x480")
+    if "x" in raw_size:
+        raw_w, raw_h = raw_size.split("x", 1)
+        if raw_w.isdigit() and raw_h.isdigit() and 64 <= int(raw_w) <= 4096 and 64 <= int(raw_h) <= 4096:
+            shot_size = (int(raw_w), int(raw_h))
+    open_app = ""
+    if "--open" in args:
+        index = args.index("--open")
+        if index + 1 < len(args):
+            open_app = args[index + 1]
+    open_section = ""
+    if "--section" in args:
+        index = args.index("--section")
+        if index + 1 < len(args):
+            open_section = args[index + 1]
 
     if selftest or shot_path:
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -53,6 +74,10 @@ def main():
     app.setFont(font)
 
     config = Config()
+    if skip_onboarding:
+        # Bridge/QML read onboardingComplete from Config; keep the value in
+        # memory only so automation never marks the device as onboarded.
+        config.set("onboardingComplete", True, persist=False)
     bridge = Bridge(config)
     theme = Theme(config)
     app.aboutToQuit.connect(bridge.shutdown)
@@ -73,6 +98,16 @@ def main():
 
     window = engine.rootObjects()[0]
 
+    if open_app:
+        def open_requested():
+            window.setProperty("locked", False)
+            window.launchApp(open_app)
+            if open_section and open_app == "settings":
+                item = window.appItem("settings")
+                if item is not None:
+                    item.openSection(open_section)
+        QTimer.singleShot(300, open_requested)
+
     if selftest or shot_path:
 
         def grab_image():
@@ -89,6 +124,8 @@ def main():
             ok = True
             if shot_path:
                 try:
+                    window.setProperty("width", shot_size[0])
+                    window.setProperty("height", shot_size[1])
                     image = grab_image()
                     target = pathlib.Path(shot_path)
                     if not target.is_absolute():

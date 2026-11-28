@@ -1,0 +1,429 @@
+#!/bin/sh
+# ArchyOS A/B system updater.
+#
+# Installed as /usr/local/bin/archyos-system-update.  Slots live in
+# /var/lib/archyos/update/slots/{a,b}; `current` and `previous` are symlinks
+# swapped atomically by commit/rollback.  The active /etc/archyos-release is
+# regenerated from the manifest of the slot that becomes current.
+#
+# Usage:
+#   archyos-system-update status
+#   archyos-system-update prepare <release.json|https://.../release.json>
+#   archyos-system-update commit
+#   archyos-system-update rollback
+#
+# prepare validates version/released/sha256/size/url/changelog, downloads over
+# HTTPS with curl, verifies the hash and writes the image into the inactive
+# slot.  commit activates it; rollback restores the previous slot.  All paths
+# are absolute and no user input is ever passed to a shell.
+
+set -eu
+
+BASE="/var/lib/archyos/update"
+SLOTS="$BASE/slots"
+LOCK="$BASE/.lock"
+TMP_ROOT="$BASE/tmp"
+STATE="$BASE/state.json"
+PENDING="$BASE/pending.json"
+RELEASE="/etc/archyos-release"
+CURRENT_LINK="$SLOTS/current"
+PREVIOUS_LINK="$SLOTS/previous"
+
+PY="/usr/bin/python3"
+CURL="/usr/bin/curl"
+SHA="/usr/bin/sha256sum"
+STAT="/usr/bin/stat"
+MKDIR="/usr/bin/mkdir"
+RM="/usr/bin/rm"
+RMDIR="/usr/bin/rmdir"
+MV="/usr/bin/mv"
+CP="/usr/bin/cp"
+LN="/usr/bin/ln"
+READLINK="/usr/bin/readlink"
+MKTEMP="/usr/bin/mktemp"
+AWK="/usr/bin/awk"
+FIND="/usr/bin/find"
+CAT="/usr/bin/cat"
+
+LOCK_HELD=0
+WORK_DIR=""
+MANIFEST_PATH=""
+META_VERSION=""
+META_SHA=""
+META_SIZE=""
+META_URL=""
+META_RELEASED=""
+META_CHANGELOG=""
+CURRENT_SLOT=""
+TARGET_SLOT=""
+
+die() {
+    printf 'archyos-system-update: %s\n' "$*" >&2
+    exit 1
+}
+
+require_binaries() {
+    for binary in "$PY" "$CURL" "$SHA" "$STAT" "$MKDIR" "$RM" "$RMDIR" "$MV" "$CP" \
+                  "$LN" "$READLINK" "$MKTEMP" "$AWK" "$FIND" "$CAT"; do
+        [ -x "$binary" ] || die "comando ausente: $binary"
+    done
+}
+
+cleanup() {
+    set +e
+    if [ -n "$WORK_DIR" ]; then "$RM" -rf "$WORK_DIR"; fi
+    if [ "$LOCK_HELD" = 1 ]; then "$RMDIR" "$LOCK" 2>/dev/null || true; fi
+}
+
+acquire_lock() {
+    "$MKDIR" -p "$BASE" "$SLOTS" "$TMP_ROOT"
+    if "$MKDIR" "$LOCK" 2>/dev/null; then
+        LOCK_HELD=1
+    else
+        die "outro update em andamento (lock: $LOCK)"
+    fi
+    trap cleanup EXIT HUP INT TERM
+}
+
+meta_value() {
+    VALUE=""
+    if [ -f "$1" ]; then IFS= read -r VALUE < "$1" || true; fi
+    printf '%s' "$VALUE"
+}
+
+current_slot() {
+    [ -L "$CURRENT_LINK" ] || die "slot atual ausente: $CURRENT_LINK"
+    CURRENT_SLOT="$("$READLINK" "$CURRENT_LINK")"
+    case "$CURRENT_SLOT" in
+        a|b) ;;
+        *) die "slot atual invalido: $CURRENT_SLOT" ;;
+    esac
+}
+
+verify_artifact() {
+    file_to_check="$1" expected_sha="$2" expected_size="$3"
+    [ -f "$file_to_check" ] || die "artefato ausente: $file_to_check"
+    actual_sha="$("$SHA" "$file_to_check" | "$AWK" '{print $1}')"
+    [ "$actual_sha" = "$expected_sha" ] || die "SHA-256 de $file_to_check nao confere"
+    actual_size="$("$STAT" -c '%s' "$file_to_check")"
+    [ "$actual_size" = "$expected_size" ] || die "tamanho de $file_to_check nao confere"
+}
+
+write_state() {
+    "$PY" - "$STATE" "$1" "$2" "$3" "$4" "$5" <<'PY'
+import json
+import os
+import pathlib
+import sys
+from datetime import datetime, timezone
+
+path, state, version, current, previous, message = sys.argv[1:]
+target = pathlib.Path(path)
+data = {
+    "state": state,
+    "updateState": state,
+    "version": version,
+    "current": current,
+    "previous": previous,
+    "message": message,
+    "updatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+}
+tmp = target.with_name(target.name + ".tmp-%d" % os.getpid())
+tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+os.chmod(tmp, 0o600)
+os.replace(tmp, target)
+PY
+}
+
+write_pending() {
+    "$PY" - "$PENDING" "$1" "$2" "$3" <<'PY'
+import json
+import os
+import pathlib
+import sys
+from datetime import datetime, timezone
+
+path, target, version, sha256 = sys.argv[1:]
+target_path = pathlib.Path(path)
+data = {
+    "state": "ready",
+    "target": target,
+    "version": version,
+    "sha256": sha256,
+    "preparedAt": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+}
+tmp = target_path.with_name(target_path.name + ".tmp-%d" % os.getpid())
+tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+os.chmod(tmp, 0o600)
+os.replace(tmp, target_path)
+PY
+}
+
+render_release_file() {
+    slot_dir="$1" destination="$2"
+    "$PY" - "$slot_dir/release-manifest.json" "$slot_dir/sha256" \
+          "$slot_dir/size" "$destination" <<'PY'
+import json
+import os
+import pathlib
+import sys
+
+manifest_path, sha_path, size_path, destination = sys.argv[1:]
+manifest = json.loads(pathlib.Path(manifest_path).read_text(encoding="utf-8"))
+target = pathlib.Path(destination)
+values = {}
+if target.is_file():
+    for line in target.read_text(encoding="utf-8", errors="replace").splitlines():
+        if "=" in line:
+            key, value = line.split("=", 1)
+            values[key.strip()] = value.strip()
+values.update({
+    "ARCHYOS_VERSION": str(manifest["version"]),
+    "ARCHYOS_UPDATE_RELEASED": str(manifest["released"]),
+    "ARCHYOS_UPDATE_SHA256": pathlib.Path(sha_path).read_text(encoding="ascii").strip(),
+    "ARCHYOS_UPDATE_SIZE": pathlib.Path(size_path).read_text(encoding="ascii").strip(),
+    "ARCHYOS_UPDATE_CHANGELOG": str(manifest["changelog"]).replace("\n", " | ")[:512],
+    "ARCHYOS_UPDATE_URL": str(manifest["url"]),
+})
+tmp = target.with_name(target.name + ".tmp-%d" % os.getpid())
+tmp.write_text("".join("%s=%s\n" % (key, value) for key, value in values.items()), encoding="utf-8")
+os.chmod(tmp, 0o644)
+os.replace(tmp, target)
+PY
+}
+
+download_manifest() {
+    manifest_source="$1"
+    case "$manifest_source" in
+        *[\"\'[:space:]]*) die "origem do manifest contem caracteres invalidos" ;;
+    esac
+    case "$manifest_source" in
+        https://*)
+            "$CURL" -fL --retry 3 --retry-delay 2 --connect-timeout 15 --max-time 300 \
+                -o "$WORK_DIR/manifest.json" "$manifest_source" \
+                || die "falha ao baixar o manifest de release"
+            MANIFEST_PATH="$WORK_DIR/manifest.json"
+            ;;
+        /*|*/*|./*|../*)
+            [ -f "$manifest_source" ] || die "manifest ausente: $manifest_source"
+            MANIFEST_PATH="$manifest_source"
+            ;;
+        *)
+            [ -f "$manifest_source" ] || die "manifest ausente: $manifest_source"
+            MANIFEST_PATH="$manifest_source"
+            ;;
+    esac
+}
+
+validate_manifest() {
+    "$PY" - "$1" "$2" <<'PY'
+import json
+import pathlib
+import re
+import sys
+from urllib.parse import urlparse
+
+source = pathlib.Path(sys.argv[1])
+out = pathlib.Path(sys.argv[2])
+try:
+    data = json.loads(source.read_text(encoding="utf-8"))
+except (OSError, ValueError) as exc:
+    raise SystemExit("manifest de release invalido: %s" % exc)
+if not isinstance(data, dict):
+    raise SystemExit("manifest de release nao e um objeto JSON")
+
+for key in ("version", "released", "sha256", "size", "url", "changelog"):
+    if key not in data:
+        raise SystemExit("manifest sem campo obrigatorio: %s" % key)
+
+version = str(data["version"]).strip()
+released = str(data["released"]).strip()
+sha256 = str(data["sha256"]).strip().lower()
+url = str(data["url"]).strip()
+changelog = str(data["changelog"]).strip()
+try:
+    size = int(data["size"])
+except (TypeError, ValueError):
+    raise SystemExit("campo size deve ser inteiro positivo")
+
+if not re.fullmatch(r"[0-9A-Za-z][0-9A-Za-z._-]{0,63}", version):
+    raise SystemExit("campo version invalido: %r" % version)
+if not released or len(released) > 40 or any(ch in released for ch in '\r\n"'):
+    raise SystemExit("campo released invalido")
+if not re.fullmatch(r"[0-9a-f]{64}", sha256):
+    raise SystemExit("campo sha256 deve ter 64 digitos hexadecimais")
+if size <= 0:
+    raise SystemExit("campo size deve ser positivo")
+if any(ch in url for ch in ('"', "'", "\\")) or any(ch.isspace() for ch in url):
+    raise SystemExit("campo url contem caracteres invalidos")
+parsed = urlparse(url)
+if parsed.scheme != "https" or not parsed.netloc or parsed.username or parsed.password:
+    raise SystemExit("campo url deve ser HTTPS sem credenciais")
+if not changelog or len(changelog) > 4096:
+    raise SystemExit("campo changelog deve ter entre 1 e 4096 caracteres")
+
+out.mkdir(parents=True, exist_ok=True)
+values = {
+    "version": version,
+    "released": released,
+    "sha256": sha256,
+    "size": str(size),
+    "url": url,
+    "changelog": changelog,
+}
+for name, value in values.items():
+    (out / name).write_text(value + "\n", encoding="utf-8")
+PY
+}
+
+check_slot() {
+    slot_dir="$SLOTS/$1"
+    META_VERSION="$(meta_value "$slot_dir/version")"
+    [ -n "$META_VERSION" ] || die "slot $1 sem versao"
+    if [ -f "$slot_dir/image.xz" ]; then
+        [ -f "$slot_dir/release-manifest.json" ] || die "slot $1 sem manifest"
+        META_SHA="$(meta_value "$slot_dir/sha256")"
+        META_SIZE="$(meta_value "$slot_dir/size")"
+        verify_artifact "$slot_dir/image.xz" "$META_SHA" "$META_SIZE"
+    else
+        # Slot A is the factory image: it has no archive to verify, only the
+        # release file written by build_archyos.sh.
+        [ -f "$slot_dir/archyos-release" ] || die "slot $1 de fabrica incompleto"
+    fi
+}
+
+prepare() {
+    [ "$#" -eq 1 ] || die "uso: archyos-system-update prepare <release.json|https://...>"
+    require_binaries
+    acquire_lock
+    current_slot
+    [ ! -f "$PENDING" ] || die "update ja preparado; use commit ou rollback"
+    if [ "$CURRENT_SLOT" = a ]; then TARGET_SLOT=b; else TARGET_SLOT=a; fi
+    WORK_DIR="$("$MKTEMP" -d "$TMP_ROOT/prepare.XXXXXX")" || die "falha ao criar diretorio temporario"
+
+    download_manifest "$1"
+    validate_manifest "$MANIFEST_PATH" "$WORK_DIR/meta"
+    META_VERSION="$(meta_value "$WORK_DIR/meta/version")"
+    META_SHA="$(meta_value "$WORK_DIR/meta/sha256")"
+    META_SIZE="$(meta_value "$WORK_DIR/meta/size")"
+    META_URL="$(meta_value "$WORK_DIR/meta/url")"
+    META_RELEASED="$(meta_value "$WORK_DIR/meta/released")"
+    META_CHANGELOG="$(meta_value "$WORK_DIR/meta/changelog")"
+
+    slot_dir="$SLOTS/$TARGET_SLOT"
+    "$MKDIR" -p "$slot_dir"
+    "$FIND" "$slot_dir" -mindepth 1 -maxdepth 1 -exec "$RM" -rf {} +
+
+    printf 'baixando release v%s para o slot %s\n' "$META_VERSION" "$TARGET_SLOT"
+    "$CURL" -fL --retry 3 --retry-delay 5 --connect-timeout 15 --max-time 7200 \
+        -o "$slot_dir/image.xz.part" "$META_URL" \
+        || die "falha ao baixar a imagem de release"
+    verify_artifact "$slot_dir/image.xz.part" "$META_SHA" "$META_SIZE"
+    "$MV" -f "$slot_dir/image.xz.part" "$slot_dir/image.xz"
+    "$CP" "$MANIFEST_PATH" "$slot_dir/release-manifest.json"
+    for name in version sha256 size url released changelog; do
+        "$CP" "$WORK_DIR/meta/$name" "$slot_dir/$name"
+    done
+    render_release_file "$slot_dir" "$slot_dir/archyos-release"
+    write_pending "$TARGET_SLOT" "$META_VERSION" "$META_SHA"
+    write_state ready "$META_VERSION" "$CURRENT_SLOT" "$CURRENT_SLOT" \
+        "release $META_VERSION verificada no slot $TARGET_SLOT"
+    printf 'update preparado no slot %s (v%s); execute commit para ativar\n' \
+        "$TARGET_SLOT" "$META_VERSION"
+}
+
+swap_links() {
+    next_slot="$1" previous_slot="$2"
+    "$RM" -f "$CURRENT_LINK.tmp-$$" "$PREVIOUS_LINK.tmp-$$"
+    "$LN" -s "$next_slot" "$CURRENT_LINK.tmp-$$"
+    "$MV" -Tf "$CURRENT_LINK.tmp-$$" "$CURRENT_LINK"
+    "$LN" -s "$previous_slot" "$PREVIOUS_LINK.tmp-$$"
+    "$MV" -Tf "$PREVIOUS_LINK.tmp-$$" "$PREVIOUS_LINK"
+}
+
+commit() {
+    [ "$#" -eq 0 ] || die "uso: archyos-system-update commit"
+    require_binaries
+    acquire_lock
+    [ -f "$PENDING" ] || die "nenhum update preparado"
+    WORK_DIR="$("$MKTEMP" -d "$TMP_ROOT/commit.XXXXXX")" || die "falha ao criar diretorio temporario"
+    "$PY" - "$PENDING" "$WORK_DIR" <<'PY'
+import json
+import pathlib
+import sys
+
+pending = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
+out = pathlib.Path(sys.argv[2])
+out.mkdir(parents=True, exist_ok=True)
+for key in ("target", "version", "sha256"):
+    (out / key).write_text(str(pending.get(key, "")) + "\n", encoding="utf-8")
+PY
+    TARGET_SLOT="$(meta_value "$WORK_DIR/target")"
+    case "$TARGET_SLOT" in a|b) ;; *) die "slot de destino invalido no pending" ;; esac
+    current_slot
+    [ "$TARGET_SLOT" != "$CURRENT_SLOT" ] || die "slot de destino ja e o atual"
+    check_slot "$TARGET_SLOT"
+    META_SHA="$(meta_value "$WORK_DIR/sha256")"
+    [ "$META_SHA" = "$(meta_value "$SLOTS/$TARGET_SLOT/sha256")" ] \
+        || die "hash do pending nao confere com o slot"
+
+    old_slot="$CURRENT_SLOT"
+    meta_version="$(meta_value "$WORK_DIR/version")"
+    swap_links "$TARGET_SLOT" "$old_slot"
+    render_release_file "$SLOTS/$TARGET_SLOT" "$RELEASE"
+    write_state success "$meta_version" "$TARGET_SLOT" "$old_slot" \
+        "update aplicado; reinicie para concluir"
+    "$RM" -f "$PENDING"
+    printf 'commit OK: slot %s ativo, slot %s como anterior (v%s)\n' \
+        "$TARGET_SLOT" "$old_slot" "$meta_version"
+    printf 'reinicie para concluir a atualizacao\n'
+}
+
+rollback() {
+    [ "$#" -eq 0 ] || die "uso: archyos-system-update rollback"
+    require_binaries
+    acquire_lock
+    [ -L "$PREVIOUS_LINK" ] || die "sem slot anterior para rollback"
+    current_slot
+    rollback_slot="$("$READLINK" "$PREVIOUS_LINK")"
+    case "$rollback_slot" in
+        a|b) ;;
+        *) die "slot anterior invalido: $rollback_slot" ;;
+    esac
+    [ "$rollback_slot" != "$CURRENT_SLOT" ] || die "slot anterior ja e o atual"
+    check_slot "$rollback_slot"
+
+    old_slot="$CURRENT_SLOT"
+    meta_version="$(meta_value "$SLOTS/$rollback_slot/version")"
+    swap_links "$rollback_slot" "$old_slot"
+    render_release_file "$SLOTS/$rollback_slot" "$RELEASE"
+    write_state rollback "$meta_version" "$rollback_slot" "$old_slot" \
+        "rollback concluido; reinicie para concluir"
+    "$RM" -f "$PENDING"
+    printf 'rollback OK: slot %s ativo, slot %s como anterior (v%s)\n' \
+        "$rollback_slot" "$old_slot" "$meta_version"
+    printf 'reinicie para concluir o rollback\n'
+}
+
+status() {
+    if [ -f "$STATE" ]; then
+        "$CAT" "$STATE"
+    else
+        printf '{\n  "state": "unknown",\n  "updateState": "unknown",\n  "message": "nenhum estado de update gravado"\n}\n'
+    fi
+    if [ -f "$PENDING" ]; then
+        printf '\n pending: '
+        "$CAT" "$PENDING"
+    fi
+}
+
+case "${1:-status}" in
+    prepare) shift; prepare "$@" ;;
+    commit) shift; commit "$@" ;;
+    rollback) shift; rollback "$@" ;;
+    status) status ;;
+    -h|--help|help)
+        sed -n '2,/^set -eu$/p' "$0" | sed 's/^# \{0,1\}//' | head -n -1
+        ;;
+    *) die "comando desconhecido: $1 (use prepare|commit|rollback|status)" ;;
+esac
