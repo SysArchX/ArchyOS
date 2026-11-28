@@ -3,8 +3,8 @@
   "changelog": "Update unificado: verificacao em segundo plano de UI e System, um unico botao e aplicacao so apos notificacao.",
   "minOsVersion": "1.0.0",
   "released": "2026-11-28T00:00:00Z",
-  "sha256": "59a6564ce31523d7da53eb0e0f41fefe4adae1162e262923d597f0cdc09df0fb",
-  "size": 244082,
+  "sha256": "54891fc9e27aca8157a672b428198dce08265d98a193a77e3bef193dfb1d3d11",
+  "size": 244127,
   "url": "http://163.176.170.31:8090/updates/ui/ui-update-1.1.6.tar.gz",
   "version": "1.1.6"
 }
