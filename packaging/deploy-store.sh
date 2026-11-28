@@ -20,7 +20,7 @@ log() { printf '\n\033[1;36m[deploy-store]\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m[deploy-store] aviso:\033[0m %s\n' "$*" >&2; }
 die() { printf '\033[1;31m[deploy-store] erro:\033[0m %s\n' "$*" >&2; exit 1; }
 
-for cmd in rsync curl python3 git date sleep seq readlink mv ln rm mkdir sha256sum; do
+for cmd in cp curl python3 git date sleep seq readlink mv ln rm mkdir find sha256sum; do
     command -v "$cmd" >/dev/null 2>&1 || die "comando ausente: $cmd"
 done
 [ -d "$SRC_STORE" ] || die "origem da store ausente: $SRC_STORE"
@@ -74,18 +74,25 @@ release="$ROOT/releases/store-$ts-$git_sha"
 log "staging: $release"
 mkdir -p "$release" "$ROOT/releases" "$ROOT/logs"
 
-rsync -a --delete \
-    --exclude='__pycache__/' --exclude='*.pyc' \
-    "$SRC_STORE/catalog.json" "$SRC_STORE/catalog.json.sha256" \
+copy_tree() {
+    local src="$1" dst="$2"
+    rm -rf "$dst"
+    mkdir -p "$dst"
+    cp -a "$src"/. "$dst"/
+    find "$dst" -type d -name '__pycache__' -prune -exec rm -rf {} + 2>/dev/null || true
+    find "$dst" -type f -name '*.pyc' -delete 2>/dev/null || true
+}
+
+rm -f "$release"/catalog.json "$release"/catalog.json.sha256 "$release"/server.py
+cp -a "$SRC_STORE/catalog.json" "$SRC_STORE/catalog.json.sha256" \
     "$SRC_STORE/server.py" "$release/"
-rsync -a --delete --exclude='__pycache__/' --exclude='*.pyc' \
-    "$SRC_STORE/packages/" "$release/packages/"
+copy_tree "$SRC_STORE/packages" "$release/packages"
 
 # Lightweight UI/config channel (served by server.py allowlist).
 mkdir -p "$release/updates/ui"
 if [ -d "$SRC_STORE/updates/ui" ]; then
-    rsync -a --delete --exclude='*.tmp-*' \
-        "$SRC_STORE/updates/ui/" "$release/updates/ui/"
+    copy_tree "$SRC_STORE/updates/ui" "$release/updates/ui"
+    find "$release/updates/ui" -type f -name '*.tmp-*' -delete 2>/dev/null || true
 else
     warn "sem $SRC_STORE/updates/ui; rode scripts/build-ui-update.sh"
 fi
