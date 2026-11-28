@@ -1,10 +1,12 @@
 import QtQuick
 
-// Archy OS squircle: the exact superellipse (exponent 3) taken from the
-// reference mask.  Used as the fallback tile behind every app icon so the
-// shape is identical even before artwork finishes decoding.
+// Archy OS app tile: a square with soft corners (10 px radius at 54 px), the
+// same geometry used by the PNGs in icons/generated.  The legacy filename is
+// kept for compatibility; the superellipse was replaced because its steep
+// corners cut the Papirus artwork.  Used behind every app icon while the
+// artwork decodes and as the 1 px outline around the finished tile.
 Canvas {
-    id: squircle
+    id: tile
 
     property color color1: theme.container
     property color color2: theme.container
@@ -15,56 +17,50 @@ Canvas {
     height: 54
     antialiasing: true
 
-    function paintSquircle() {
+    function paintTile() {
         var ctx = getContext("2d")
         if (!ctx)
             return
         ctx.reset()
-        var w = squircle.width
-        var h = squircle.height
-        var cx = w / 2
-        var cy = h / 2
-        var rx = w / 2
-        var ry = h / 2
-        var steps = 96
+        var w = tile.width
+        var h = tile.height
+        var radius = Math.min(w, h) * (20 / 108)
 
         ctx.beginPath()
-        for (var i = 0; i <= steps; i++) {
-            var t = i * 2 * Math.PI / steps
-            var c = Math.cos(t)
-            var s = Math.sin(t)
-            var x = cx + rx * (c >= 0 ? Math.pow(c, 2 / 3) : -Math.pow(-c, 2 / 3))
-            var y = cy + ry * (s >= 0 ? Math.pow(s, 2 / 3) : -Math.pow(-s, 2 / 3))
-            if (i === 0)
-                ctx.moveTo(x, y)
-            else
-                ctx.lineTo(x, y)
-        }
+        ctx.moveTo(radius, 0)
+        ctx.lineTo(w - radius, 0)
+        ctx.quadraticCurveTo(w, 0, w, radius)
+        ctx.lineTo(w, h - radius)
+        ctx.quadraticCurveTo(w, h, w - radius, h)
+        ctx.lineTo(radius, h)
+        ctx.quadraticCurveTo(0, h, 0, h - radius)
+        ctx.lineTo(0, radius)
+        ctx.quadraticCurveTo(0, 0, radius, 0)
         ctx.closePath()
 
-        if (squircle.color1 === squircle.color2) {
-            ctx.fillStyle = squircle.color1
+        if (tile.color1 === tile.color2) {
+            ctx.fillStyle = tile.color1
         } else {
             var fill = ctx.createLinearGradient(0, 0, w, h)
-            fill.addColorStop(0, squircle.color1)
-            fill.addColorStop(1, squircle.color2)
+            fill.addColorStop(0, tile.color1)
+            fill.addColorStop(1, tile.color2)
             ctx.fillStyle = fill
         }
         ctx.fill()
 
-        if (squircle.outlineWidth > 0) {
-            ctx.strokeStyle = squircle.outline
-            ctx.lineWidth = squircle.outlineWidth
+        if (tile.outlineWidth > 0) {
+            ctx.strokeStyle = tile.outline
+            ctx.lineWidth = tile.outlineWidth
             ctx.stroke()
         }
     }
 
-    onPaint: paintSquircle()
-    onColor1Changed: squircle.requestPaint()
-    onColor2Changed: squircle.requestPaint()
-    onOutlineChanged: squircle.requestPaint()
-    onOutlineWidthChanged: squircle.requestPaint()
-    onWidthChanged: squircle.requestPaint()
-    onHeightChanged: squircle.requestPaint()
-    Component.onCompleted: squircle.requestPaint()
+    onPaint: paintTile()
+    onColor1Changed: tile.requestPaint()
+    onColor2Changed: tile.requestPaint()
+    onOutlineChanged: tile.requestPaint()
+    onOutlineWidthChanged: tile.requestPaint()
+    onWidthChanged: tile.requestPaint()
+    onHeightChanged: tile.requestPaint()
+    Component.onCompleted: tile.requestPaint()
 }

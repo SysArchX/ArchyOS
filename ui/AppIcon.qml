@@ -1,8 +1,8 @@
 import QtQuick
 
-// Archy OS app icon: one exact squircle geometry for every app.  Artwork from
-// icons/generated already carries the same mask with transparent corners; apps
-// without artwork fall back to a squircle gradient + vector glyph.
+// Archy OS app icon: one rounded-square tile for every app.  Artwork from
+// icons/generated is already contained inside that shape with transparent
+// corners; apps without artwork fall back to a matching tile + vector glyph.
 Item {
     id: root
 

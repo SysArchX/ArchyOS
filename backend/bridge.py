@@ -1054,7 +1054,7 @@ class Bridge(QObject):
 
     @Property(str, constant=True)
     def osVersion(self):
-        return "ArchyOS 1.0 · Expressive"
+        return "ArchyOS 1.3.0 · Expressive"
 
     @Property(str, constant=True)
     def kernel(self):
