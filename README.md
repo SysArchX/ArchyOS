@@ -148,7 +148,7 @@ ARCHYOS_EMBED_CLOUD_KEY=1 bash inject_ui.sh # personal use only: embeds data/clo
 
 With `ARCHYOS_EMBED_CLOUD_KEY=1`, make sure `data/cloud/id_ed25519` exists and has mode `0600`. To rotate the key, replace that file, re-run the injection with the flag `1` and re-deploy the image. Never publish an image built with the flag enabled. If PySide6 is not installed on the injection host, set `ARCHYOS_SKIP_SELFTEST=1` explicitly; the image is then published without the selftest guarantee.
 
-Both paths keep `root:root` ownership and write `<version>.img.xz` next to the source image; the current release file is `1.1.0.img.xz` (the iOS 18 look is the interface style, not part of the file name). **The current image already validated with BOOT_OK remains valid until the newly built image passes `scripts/check-release.sh` and is deployed** — there is no need to reflash or roll back devices before that.
+Both paths keep `root:root` ownership and write `ArchyOS-<version>.img.xz` next to the source image; the current release file is `ArchyOS-1.1.0.img.xz` (the iOS 18 look is the interface style, not part of the file name). **The current image already validated with BOOT_OK remains valid until the newly built image passes `scripts/check-release.sh` and is deployed** — there is no need to reflash or roll back devices before that.
 
 ## Store and VPS
 
@@ -186,7 +186,7 @@ Exact VPS commands, firewall, `systemd --user`, health checks and rollback are i
 
 | Variable | Meaning | Default |
 | --- | --- | --- |
-| `IMG` / `XZ_SRC` / `OUT` | source image, compressed source, output | `ArchyOS.img` / `ArchyOS.img.xz` / `1.1.0.img.xz` |
+| `IMG` / `XZ_SRC` / `OUT` | source image, compressed source, output | `ArchyOS.img` / `ArchyOS.img.xz` / `ArchyOS-1.1.0.img.xz` |
 | `SRC` | source tree to inject | repository root |
 | `WORK` / `BACKUP_DIR` | staging and external backup directories | `.inject_work/` / `backups/` |
 | `KEEP_WORK` | keep extracted ext4 partition | `0` |
