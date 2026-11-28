@@ -10,6 +10,7 @@ Item {
 
     signal closeRequested()
     signal appRequested(string id)
+    signal updateActionRequested(string notifId, string action)
 
     opacity: nc.open ? 1 : 0
     visible: opacity > 0.01
@@ -158,6 +159,7 @@ Item {
                     delegate: Rectangle {
                         id: card
                         readonly property string notifId: modelData.id
+                        readonly property bool isUpdate: modelData.title === "ArchyOS Update"
                         readonly property var actions: (modelData.actions && modelData.actions.length)
                                                        ? modelData.actions : []
                         width: cards.width
@@ -283,11 +285,21 @@ Item {
                                     MouseArea {
                                         id: actionMouse
                                         anchors.fill: parent
-                                        onClicked: sys.notificationAction(card.notifId, actionId)
+                                        onClicked: {
+                                            if (actionId === "applyUpdate" || card.isUpdate)
+                                                nc.updateActionRequested(card.notifId, actionId)
+                                            else
+                                                sys.notificationAction(card.notifId, actionId)
+                                        }
                                         Accessible.name: actionLabel
                                         Accessible.role: Accessible.Button
                                         activeFocusOnTab: nc.open
-                                        Keys.onReturnPressed: sys.notificationAction(card.notifId, actionId)
+                                        Keys.onReturnPressed: {
+                                            if (actionId === "applyUpdate" || card.isUpdate)
+                                                nc.updateActionRequested(card.notifId, actionId)
+                                            else
+                                                sys.notificationAction(card.notifId, actionId)
+                                        }
                                     }
                                 }
                             }

@@ -334,6 +334,21 @@ class UpdateManager:
         self._set_state("ready")
         return True
 
+    def discard(self) -> bool:
+        """Forget a staged release without touching the applied slot."""
+        self.error = ""
+        self._release = None
+        self.info = empty_info()
+        self.available = False
+        self.target_slot = ""
+        self._set_state("idle")
+        for path in (PENDING_PATH, STAGING_PATH):
+            try:
+                path.unlink()
+            except OSError:
+                pass
+        return True
+
     def apply(self) -> bool:
         """Commit an explicitly prepared release into the inactive slot."""
         if self.state != "ready" or not self.target_slot:

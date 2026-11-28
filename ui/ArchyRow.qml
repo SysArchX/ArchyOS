@@ -13,12 +13,18 @@ Item {
     property bool showChevron: false
     property bool hasSwitch: false
     property bool checked: false
+    // Local mirror so the knob moves immediately even when `checked` is bound
+    // to a plain function that has no NOTIFY signal behind it.
+    property bool visualChecked: checked
     property bool danger: false
     property bool divider: true
     property real trailingWidth: 8
 
     signal clicked()
     signal toggled()
+
+    onCheckedChanged: row.visualChecked = row.checked
+    onToggled: row.visualChecked = !row.visualChecked
 
     width: parent ? parent.width : 288
     height: subtitle !== "" ? 56 : 46
@@ -55,9 +61,9 @@ Item {
     Column {
         id: labels
         x: row.glyph !== "" ? 48 : 14
-        width: parent.width - x - (row.hasSwitch ? 58 : (row.showChevron ? 30 : 12))
+        width: Math.max(80, parent.width - x - (row.hasSwitch ? 58 : (row.showChevron ? 30 : 12))
             - (row.rightText !== "" && !row.hasSwitch
-                ? Math.min(84, row.rightText.length * 7 + 8) : 0)
+                ? Math.min(84, row.rightText.length * 7 + 8) : 0))
         anchors.verticalCenter: parent.verticalCenter
         spacing: 2
 
@@ -105,7 +111,7 @@ Item {
 
     ArchySwitch {
         visible: row.hasSwitch
-        checked: row.checked
+        checked: row.visualChecked
         anchors.right: parent.right
         anchors.rightMargin: 12
         anchors.verticalCenter: parent.verticalCenter
@@ -124,6 +130,7 @@ Item {
     MouseArea {
         id: mouse
         anchors.fill: parent
+        anchors.rightMargin: row.hasSwitch ? 54 : 0
         onClicked: {
             if (row.hasSwitch)
                 row.toggled()

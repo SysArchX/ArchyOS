@@ -278,6 +278,13 @@ Item {
                 + " · SYS " + settings.updateStateLabel()
     }
 
+    function updateBadgeText() {
+        if (settings.updateFailed()) return "Falhou"
+        if (settings.hasReadyUpdate()) return "Baixado"
+        if (settings.hasAvailableUpdate()) return "Disponível"
+        return "Atualizado"
+    }
+
     function updateAvailableText() {
         var found = []
         if (typeof sys.uiUpdateAvailable === "boolean" && sys.uiUpdateAvailable)
@@ -399,23 +406,77 @@ Item {
                && settings.updateState() !== "success"
     }
 
+    function formatUpdateSize(value) {
+        var bytes = Number(value) || 0
+        if (bytes >= 1073741824) return (bytes / 1073741824).toFixed(2) + " GB"
+        if (bytes >= 1048576) return (bytes / 1048576).toFixed(1) + " MB"
+        if (bytes >= 1024) return (bytes / 1024).toFixed(0) + " KB"
+        return bytes + " B"
+    }
+
+    function updateSizeBytes() {
+        var ui = Number(settings.uiInfoValue("size", "0")) || 0
+        var sysSize = Number(settings.infoValue("size", "0")) || 0
+        return ui + sysSize
+    }
+
+    function updateSizeText() {
+        if (!settings.hasAvailableUpdate() && !settings.hasReadyUpdate())
+            return ""
+        var bytes = settings.updateSizeBytes()
+        return bytes > 0 ? "Tamanho: " + settings.formatUpdateSize(bytes) : ""
+    }
+
+    function updateStatusText() {
+        if (settings.updateFailed())
+            return "Falha ao verificar a atualização"
+        if (settings.hasReadyUpdate())
+            return "Atualização baixada e pronta para aplicar"
+        if (settings.hasAvailableUpdate())
+            return "Atualização disponível · " + settings.updateAvailableText().replace("Disponível: ", "")
+        return "Sistema atualizado"
+    }
+
     function unifiedButtonLabel() {
         if (settings.hasReadyUpdate()) return "Baixado"
-        if (settings.hasAvailableUpdate()) return "Baixar"
+        if (settings.hasAvailableUpdate()) return "Baixar atualização"
         return "Verificar"
     }
 
     function unifiedUpdateAction() {
-        if (settings.hasReadyUpdate()) {
-            if (typeof sys.notifyPendingUpdates === "function")
-                sys.notifyPendingUpdates()
-            else
-                sys.showToast("Atualização baixada · confirme na notificação")
-            return false
-        }
+        if (settings.hasReadyUpdate())
+            return true
         if (settings.hasAvailableUpdate())
             return settings.downloadAllUpdates()
         return settings.checkAllUpdates()
+    }
+
+    function unifiedApply() {
+        return callBackend("applyPendingUpdates", [],
+                           "Atualização aplicada", "Não foi possível aplicar a atualização")
+    }
+
+    function confirmApplyUpdate() {
+        applyAllConfirm.titleText = "Aplicar ArchyOS Update?"
+        applyAllConfirm.messageText = "ArchyOS UI e ArchyOS System serão atualizados. O sistema pode reiniciar."
+        applyAllConfirm.confirmLabel = "Aplicar"
+        applyAllConfirm.confirmName = "APPLY"
+        applyAllConfirm.destructive = false
+        applyAllConfirm.open = true
+    }
+
+    function confirmDiscardUpdate() {
+        rollbackAllConfirm.titleText = "Descartar atualização?"
+        rollbackAllConfirm.messageText = "A atualização baixada será removida. Nada será instalado."
+        rollbackAllConfirm.confirmLabel = "Descartar"
+        rollbackAllConfirm.confirmName = "DISCARD"
+        rollbackAllConfirm.destructive = true
+        rollbackAllConfirm.open = true
+    }
+
+    function discardPendingUpdates() {
+        return callBackend("discardPendingUpdates", [],
+                           "Atualização descartada", "Não foi possível descartar a atualização")
     }
 
     function checkAllUpdates() {
@@ -455,8 +516,8 @@ Item {
     function confirmUpdateAll() {
         var action = settings.unifiedButtonLabel()
         updateAllConfirm.titleText = action + " ArchyOS Update?"
-        updateAllConfirm.messageText = action === "Baixar"
-            ? "ArchyOS UI e ArchyOS System serão baixados e verificados. Nada será aplicado sem sua confirmação na notificação."
+        updateAllConfirm.messageText = action === "Baixar atualização"
+            ? "ArchyOS UI e ArchyOS System serão baixados e verificados. Depois você aplica ou descarta aqui mesmo."
             : "Os canais ArchyOS UI e ArchyOS System serão verificados em segundo plano."
         updateAllConfirm.confirmLabel = action
         updateAllConfirm.confirmName = "UPDATE"
@@ -827,6 +888,14 @@ Item {
                         rightText: settings.fontLabel(settings.currentFont)
                         showChevron: true
                         onClicked: settings.section = "fonts"
+                    }
+                    ArchyRow {
+                        glyph: "image"
+                        glyphColor: theme.indigo
+                        title: "Papel de parede"
+                        subtitle: "Degradês e imagens do aparelho"
+                        showChevron: true
+                        onClicked: settings.section = "wallpaper"
                     }
                     ArchyRow {
                         glyph: "sun"
@@ -1249,6 +1318,20 @@ Item {
                 }
 
                 ArchyGroup {
+                    header: "Papel de parede"
+                    footer: "Escolha um degradê ou uma imagem salva no aparelho."
+                    ArchyRow {
+                        glyph: "image"
+                        glyphColor: theme.indigo
+                        title: "Alterar papel de parede"
+                        subtitle: theme.wallpaperKind === "image" ? "Imagem personalizada" : "Degradê Archy OS"
+                        showChevron: true
+                        divider: false
+                        onClicked: settings.section = "wallpaper"
+                    }
+                }
+
+                ArchyGroup {
                     header: "Movimento"
                     footer: "O modo economia reduz animações e o intervalo de coleta do monitor."
                     ArchyRow {
@@ -1341,11 +1424,68 @@ Item {
                     }
                 }
 
+                ArchyGroup {
+                    header: "Imagens do aparelho"
+                    footer: "Fotos salvas em Imagens ou na pasta de papéis de parede do Archy OS."
+
+                    Repeater {
+                        model: sys.wallpaperImages()
+
+                        delegate: ArchyRow {
+                            glyph: "image"
+                            glyphColor: theme.indigo
+                            title: modelData.split("/").pop()
+                            subtitle: "Usar como papel de parede"
+                            divider: index < sys.wallpaperImages().length - 1
+                            onClicked: theme.setWallpaper("image", modelData)
+                        }
+                    }
+
+                    ArchyRow {
+                        visible: sys.wallpaperImages().length === 0
+                        glyph: "image"
+                        glyphColor: theme.gray
+                        title: "Nenhuma imagem encontrada"
+                        subtitle: "Salve uma foto em Imagens e volte aqui"
+                        divider: false
+                    }
+                }
+
                 Text {
                     x: 4
-                    text: "Degradês Archy OS escuros, sem padrões ou ruído."
+                    width: parent.width - 8
+                    text: theme.wallpaperKind === "image"
+                          ? "Papel de parede atual: imagem personalizada. Toque em um degradê para voltar."
+                          : "Degradês Archy OS limpos, sem quadriculados ou ruído."
                     color: theme.outline
                     font.pixelSize: 11
+                    wrapMode: Text.WordWrap
+                }
+
+                Rectangle {
+                    width: Math.min(180, parent.width)
+                    height: 40
+                    radius: theme.radius
+                    color: theme.fill
+                    border.width: 1
+                    border.color: theme.border
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "Restaurar padrão"
+                        color: theme.primary
+                        font.pixelSize: 12
+                        font.bold: true
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            theme.resetWallpaper()
+                            theme.setPalette(0)
+                        }
+                        Accessible.name: "Restaurar papel de parede padrão"
+                        Accessible.role: Accessible.Button
+                    }
                 }
             }
         }
@@ -1816,7 +1956,7 @@ Item {
                             Rectangle {
                                 radius: theme.radius
                                 height: 22
-                                width: stateLabel.implicitWidth + 14
+                                width: stateLabel.implicitWidth + 16
                                 color: settings.updateFailed()
                                     ? Qt.rgba(1, 0.27, 0.23, 0.18)
                                     : Qt.rgba(0.27, 0.85, 0.53, 0.16)
@@ -1824,10 +1964,11 @@ Item {
                                 Text {
                                     id: stateLabel
                                     anchors.centerIn: parent
-                                    text: settings.updateSummary()
+                                    text: settings.updateBadgeText()
                                     color: settings.updateFailed() ? theme.red : theme.green
                                     font.pixelSize: 11
                                     font.bold: true
+                                    elide: Text.ElideRight
                                 }
                             }
                             LoadingSpinner {
@@ -1840,10 +1981,20 @@ Item {
 
                         Text {
                             width: parent.width
-                            text: settings.updateAvailableText()
-                            color: theme.accent
-                            font.pixelSize: 11
+                            text: settings.updateStatusText()
+                            color: settings.updateFailed() ? theme.red
+                                 : settings.hasReadyUpdate() ? theme.primary
+                                 : settings.hasAvailableUpdate() ? theme.accent : theme.green
+                            font.pixelSize: 12
+                            font.bold: settings.hasReadyUpdate() || settings.hasAvailableUpdate()
                             wrapMode: Text.WordWrap
+                        }
+                        Text {
+                            visible: settings.updateSizeText() !== ""
+                            width: parent.width
+                            text: settings.updateSizeText()
+                            color: theme.subtext
+                            font.pixelSize: 11
                         }
                         Text {
                             visible: settings.uiInfoValue("version", "") !== ""
@@ -1889,26 +2040,85 @@ Item {
                             }
                         }
 
-                        Rectangle {
+                        Row {
+                            visible: !settings.hasReadyUpdate()
                             width: parent.width
                             height: 44
-                            radius: theme.radius
-                            color: settings.hasReadyUpdate() ? theme.fill : theme.blue
-                            opacity: settings.hasReadyUpdate() ? 0.75 : 1
+                            spacing: 8
 
-                            Text {
-                                anchors.centerIn: parent
-                                text: settings.unifiedButtonLabel()
-                                color: settings.hasReadyUpdate() ? theme.outline : "#FFFFFF"
-                                font.pixelSize: 12
-                                font.bold: true
+                            Rectangle {
+                                width: parent.width
+                                height: parent.height
+                                radius: theme.radius
+                                color: theme.blue
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: settings.unifiedButtonLabel()
+                                    color: "#FFFFFF"
+                                    font.pixelSize: 12
+                                    font.bold: true
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onClicked: settings.confirmUpdateAll()
+                                    Accessible.name: settings.unifiedButtonLabel() + " ArchyOS Update"
+                                    Accessible.role: Accessible.Button
+                                    Keys.onReturnPressed: settings.confirmUpdateAll()
+                                }
                             }
-                            MouseArea {
-                                anchors.fill: parent
-                                onClicked: settings.confirmUpdateAll()
-                                Accessible.name: settings.unifiedButtonLabel() + " ArchyOS Update"
-                                Accessible.role: Accessible.Button
-                                Keys.onReturnPressed: settings.confirmUpdateAll()
+                        }
+
+                        Row {
+                            visible: settings.hasReadyUpdate()
+                            width: parent.width
+                            height: 44
+                            spacing: 8
+
+                            Rectangle {
+                                width: (parent.width - 8) / 2
+                                height: parent.height
+                                radius: theme.radius
+                                color: theme.primary
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: "Aplicar"
+                                    color: theme.onPrimary
+                                    font.pixelSize: 12
+                                    font.bold: true
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onClicked: settings.confirmApplyUpdate()
+                                    Accessible.name: "Aplicar ArchyOS Update"
+                                    Accessible.role: Accessible.Button
+                                    Keys.onReturnPressed: settings.confirmApplyUpdate()
+                                }
+                            }
+
+                            Rectangle {
+                                width: (parent.width - 8) / 2
+                                height: parent.height
+                                radius: theme.radius
+                                color: theme.fill
+                                border.width: 1
+                                border.color: theme.border
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: "Descartar"
+                                    color: theme.text
+                                    font.pixelSize: 12
+                                    font.bold: true
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onClicked: settings.confirmDiscardUpdate()
+                                    Accessible.name: "Descartar atualização baixada"
+                                    Accessible.role: Accessible.Button
+                                    Keys.onReturnPressed: settings.confirmDiscardUpdate()
+                                }
                             }
                         }
 
@@ -2829,7 +3039,7 @@ Item {
         z: 10
         onAction: (name) => {
             if (name === "APPLY")
-                settings.applyAll()
+                settings.unifiedApply()
             applyAllConfirm.open = false
         }
         onDismissed: applyAllConfirm.open = false
@@ -2840,8 +3050,8 @@ Item {
         anchors.fill: parent
         z: 10
         onAction: (name) => {
-            if (name === "ROLLBACK")
-                settings.rollbackAll()
+            if (name === "DISCARD")
+                settings.discardPendingUpdates()
             rollbackAllConfirm.open = false
         }
         onDismissed: rollbackAllConfirm.open = false

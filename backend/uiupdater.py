@@ -717,6 +717,23 @@ class UiUpdateManager:
             return self._fail(exc, "failed")
         return True
 
+    def discard(self) -> bool:
+        """Forget a staged update and remove its payload/target slot."""
+        target = self.target_slot
+        self.error = ""
+        self.info = empty_info()
+        self.available = False
+        self.target_slot = ""
+        self._manifest = None
+        self._set_state("idle")
+        try:
+            self.payload_path.unlink()
+        except OSError:
+            pass
+        if target and target != self._slots.get("current"):
+            shutil.rmtree(self._slot_dir(target), ignore_errors=True)
+        return True
+
     def apply(self) -> bool:
         """Commit an explicitly prepared update; never called automatically."""
         self.error = ""

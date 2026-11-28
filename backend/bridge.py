@@ -429,6 +429,7 @@ class Bridge(QObject):
     systemChanged = Signal()
     updateChanged = Signal()
     uiUpdateChanged = Signal()
+    updateActionRequested = Signal(str, str)
     storeDataChanged = Signal(str, str)
     toastRequested = Signal(str)
     lockRequested = Signal()
@@ -1384,6 +1385,28 @@ class Bridge(QObject):
         return True
 
     @Slot(result=bool)
+    def discardPendingUpdates(self):
+        """Throw away everything staged by downloadAllUpdates, without applying."""
+        ok = True
+        try:
+            ok = self._ui_updater.discard() and ok
+        except Exception:
+            ok = False
+        try:
+            ok = self._updater.discard() and ok
+        except Exception:
+            ok = False
+        for notif_id in list(self._update_notification_ids):
+            self.dismissNotification(notif_id)
+        self._update_notification_ids.clear()
+        self.uiUpdateChanged.emit()
+        self.updateChanged.emit()
+        self.toastRequested.emit(
+            "Atualização descartada" if ok else "Não foi possível descartar a atualização"
+        )
+        return ok
+
+    @Slot(result=bool)
     def applyPendingUpdates(self):
         """Apply everything staged by downloadAllUpdates, UI before System."""
         ok = True
@@ -2042,13 +2065,18 @@ class Bridge(QObject):
         if descriptor is None:
             return False
         if descriptor["action"] == "applyUpdate":
-            # Only the notification created by downloadAllUpdates may apply.
+            # Only the notification created by downloadAllUpdates may apply,
+            # and only after the user confirms in the UI.
             if str(notif_id) not in self._update_notification_ids:
                 return False
-            ok = self.applyPendingUpdates()
+            self.updateActionRequested.emit(str(notif_id), "applyUpdate")
+            ok = True
         elif descriptor["action"] == "dismiss":
-            ok = self.dismissNotification(notif_id)
-            self._update_notification_ids.discard(str(notif_id))
+            if str(notif_id) in self._update_notification_ids:
+                self.updateActionRequested.emit(str(notif_id), "dismiss")
+                ok = True
+            else:
+                ok = self.dismissNotification(notif_id)
         else:
             ok = self._execute_action({
                 "type": descriptor["action"],

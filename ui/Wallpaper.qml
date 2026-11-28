@@ -1,7 +1,7 @@
 import QtQuick
 
-// Archy OS wallpaper: graphite gradient plus a quiet structural grid.  The
-// optional user picture receives the same accent wash, never a black scrim.
+// Archy OS wallpaper: clean gradient with no grid or checkerboard pattern.
+// An optional user picture receives the same accent wash, never a black scrim.
 Item {
     id: wall
     clip: true
@@ -37,28 +37,6 @@ Item {
             GradientStop { position: 0.0; color: Qt.rgba(theme.primary.r, theme.primary.g, theme.primary.b, 0.10) }
             GradientStop { position: 0.55; color: "transparent" }
             GradientStop { position: 1.0; color: Qt.rgba(theme.surface.r, theme.surface.g, theme.surface.b, 0.45) }
-        }
-    }
-
-    // Structural grid: Archy OS geometry instead of a generic soft blur.
-    Repeater {
-        model: Math.ceil(wall.width / 40) + 1
-        delegate: Rectangle {
-            x: index * 40
-            width: 1
-            height: wall.height
-            color: theme.border
-            opacity: 0.35
-        }
-    }
-    Repeater {
-        model: Math.ceil(wall.height / 40) + 1
-        delegate: Rectangle {
-            y: index * 40
-            width: wall.width
-            height: 1
-            color: theme.border
-            opacity: 0.25
         }
     }
 

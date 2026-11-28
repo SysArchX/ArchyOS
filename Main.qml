@@ -25,6 +25,8 @@ Window {
     property var openedApps: []
     property bool ccOpen: false
     property bool ncOpen: false
+    property string updateActionNotifId: ""
+    property string updateActionKind: ""
     property bool switcherOpen: false
     property bool powerOpen: false
     property bool keyboardOpen: false
@@ -522,6 +524,35 @@ Window {
             root.ncOpen = false
             root.launchApp(id)
         }
+        onUpdateActionRequested: (notifId, action) => {
+            root.updateActionNotifId = notifId
+            root.updateActionKind = action
+            updateActionConfirm.titleText = action === "dismiss"
+                ? "Descartar atualização?"
+                : "Aplicar ArchyOS Update?"
+            updateActionConfirm.messageText = action === "dismiss"
+                ? "A atualização baixada será removida. Nada será instalado."
+                : "ArchyOS UI e ArchyOS System serão atualizados. O sistema pode reiniciar."
+            updateActionConfirm.confirmLabel = action === "dismiss" ? "Descartar" : "Aplicar"
+            updateActionConfirm.confirmName = action === "dismiss" ? "DISCARD" : "APPLY"
+            updateActionConfirm.destructive = action === "dismiss"
+            updateActionConfirm.open = true
+        }
+    }
+
+    PowerDialog {
+        id: updateActionConfirm
+        anchors.fill: parent
+        z: 61
+        onAction: (name) => {
+            updateActionConfirm.open = false
+            root.ncOpen = false
+            if (name === "APPLY")
+                sys.applyPendingUpdates()
+            else if (name === "DISCARD")
+                sys.discardPendingUpdates()
+        }
+        onDismissed: updateActionConfirm.open = false
     }
 
     AppSwitcher {
