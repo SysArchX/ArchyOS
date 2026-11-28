@@ -121,7 +121,7 @@ read_release_metadata() {
 
 CODE_FILE_RE='\.(py|pyi|sh|bash|qml|js|ts|jsx|tsx|json|ya?ml|toml|ini|cfg|service|dts|dtsi)$'
 COPY_ENTRIES=(main.py Main.qml apps ui backend icons packaging store README.md)
-HOST_ONLY_ENTRIES=(.git build data .freebuff shots .github scripts .gitignore .gitattributes build_archyos.sh inject_ui.sh)
+HOST_ONLY_ENTRIES=(.git build data docs .freebuff shots tests tools .github scripts .gitignore .gitattributes build_archyos.sh inject_ui.sh)
 # Runtime directories created in the image skeleton. Existing user data is
 # never cleared; the injector only creates missing paths.
 DATA_DIRS=(trash notes/history calibration vault/recovery vault/backups vault/previews automations alerts profiles logs screenshots)
