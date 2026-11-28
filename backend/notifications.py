@@ -14,7 +14,7 @@ PATH = DATA_DIR / "notifications.json"
 MAX_ITEMS = 40
 ALLOWED_ACTIONS = {
     "open", "dismiss", "openApp", "closeApp", "focus",
-    "sync", "backup", "scan", "clear", "settings",
+    "sync", "backup", "scan", "clear", "settings", "applyUpdate",
 }
 
 

@@ -115,6 +115,7 @@ class UpdateManager:
         self.error = ""
         self.available = False
         self.target_slot = ""
+        self._release = None
         UPDATE_DIR.mkdir(parents=True, exist_ok=True)
         SLOT_DIR.mkdir(parents=True, exist_ok=True)
         self._slots = self._load_slots()
@@ -290,8 +291,16 @@ class UpdateManager:
         if not version_newer(release["version"], self.current_version()):
             return False
         self.info = {key: release[key] for key in empty_info()}
+        self._release = release
         self.available = True
         return True
+
+    def prepare_available(self) -> bool:
+        """Stage the release already discovered by check(); never applies it."""
+        if not self.available or not self._release:
+            self.error = "nenhum release disponível"
+            return False
+        return self.prepare(self._release)
 
     # ------------------------------------------------------------------
     def prepare(self, manifest_json: object) -> bool:

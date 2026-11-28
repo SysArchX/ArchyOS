@@ -55,6 +55,20 @@ class SystemUpdateCheckTests(unittest.TestCase):
         self.assertTrue(updater.error)
         self.assertFalse(updater.available)
 
+    def test_prepare_available_reuses_discovered_release(self):
+        updater = UpdateManager(FakeConfig())
+        with patch("backend.updater.urllib.request.urlopen", return_value=io.BytesIO(manifest("1.2.0"))):
+            self.assertTrue(updater.check())
+        with patch.object(updater, "prepare", return_value=True) as prepare:
+            self.assertTrue(updater.prepare_available())
+        prepare.assert_called_once()
+        self.assertEqual(prepare.call_args.args[0]["version"], "1.2.0")
+
+    def test_prepare_available_without_check_is_refused(self):
+        updater = UpdateManager(FakeConfig())
+        self.assertFalse(updater.prepare_available())
+        self.assertTrue(updater.error)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -243,6 +243,8 @@ def _queue_for_action(action):
         return "cloud"
     if action == "wifiscan":
         return "wifi"
+    if action in ("updatecheck", "updatecheckquiet", "updatedownload"):
+        return "updates"
     return "fetch"
 
 
@@ -253,6 +255,7 @@ class BridgeWorker(QObject):
     progress = Signal(int, str)
     dataReady = Signal(str, str)
     wifiReady = Signal("QVariantList")
+    updateResult = Signal(bool, str)
 
     def __init__(self, bridge, action, app_id="", parent=None):
         super().__init__(parent)
@@ -285,6 +288,13 @@ class BridgeWorker(QObject):
             elif self.action == "wifiscan":
                 self.wifiReady.emit(self.bridge.net.scan())
                 message = ""
+            elif self.action in ("updatecheck", "updatecheckquiet"):
+                quiet = self.action == "updatecheckquiet"
+                found = self.bridge._check_all_updates_sync(quiet=quiet)
+                self.updateResult.emit(found, "checkquiet" if quiet else "check")
+            elif self.action == "updatedownload":
+                found = self.bridge._download_all_updates_sync()
+                self.updateResult.emit(found, "download")
             elif self.action == "fetch":
                 payload = fetch_webdata(self.app_id)
                 self.dataReady.emit(self.app_id, json.dumps(payload, ensure_ascii=False))
@@ -446,7 +456,7 @@ class Bridge(QObject):
         self.vault = Vault()
         self._apps = list(APPS)
         self._app_ram = dict(APP_RAM)
-        self._busy = {"store": "", "cloud": "", "fetch": "", "wifi": ""}
+        self._busy = {"store": "", "cloud": "", "fetch": "", "wifi": "", "updates": ""}
         self._auto_backup_pending = False
         self._rate_limiter = RateLimiter()
         self._vault_unlocked_at = 0.0
@@ -520,6 +530,7 @@ class Bridge(QObject):
         self.notification_service = NotificationService()
         self._notifications = self.notification_service.all()
         self._notif_seq = self.notification_service.seq
+        self._update_notification_ids = set()
         self.trash = TrashService()
         self.pen = PenService(self.cfg)
         self.keyboard = KeyboardService(self.cfg)
@@ -595,6 +606,13 @@ class Bridge(QObject):
         self._cloud_timer.timeout.connect(self._check_auto_backup)
         self._cloud_timer.start(10 * 60 * 1000)
         QTimer.singleShot(15000, self._check_auto_backup)
+
+        # The unified updater checks both channels quietly in the background.
+        # Nothing is ever downloaded or applied here.
+        self._update_timer = QTimer(self)
+        self._update_timer.timeout.connect(self._background_update_check)
+        self._update_timer.start(10 * 60 * 1000)
+        QTimer.singleShot(30000, self._background_update_check)
 
         self.scanWifi()
 
@@ -688,11 +706,12 @@ class Bridge(QObject):
         self.launcherChanged.emit()
         self.storeChanged.emit()
 
-    def _start_worker(self, action, app_id=""):
+    def _start_worker(self, action, app_id="", quiet=False):
         queue = _queue_for_action(action)
         if self._busy[queue]:
-            self.toastRequested.emit("Aguarde a operação atual")
-            return
+            if not quiet:
+                self.toastRequested.emit("Aguarde a operação atual")
+            return False
         if action in ("install", "uninstall", "fetch") and not valid_app_id(app_id):
             self.toastRequested.emit("App invalido")
             return
@@ -714,11 +733,13 @@ class Bridge(QObject):
         worker.dataReady.connect(self.storeDataChanged)
         worker.wifiReady.connect(self._on_wifi_scan)
         worker.finished.connect(lambda done, text, w=worker: self._on_worker_finished(done, text, w))
+        worker.updateResult.connect(self._on_update_worker_result)
         worker.finished.connect(thread.quit)
         worker.finished.connect(worker.deleteLater)
         thread.finished.connect(thread.deleteLater)
         self._workers.append((thread, worker))
         thread.start()
+        return True
 
     def _on_worker_progress(self, value, text):
         self._store_progress = int(value)
@@ -755,6 +776,43 @@ class Bridge(QObject):
         self.launcherChanged.emit()
         if message:
             self.toastRequested.emit(str(message)[:110])
+
+    @Slot(bool, str)
+    def _on_update_worker_result(self, found, action):
+        self.uiUpdateChanged.emit()
+        self.updateChanged.emit()
+        if action == "check":
+            if found:
+                self._notify(
+                    "ArchyOS Update",
+                    "Nova versão disponível. Abra Configurações para baixar.",
+                    "refresh", app="settings",
+                )
+            else:
+                self.toastRequested.emit("Nenhuma atualização disponível")
+            return
+        if action == "checkquiet":
+            return
+        if action == "download":
+            if not found:
+                self.toastRequested.emit("Nada para baixar")
+                return
+            self._notify(
+                "ArchyOS Update",
+                "Atualização baixada e verificada. Deseja aplicar agora?",
+                "refresh",
+                app="settings",
+                actions=[
+                    {"id": "applyUpdate", "target": ""},
+                    {"id": "dismiss", "target": ""},
+                ],
+            )
+            notification = next(
+                (item for item in self.notification_service.all()
+                 if item["title"] == "ArchyOS Update"), None
+            )
+            if notification:
+                self._update_notification_ids.add(notification["id"])
 
     def _notify(self, title, body, icon, app="", actions=None):
         payload = {
@@ -1264,6 +1322,79 @@ class Bridge(QObject):
             return False
         ok = self._ui_updater.rollback()
         return self._finish_ui_update(ok, "UI revertida para o slot anterior")
+
+    # ------------------------------------------------------------------
+    # one unified ArchyOS Update flow (UI + System)
+    def _background_update_check(self):
+        """Silent periodic check on a worker thread; never downloads or applies."""
+        self._start_worker("updatecheckquiet", quiet=True)
+
+    def _check_all_updates_sync(self, quiet=False):
+        """Worker-side check of both channels.  Never writes a payload."""
+        found = False
+        if self._feature("enableUiUpdates"):
+            self._ui_updater.check()
+            found = found or bool(self._ui_updater.available)
+        if self._feature("enableStoreUpdates"):
+            self._updater.check()
+            found = found or bool(self._updater.available)
+        return found
+
+    def _download_all_updates_sync(self):
+        """Worker-side download of whatever was discovered by the check."""
+        downloaded = False
+        if (
+            self._feature("enableUiUpdates")
+            and self._ui_updater.available
+            and self._ui_updater.state != "ready"
+        ):
+            downloaded = self._ui_updater.prepare_available() or downloaded
+        if (
+            self._feature("enableStoreUpdates")
+            and self._updater.available
+            and self._updater.state != "ready"
+        ):
+            downloaded = self._updater.prepare_available() or downloaded
+        return downloaded
+
+    @Slot(result=bool)
+    def checkAllUpdates(self):
+        """Start a non-blocking ArchyOS UI + System check."""
+        if self._busy.get("updates"):
+            self.toastRequested.emit("Aguarde a verificação atual")
+            return False
+        self._start_worker("updatecheck")
+        return True
+
+    @Slot(result=bool)
+    def downloadAllUpdates(self):
+        """Download discovered updates off the UI thread; apply only on notice."""
+        if self._busy.get("updates"):
+            self.toastRequested.emit("Aguarde a operação de atualização atual")
+            return False
+        self._start_worker("updatedownload")
+        return True
+
+    @Slot(result=bool)
+    def notifyPendingUpdates(self):
+        """Re-post the apply prompt after the notification was dismissed."""
+        if self._ui_updater.state != "ready" and self._updater.state != "ready":
+            return False
+        self._on_update_worker_result(True, "download")
+        return True
+
+    @Slot(result=bool)
+    def applyPendingUpdates(self):
+        """Apply everything staged by downloadAllUpdates, UI before System."""
+        ok = True
+        if self._ui_updater.state == "ready":
+            ok = self.applyUiUpdate() and ok
+        if self._updater.state == "ready":
+            ok = self.applySystemUpdate() and ok
+        for notif_id in list(self._update_notification_ids):
+            self.dismissNotification(notif_id)
+        self._update_notification_ids.clear()
+        return ok
 
     @Property(int, notify=statsChanged)
     def cores(self):
@@ -1910,13 +2041,20 @@ class Bridge(QObject):
         descriptor = self.notification_service.action(notif_id, action)
         if descriptor is None:
             return False
-        ok = self._execute_action({
-            "type": descriptor["action"],
-            "target": descriptor["target"],
-            "value": descriptor["target"],
-        })
-        if descriptor["action"] == "dismiss":
+        if descriptor["action"] == "applyUpdate":
+            # Only the notification created by downloadAllUpdates may apply.
+            if str(notif_id) not in self._update_notification_ids:
+                return False
+            ok = self.applyPendingUpdates()
+        elif descriptor["action"] == "dismiss":
             ok = self.dismissNotification(notif_id)
+            self._update_notification_ids.discard(str(notif_id))
+        else:
+            ok = self._execute_action({
+                "type": descriptor["action"],
+                "target": descriptor["target"],
+                "value": descriptor["target"],
+            })
         self.log_service.record(
             f"Ação de notificação {descriptor['action']} · {descriptor['title']}",
             "info" if ok else "warn", "notifications",

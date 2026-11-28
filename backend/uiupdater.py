@@ -273,6 +273,7 @@ class UiUpdateManager:
         self.error = ""
         self.available = False
         self.target_slot = ""
+        self._manifest = None
         self._slots = {"current": "a", "previous": "b"}
         baseline = self._release_version()
         self.slot_versions = {"a": baseline, "b": ""}
@@ -662,6 +663,7 @@ class UiUpdateManager:
             self.error = str(exc)[:200]
             return False
         self.info = info_from_manifest(manifest)
+        self._manifest = manifest
         newer = version_newer(manifest["version"], self.applied_version)
         self.available = newer
         try:
@@ -673,6 +675,12 @@ class UiUpdateManager:
         except Exception as exc:
             return self._fail(exc, "failed")
         return newer
+
+    def prepare_available(self) -> bool:
+        """Stage the manifest already discovered by check(); never applies it."""
+        if not self.available or not self._manifest:
+            return self._fail("nenhum manifesto UI disponível", None)
+        return self.prepare(self._manifest)
 
     def prepare(self, manifest_json: object) -> bool:
         """Validate, download, verify and stage an update without applying it."""

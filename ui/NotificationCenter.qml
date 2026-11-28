@@ -157,8 +157,11 @@ Item {
 
                     delegate: Rectangle {
                         id: card
+                        readonly property string notifId: modelData.id
+                        readonly property var actions: (modelData.actions && modelData.actions.length)
+                                                       ? modelData.actions : []
                         width: cards.width
-                        height: 66
+                        height: actions.length > 0 ? 108 : 66
                         radius: theme.radius
                         color: theme.container
                         border.width: 1
@@ -225,6 +228,7 @@ Item {
                         MouseArea {
                             id: cardPress
                             anchors.fill: parent
+                            anchors.bottomMargin: card.actions.length > 0 ? 38 : 0
                             onClicked: {
                                 if (modelData.app !== "")
                                     nc.appRequested(modelData.app)
@@ -235,6 +239,57 @@ Item {
                             Keys.onReturnPressed: {
                                 if (modelData.app !== "")
                                     nc.appRequested(modelData.app)
+                            }
+                        }
+
+                        Row {
+                            id: actionRow
+                            visible: card.actions.length > 0
+                            anchors.left: parent.left
+                            anchors.leftMargin: 12
+                            anchors.bottom: parent.bottom
+                            anchors.bottomMargin: 8
+                            spacing: 8
+                            z: 2
+
+                            Repeater {
+                                model: card.actions
+
+                                delegate: Rectangle {
+                                    readonly property string actionId: modelData.id
+                                    readonly property string actionLabel: {
+                                        if (actionId === "applyUpdate") return "Aplicar"
+                                        if (actionId === "dismiss") return "Descartar"
+                                        if (actionId === "open" || actionId === "openApp") return "Abrir"
+                                        if (actionId === "clear") return "Limpar"
+                                        if (actionId === "settings") return "Configurações"
+                                        return "Executar"
+                                    }
+                                    width: Math.max(72, label.implicitWidth + 20)
+                                    height: 30
+                                    radius: theme.radius
+                                    color: actionMouse.pressed ? theme.high : theme.fill
+                                    border.width: 1
+                                    border.color: theme.border
+
+                                    Text {
+                                        id: label
+                                        anchors.centerIn: parent
+                                        text: actionLabel
+                                        color: actionId === "applyUpdate" ? theme.primary : theme.text
+                                        font.pixelSize: 11
+                                        font.bold: true
+                                    }
+                                    MouseArea {
+                                        id: actionMouse
+                                        anchors.fill: parent
+                                        onClicked: sys.notificationAction(card.notifId, actionId)
+                                        Accessible.name: actionLabel
+                                        Accessible.role: Accessible.Button
+                                        activeFocusOnTab: nc.open
+                                        Keys.onReturnPressed: sys.notificationAction(card.notifId, actionId)
+                                    }
+                                }
                             }
                         }
                     }
