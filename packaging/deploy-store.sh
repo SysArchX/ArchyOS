@@ -7,6 +7,9 @@ HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd -- "$HERE/.." && pwd)"
 SRC_STORE="${ARCHY_STORE_SRC:-$REPO/store}"
 ROOT="${ARCHY_STORE_DEPLOY_ROOT:-${HOME:-$HERE}/archy-store-server}"
+# The systemd unit serves ARCHY_STORE_ROOT=%h/archy-store-server/www, while the
+# atomic release swap uses $ROOT/current.  Keep both in sync.
+WWW_ROOT="${ARCHY_STORE_WWW_ROOT:-$ROOT/www}"
 PORT="${ARCHY_STORE_PORT:-8090}"
 SERVICE="${ARCHY_STORE_SERVICE:-archy-store.service}"
 HEALTH_URL="${ARCHY_STORE_HEALTH_URL:-http://127.0.0.1:$PORT/catalog.json}"
@@ -118,6 +121,16 @@ swap_current() {
     mv -Tf "$tmp" "$ROOT/current"
 }
 
+sync_public_root() {
+    local target="$1"
+    log "sincronizando raiz publica $WWW_ROOT"
+    mkdir -p "$WWW_ROOT"
+    rm -f "$WWW_ROOT/catalog.json" "$WWW_ROOT/catalog.json.sha256"
+    cp -a "$target/catalog.json" "$target/catalog.json.sha256" "$WWW_ROOT/"
+    copy_tree "$target/packages" "$WWW_ROOT/packages"
+    copy_tree "$target/updates" "$WWW_ROOT/updates"
+}
+
 restart_service() {
     log "reiniciando $SERVICE"
     if [ "$USE_SYSTEM" = 1 ]; then
@@ -153,6 +166,7 @@ retain() {
 
 log "trocando current por $release"
 swap_current "$release"
+sync_public_root "$release"
 restart_service
 health_check
 retain
