@@ -1,10 +1,10 @@
 {
   "baseVersion": "1.0.0",
-  "changelog": "Animacoes de apps e configuracoes, icones Phosphor com terminal novo, update unificado, switches funcionais e papel de parede sem grade.",
+  "changelog": "Icones de app do tema Linux Papirus com terminal real, animacoes de apps e configuracoes, update unificado e papel de parede sem grade.",
   "minOsVersion": "1.0.0",
   "released": "2026-11-28T00:00:00Z",
-  "sha256": "69a8c5ce3ffbadd80ec2867e42d114ad7b21916b9e9e5a9c67f47f02d1cf3e5b",
-  "size": 244701,
-  "url": "http://163.176.170.31:8090/updates/ui/ui-update-1.1.7.tar.gz",
-  "version": "1.1.7"
+  "sha256": "a5f9734e57ade40dcb294982164a475878b02838f73ab2fc9dce63dcebf18915",
+  "size": 259293,
+  "url": "http://163.176.170.31:8090/updates/ui/ui-update-1.1.8.tar.gz",
+  "version": "1.1.8"
 }

@@ -4,25 +4,20 @@ Sources:
   * icons/squircle-mask.png  -> 180x180 alpha mask cropped from the user's
     reference: the white margin is discarded, only the black squircle shape is
     used.  It is applied at 108x108 (2x the 54 px home-screen tile).
-  * icons/vector/*.svg       -> vendored Phosphor Icons "fill" glyphs (MIT),
-    downloaded from phosphor-icons/core and committed so the build stays
-    offline and deterministic.  LICENSE-PHOSPHOR.txt ships alongside them.
+  * icons/vector/*.svg       -> vendored Papirus Linux icon theme artwork
+    (GPL-3.0), downloaded from papirus-icon-theme and committed so the build
+    stays offline and deterministic.  LICENSE-PAPIRUS.txt ships alongside.
 
-Every generated icon is a solid gradient squircle with a white glyph and fully
-transparent corners.  No legacy artwork or white background survives.
+The Papirus artwork is drawn in full colour at its original proportions and
+clipped by the same squircle mask.  There is no separate gradient plate and no
+white glyph painted on top: the result reads as a real Linux app icon.
 """
 
 import pathlib
 import sys
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import (
-    QColor,
-    QGuiApplication,
-    QImage,
-    QLinearGradient,
-    QPainter,
-)
+from PySide6.QtGui import QGuiApplication, QImage, QPainter
 from PySide6.QtSvg import QSvgRenderer
 
 BASE = pathlib.Path(__file__).resolve().parent.parent
@@ -33,16 +28,16 @@ OUT = ICONS / "generated"
 
 SIZE = 108
 
-# (svg name, gradient top, gradient bottom)
+# app id -> Papirus SVG name vendored in icons/vector/
 ICONS_TO_BUILD = {
-    "terminal": ("terminal", "#6E8391", "#3E7373"),
-    "settings": ("settings", "#8A789C", "#5F566B"),
-    "files": ("files", "#C98241", "#A9652F"),
-    "notes": ("notes", "#8FBF87", "#5F8A5A"),
-    "monitor": ("monitor", "#A9652F", "#6E8391"),
-    "wifi": ("wifi", "#7FB3B3", "#3E7373"),
-    "energy": ("energy", "#C98241", "#D97757"),
-    "store": ("store", "#A9652F", "#6E8391"),
+    "terminal": "terminal",
+    "settings": "settings",
+    "files": "files",
+    "notes": "notes",
+    "monitor": "monitor",
+    "wifi": "wifi",
+    "energy": "energy",
+    "store": "store",
 }
 
 
@@ -59,7 +54,7 @@ def save(image: QImage, name: str) -> pathlib.Path:
     return target
 
 
-def build(app_id: str, glyph: str, top: str, bottom: str, report: list) -> None:
+def build(app_id: str, glyph: str, report: list) -> None:
     source = VECTORS / (glyph + ".svg")
     if not source.exists():
         raise SystemExit("SVG ausente: %s" % source)
@@ -72,26 +67,18 @@ def build(app_id: str, glyph: str, top: str, bottom: str, report: list) -> None:
     if mask.isNull():
         raise SystemExit("Mascara invalida: %s" % MASK)
 
+    renderer = QSvgRenderer(source.read_bytes())
+    if not renderer.isValid():
+        raise SystemExit("SVG invalido: %s" % source)
+
     out = canvas()
     painter = QPainter(out)
     painter.setRenderHint(QPainter.Antialiasing, True)
     painter.setRenderHint(QPainter.SmoothPixmapTransform, True)
 
-    gradient = QLinearGradient(0, 0, SIZE, SIZE)
-    gradient.setColorAt(0.0, QColor(top))
-    gradient.setColorAt(1.0, QColor(bottom))
-    painter.fillRect(QRectF(0, 0, SIZE, SIZE), gradient)
-
-    sheen = QLinearGradient(0, 0, 0, SIZE * 0.7)
-    sheen.setColorAt(0.0, QColor(255, 255, 255, 36))
-    sheen.setColorAt(1.0, QColor(255, 255, 255, 0))
-    painter.fillRect(QRectF(0, 0, SIZE, SIZE), sheen)
-
-    data = source.read_text(encoding="utf-8").replace("currentColor", "#FFFFFF")
-    renderer = QSvgRenderer(data.encode("utf-8"))
-    if not renderer.isValid():
-        raise SystemExit("SVG invalido: %s" % source)
-    box = SIZE * 0.54
+    # Slight overscan so the artwork reaches the squircle edge; Papirus icons
+    # already contain their own padding and shadows.
+    box = SIZE * 1.06
     renderer.render(
         painter,
         QRectF(QPointF((SIZE - box) / 2, (SIZE - box) / 2), QPointF(box, box)),
@@ -108,8 +95,8 @@ def build(app_id: str, glyph: str, top: str, bottom: str, report: list) -> None:
 def main() -> int:
     app = QGuiApplication.instance() or QGuiApplication(sys.argv[:1])
     report = []
-    for app_id, (glyph, top, bottom) in ICONS_TO_BUILD.items():
-        build(app_id, glyph, top, bottom, report)
+    for app_id, glyph in ICONS_TO_BUILD.items():
+        build(app_id, glyph, report)
     for line in report:
         print(line)
     del app
