@@ -1,10 +1,10 @@
 {
   "baseVersion": "1.0.0",
-  "changelog": "Interface própria Archy OS, toque direto e atualizador unificado.",
+  "changelog": "Interface Archy OS unificada: superficies solidas, raio unico, sem gestos de caneta e todos os icones no formato squircle da referencia, sem fundo branco.",
   "minOsVersion": "1.0.0",
   "released": "2026-11-28T00:00:00Z",
-  "sha256": "d4803450a559969de4bd4a19ed7f00ed25b3e274801c57c406b9fd7ddce070fc",
-  "size": 199555,
-  "url": "http://163.176.170.31:8090/updates/ui/ui-update-1.1.5.tar.gz",
-  "version": "1.1.5"
+  "sha256": "04b22cb7824cdda6b1fcdd722985e4e92d7d9eb82d77a24fef9b52089e7d81fa",
+  "size": 241309,
+  "url": "http://163.176.170.31:8090/updates/ui/ui-update-1.1.6.tar.gz",
+  "version": "1.1.6"
 }

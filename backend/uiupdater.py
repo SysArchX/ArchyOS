@@ -67,7 +67,7 @@ ALLOWED_FILES = frozenset(
         "store/server.py",
     }
 )
-ALLOWED_TREES = frozenset({"apps", "backend", "ui"})
+ALLOWED_TREES = frozenset({"apps", "backend", "icons", "ui"})
 ALLOWED_DIRS = ALLOWED_TREES | {"packaging", "store"}
 
 

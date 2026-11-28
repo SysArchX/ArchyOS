@@ -33,7 +33,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: 58
-                    radius: 12
+                    radius: theme.radius
                     color: theme.container
                     Row {
                         x: 12
@@ -75,7 +75,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: 44
-                    radius: 12
+                    radius: theme.radius
                     color: theme.blue
                     Text {
                         anchors.centerIn: parent

@@ -50,7 +50,7 @@ Item {
                     Rectangle {
                         width: (column.width - 8) / 2
                         height: 84
-                        radius: 14
+                        radius: theme.radius
                         color: theme.container
 
                         Text {
@@ -80,7 +80,7 @@ Item {
                     Rectangle {
                         width: (column.width - 8) / 2
                         height: 84
-                        radius: 14
+                        radius: theme.radius
                         color: theme.container
 
                         Text {

@@ -1,14 +1,14 @@
 import QtQuick
 
-// Archy OS keyboard key: rounded 6 px, dark grey, white label.  The visual cap
+// Archy OS keyboard key: six-pixel graphite cap, white label.  The visual cap
 // stays compact while the touch surface can grow to the 44 px guideline.
 Rectangle {
     id: cap
 
     property string label: ""
     property string iconName: ""
-    property color baseColor: "#3A3A3C"
-    property color textColor: "#FFFFFF"
+    property color baseColor: theme.fill
+    property color textColor: theme.text
     property real keyWidth: 28
     property real keyHeight: 29
     property int labelSize: label.length > 1 ? 10 : 15
@@ -18,8 +18,10 @@ Rectangle {
 
     width: keyWidth
     height: keyHeight
-    radius: 6
-    color: mouse.pressed ? "#6C6C70" : baseColor
+    radius: theme.radius
+    border.width: 1
+    border.color: theme.border
+    color: mouse.pressed ? theme.high : baseColor
 
     property bool pressed: mouse.pressed
 

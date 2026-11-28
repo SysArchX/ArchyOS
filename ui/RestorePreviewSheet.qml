@@ -86,7 +86,7 @@ ModalSheet {
                 delegate: Rectangle {
                     width: parent.width
                     height: 52
-                    radius: 12
+                    radius: theme.radius
                     color: theme.container
 
                     Rectangle {
@@ -94,7 +94,7 @@ ModalSheet {
                         y: 4
                         width: 44
                         height: 44
-                        radius: 10
+                        radius: theme.radius
                         color: restore.picked[restore.keyOf(modelData)] ? theme.blue : theme.fill
 
                         Icon {
@@ -156,7 +156,7 @@ ModalSheet {
             Rectangle {
                 width: parent.width
                 height: 44
-                radius: 12
+                radius: theme.radius
                 color: theme.blue
 
                 Text {

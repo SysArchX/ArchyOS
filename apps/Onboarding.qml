@@ -197,7 +197,7 @@ Item {
                 Rectangle {
                     width: 64
                     height: 44
-                    radius: 12
+                    radius: theme.radius
                     color: theme.fill
 
                     Text {
@@ -224,13 +224,13 @@ Item {
                 anchors.leftMargin: 20
                 anchors.rightMargin: 20
                 height: 4
-                radius: 2
+                radius: theme.radius
                 color: theme.high
 
                 Rectangle {
                     width: parent.width * (wizard.step + 1) / wizard.steps
                     height: parent.height
-                    radius: 2
+                    radius: theme.radius
                     color: theme.accent
                     Behavior on width {
                         NumberAnimation { duration: wizard.animMs }
@@ -260,7 +260,7 @@ Item {
                 x: 20
                 width: 92
                 height: 44
-                radius: 12
+                radius: theme.radius
                 color: theme.fill
 
                 Text {
@@ -282,7 +282,7 @@ Item {
                 anchors.rightMargin: 20
                 width: 132
                 height: 44
-                radius: 12
+                radius: theme.radius
                 color: theme.accent
 
                 Text {
@@ -364,7 +364,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: 44
-                    radius: 12
+                    radius: theme.radius
                     color: theme.container
 
                     Row {
@@ -461,7 +461,7 @@ Item {
                             x: 16
                             width: parent.width - 32
                             height: 44
-                            radius: 10
+                            radius: theme.radius
                             color: theme.high
 
                             TextInput {
@@ -525,7 +525,7 @@ Item {
                             x: 16
                             width: parent.width - 32
                             height: 44
-                            radius: 10
+                            radius: theme.radius
                             color: theme.high
 
                             TextInput {
@@ -567,7 +567,7 @@ Item {
                             x: 16
                             width: parent.width - 32
                             height: 44
-                            radius: 10
+                            radius: theme.radius
                             color: theme.high
 
                             TextInput {
@@ -643,7 +643,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: 86
-                    radius: 13
+                    radius: theme.radius
                     color: theme.container
 
                     Row {
@@ -654,7 +654,7 @@ Item {
                         Rectangle {
                             width: 44
                             height: 44
-                            radius: 22
+                            radius: theme.radius
                             gradient: Gradient {
                                 GradientStop { position: 0.0; color: theme.blue }
                                 GradientStop { position: 1.0; color: theme.indigo }
@@ -702,7 +702,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: 44
-                    radius: 11
+                    radius: theme.radius
                     color: sys.cloudBusy ? theme.fill : theme.blue
 
                     Row {
@@ -765,11 +765,11 @@ Item {
         Rectangle {
             width: parent.width - 40
             height: 200
-            radius: 20
+            radius: theme.radius
             anchors.centerIn: parent
             color: Qt.rgba(0.17, 0.17, 0.18, 0.99)
             border.width: 1
-            border.color: Qt.rgba(1, 1, 1, 0.08)
+            border.color: theme.border
 
             Column {
                 anchors.fill: parent
@@ -793,7 +793,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: 44
-                    radius: 10
+                    radius: theme.radius
                     color: theme.high
 
                     TextInput {
@@ -819,7 +819,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: 44
-                    radius: 11
+                    radius: theme.radius
                     color: theme.accent
 
                     Text {

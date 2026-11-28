@@ -40,7 +40,7 @@ Item {
             Rectangle {
                 width: parent.width
                 height: 84
-                radius: 12
+                radius: theme.radius
                 color: theme.container
 
                 Column {
@@ -79,7 +79,7 @@ Item {
                     delegate: Rectangle {
                         width: (calc.width - 32 - 18) / 4
                         height: 32
-                        radius: 9
+                        radius: theme.radius
                         color: modelData === "=" ? theme.blue : theme.container
                         Text {
                             anchors.centerIn: parent

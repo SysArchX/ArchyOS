@@ -1,8 +1,8 @@
 import QtQuick
 
-// Archy OS dark keyboard: prediction strip pinned above the keys, numbers layer
-// and a blue return key.  Keys keep the compact look but expose 44 px touch
-// surfaces through KeyCap.touchMargin.
+// Archy OS keyboard: prediction strip pinned above the keys, numbers layer
+// and an accent return key.  Keys keep the compact look but expose 44 px
+// touch surfaces through KeyCap.touchMargin.
 Item {
     id: kb
     height: 200
@@ -59,7 +59,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: "#1C1C1E"
+        color: theme.container
     }
 
     Column {
@@ -69,12 +69,12 @@ Item {
         anchors.rightMargin: kb.pad
         spacing: 4
 
-        // Dark prediction bar, estilo Archy OS, with hairline separators.
+        // Prediction bar with the same graphite surface and hairline separators.
         Rectangle {
             width: parent.width
             height: 24
-            radius: 7
-            color: "#2C2C2E"
+            radius: theme.radius
+            color: theme.high
 
             Row {
                 anchors.fill: parent
@@ -87,14 +87,13 @@ Item {
                     delegate: Rectangle {
                         width: (kb.width - kb.pad * 2 - 26) / 3
                         height: parent.height
-                        color: predMouse.pressed ? "#434345" : "transparent"
-                        radius: 6
-
+                        color: predMouse.pressed ? theme.fill : "transparent"
+                        radius: theme.radius
                         Text {
                             anchors.centerIn: parent
                             width: parent.width - 4
                             text: modelData
-                            color: "#FFFFFF"
+                            color: theme.text
                             font.pixelSize: 11
                             elide: Text.ElideRight
                             horizontalAlignment: Text.AlignHCenter
@@ -121,7 +120,7 @@ Item {
                 Icon {
                     name: "chevron-down"
                     size: 12
-                    color: "#8E8E93"
+                    color: theme.outline
                     anchors.centerIn: parent
                 }
                 MouseArea {
@@ -151,7 +150,7 @@ Item {
                     touchMargin: 12
                     label: modelData
                     labelSize: 11
-                    baseColor: "#2C2C2E"
+                    baseColor: "#202026"
                     onTapped: kb.keyText(modelData)
                 }
             }
@@ -200,8 +199,8 @@ Item {
                 keyHeight: kb.keyH
                 touchMargin: kb.touchMargin
                 iconName: "shift"
-                baseColor: kb.shift ? "#FFFFFF" : "#2C2C2E"
-                textColor: kb.shift ? "#000000" : "#FFFFFF"
+                baseColor: kb.shift ? theme.primary : theme.high
+                textColor: kb.shift ? theme.onPrimary : theme.text
                 onTapped: kb.shift = !kb.shift
             }
             Repeater {
@@ -223,7 +222,7 @@ Item {
                 keyHeight: kb.keyH
                 touchMargin: kb.touchMargin
                 iconName: "backspace"
-                baseColor: "#2C2C2E"
+                baseColor: "#202026"
                 onTapped: kb.backspace()
             }
         }
@@ -236,7 +235,7 @@ Item {
                 touchMargin: kb.touchMargin
                 label: kb.mode === 0 ? "?123" : "ABC"
                 labelSize: 10
-                baseColor: "#2C2C2E"
+                baseColor: "#202026"
                 onTapped: kb.mode = kb.mode === 0 ? 1 : 0
             }
             KeyCap {
@@ -267,7 +266,7 @@ Item {
                 touchMargin: kb.touchMargin
                 label: "return"
                 labelSize: 10
-                baseColor: "#0A84FF"
+                baseColor: theme.primary
                 onTapped: kb.enter()
             }
         }

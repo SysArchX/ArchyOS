@@ -73,7 +73,7 @@ ModalSheet {
                 visible: recovery.codes.length > 0
                 width: parent.width
                 height: recovery.codes.length * 34 + 16
-                radius: 12
+                radius: theme.radius
                 color: theme.container
 
                 Column {
@@ -102,7 +102,7 @@ ModalSheet {
                                 anchors.right: parent.right
                                 anchors.bottom: parent.bottom
                                 height: 1
-                                color: Qt.rgba(1, 1, 1, 0.06)
+                                color: theme.press
                             }
                         }
                     }
@@ -124,7 +124,7 @@ ModalSheet {
             Rectangle {
                 width: parent.width
                 height: 44
-                radius: 12
+                radius: theme.radius
                 color: theme.fill
 
                 TextInput {
@@ -152,7 +152,7 @@ ModalSheet {
                 Rectangle {
                     width: (parent.width - 8) / 2
                     height: 44
-                    radius: 12
+                    radius: theme.radius
                     color: theme.blue
 
                     Text {
@@ -174,7 +174,7 @@ ModalSheet {
                 Rectangle {
                     width: (parent.width - 8) / 2
                     height: 44
-                    radius: 12
+                    radius: theme.radius
                     color: theme.fill
 
                     Text {

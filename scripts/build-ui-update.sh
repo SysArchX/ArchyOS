@@ -50,7 +50,7 @@ TMP_BUNDLE="$OUT_DIR/.${BUNDLE_NAME}.tmp.$$"
 mkdir -p "$OUT_DIR"
 
 log "coletando arquivos permitidos (versão $VERSION)"
-find Main.qml apps ui backend \
+find Main.qml apps ui backend icons \
      store/apps_data.py store/build_packages.py store/server.py \
      packaging/release-config.json README.md \
      -type f ! -path '*/__pycache__/*' ! -name '*.pyc' -print \

@@ -27,7 +27,7 @@ Item {
         for (var i = 0; i < list.length; i++)
             if (list[i].id === id)
                 return list[i]
-        return { "id": id, "name": id, "icon": "grid", "tint": "#0A84FF" }
+        return { "id": id, "name": id, "icon": "grid", "tint": theme.primary }
     }
 
     function isPinned(id) {
@@ -55,10 +55,10 @@ Item {
         y: 8
         width: parent.width - 32
         height: 100
-        radius: 10
+        radius: theme.radius
         color: Qt.rgba(0.11, 0.11, 0.12, 0.62)
         border.width: 1
-        border.color: Qt.rgba(1, 1, 1, 0.08)
+        border.color: theme.border
 
         Text {
             id: widgetTime
@@ -107,10 +107,10 @@ Item {
             anchors.topMargin: 8
             width: 44
             height: 44
-            radius: 5
-            color: Qt.rgba(1, 1, 1, 0.08)
+            radius: theme.radius
+            color: theme.press
             border.width: 1
-            border.color: Qt.rgba(1, 1, 1, 0.10)
+            border.color: theme.border
 
             Icon {
                 anchors.centerIn: parent
@@ -136,10 +136,10 @@ Item {
             anchors.topMargin: 8
             width: 44
             height: 44
-            radius: 5
-            color: Qt.rgba(1, 1, 1, 0.08)
+            radius: theme.radius
+            color: theme.press
             border.width: 1
-            border.color: Qt.rgba(1, 1, 1, 0.10)
+            border.color: theme.border
 
             Icon {
                 anchors.centerIn: parent
@@ -272,7 +272,7 @@ Item {
             delegate: Rectangle {
                 width: 6
                 height: 6
-                radius: 3
+                radius: theme.radius
                 color: Math.round(pages.contentX / pages.width) === index
                     ? "#FFFFFF"
                     : Qt.rgba(1, 1, 1, 0.35)
@@ -286,12 +286,12 @@ Item {
         x: 12
         width: parent.width - 24
         height: 66
-        radius: 8
+        radius: theme.radius
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 10
         color: theme.dock
         border.width: 1
-        border.color: Qt.rgba(1, 1, 1, 0.07)
+        border.color: theme.border
         visible: !home.editing
 
         Row {
@@ -340,12 +340,12 @@ Item {
         x: 8
         width: home.width - 16
         height: 60
-        radius: 6
+        radius: theme.radius
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 8
         color: Qt.rgba(0.17, 0.17, 0.18, 0.98)
         border.width: 1
-        border.color: Qt.rgba(1, 1, 1, 0.10)
+        border.color: theme.border
 
         Row {
             x: 8
@@ -365,7 +365,7 @@ Item {
                 delegate: Rectangle {
                     width: 32
                     height: 44
-                    radius: 4
+                    radius: theme.radius
                     color: home.cols === modelData ? theme.accent : theme.fill
 
                     Text {
@@ -408,7 +408,7 @@ Item {
             Rectangle {
                 width: 52
                 height: 44
-                radius: 10
+                radius: theme.radius
                 color: home.editAppId !== "" && home.isPinned(home.editAppId) ? theme.blue : theme.fill
                 Text {
                     anchors.centerIn: parent
@@ -431,7 +431,7 @@ Item {
             Rectangle {
                 width: 52
                 height: 44
-                radius: 10
+                radius: theme.radius
                 color: home.editAppId !== "" && home.isDocked(home.editAppId) ? theme.blue : theme.fill
                 Text {
                     anchors.centerIn: parent
@@ -454,7 +454,7 @@ Item {
             Rectangle {
                 width: 44
                 height: 44
-                radius: 10
+                radius: theme.radius
                 color: theme.green
                 Text {
                     anchors.centerIn: parent

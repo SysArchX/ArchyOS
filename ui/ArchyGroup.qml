@@ -7,7 +7,7 @@ Item {
 
     property string header: ""
     property string footer: ""
-    property int radius: 10
+    property int radius: 6
 
     width: parent ? parent.width : 288
     height: column.height
@@ -48,7 +48,7 @@ Item {
             radius: group.radius
             color: theme.container
             border.width: 1
-            border.color: Qt.rgba(1, 1, 1, 0.08)
+            border.color: theme.border
             clip: true
 
             Column {

@@ -41,6 +41,7 @@ allowed_prefixes = (
     "apps/",
     "ui/",
     "backend/",
+    "icons/",
     "store/apps_data.py",
     "store/build_packages.py",
     "store/server.py",

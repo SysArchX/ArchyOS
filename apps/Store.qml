@@ -175,10 +175,10 @@ Item {
                 x: 16
                 width: parent.width - 32
                 height: 44
-                radius: 12
+                radius: theme.radius
                 color: theme.container
                 border.width: 1
-                border.color: Qt.rgba(1, 1, 1, 0.06)
+                border.color: theme.border
 
                 Icon {
                     x: 12
@@ -232,10 +232,10 @@ Item {
                         delegate: Rectangle {
                             width: Math.max(56, label.implicitWidth + 20)
                             height: 36
-                            radius: 12
+                            radius: theme.radius
                             color: store.category === modelData ? theme.accent : theme.container
                             border.width: store.category === modelData ? 0 : 1
-                            border.color: Qt.rgba(1, 1, 1, 0.06)
+                            border.color: theme.border
                             Text {
                                 id: label
                                 anchors.centerIn: parent
@@ -264,7 +264,7 @@ Item {
                 x: 16
                 width: parent.width - 32
                 height: 44
-                radius: 10
+                radius: theme.radius
                 color: "transparent"
 
                 Row {
@@ -291,7 +291,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 96
                     height: 26
-                    radius: 13
+                    radius: theme.radius
                     color: theme.blue
                     Text {
                         anchors.centerIn: parent
@@ -317,7 +317,7 @@ Item {
                 x: 16
                 width: parent.width - 32
                 height: visible ? 64 : 0
-                radius: 12
+                radius: theme.radius
                 color: Qt.rgba(1, 0.27, 0.23, 0.12)
                 border.width: 1
                 border.color: Qt.rgba(1, 0.27, 0.23, 0.35)
@@ -366,10 +366,10 @@ Item {
                     x: 16
                     width: list.width - 32
                     height: 72
-                    radius: 13
+                    radius: theme.radius
                     color: theme.container
                     border.width: 1
-                    border.color: Qt.rgba(1, 1, 1, 0.06)
+                    border.color: theme.border
 
                     AppIcon {
                         x: 9
@@ -417,10 +417,10 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 60
                         height: 44
-                        radius: 12
+                        radius: theme.radius
                         color: modelData.installed ? theme.fill : theme.accent
                         border.width: modelData.installed ? 1 : 0
-                        border.color: Qt.rgba(1, 1, 1, 0.10)
+                        border.color: theme.border
                         Text {
                             anchors.centerIn: parent
                             text: sys.storeBusy ? "…" : (modelData.installed ? "Abrir" : "Obter")
@@ -503,7 +503,7 @@ Item {
                     Rectangle {
                         width: 132
                         height: 44
-                        radius: 12
+                        radius: theme.radius
                         color: theme.accent
                         Text {
                             anchors.centerIn: parent
@@ -544,7 +544,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: 100
-                    radius: 16
+                    radius: theme.radius
                     color: theme.container
 
                     AppIcon {
@@ -608,10 +608,10 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: manifestColumn.height + 24
-                    radius: 13
+                    radius: theme.radius
                     color: theme.container
                     border.width: 1
-                    border.color: Qt.rgba(1, 1, 1, 0.06)
+                    border.color: theme.border
 
                     Column {
                         id: manifestColumn
@@ -632,7 +632,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                             }
                             Rectangle {
-                                radius: 8
+                                radius: theme.radius
                                 color: theme.accent
                                 height: 22
                                 width: badge.implicitWidth + 12
@@ -696,7 +696,7 @@ Item {
                                 delegate: Rectangle {
                                     width: permLabel.implicitWidth + 24
                                     height: 26
-                                    radius: 13
+                                    radius: theme.radius
                                     color: store.hasPermission(store.permissionLabel(modelData))
                                         ? Qt.rgba(0.27, 0.85, 0.53, 0.15)
                                         : Qt.rgba(1, 0.62, 0.25, 0.14)
@@ -736,7 +736,7 @@ Item {
                         Rectangle {
                             width: parent.width
                             height: 44
-                            radius: 11
+                            radius: theme.radius
                             color: theme.fill
 
                             Text {
@@ -761,7 +761,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: 44
-                    radius: 12
+                    radius: theme.radius
                     color: theme.accent
                     opacity: sys.storeBusy ? 0.6 : 1
 
@@ -804,13 +804,13 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: 5
-                    radius: 2
+                    radius: theme.radius
                     color: theme.container
                     visible: sys.storeBusy
                     Rectangle {
                         width: parent.width * sys.storeProgressValue / 100
                         height: parent.height
-                        radius: 2
+                        radius: theme.radius
                         color: theme.accent
                         Behavior on width { NumberAnimation { duration: sys.ecoMode ? 80 : 160 } }
                     }
@@ -819,10 +819,10 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: 44
-                    radius: 12
+                    radius: theme.radius
                     color: theme.container
                     border.width: 1
-                    border.color: Qt.rgba(1, 1, 1, 0.07)
+                    border.color: theme.border
                     visible: store.selected && store.selected.installed
                     Text {
                         anchors.centerIn: parent

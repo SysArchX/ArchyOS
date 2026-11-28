@@ -29,7 +29,7 @@ Item {
             Rectangle {
                 width: parent.width
                 height: 34
-                radius: 10
+                radius: theme.radius
                 color: theme.container
                 Text {
                     x: 10
@@ -56,7 +56,7 @@ Item {
             Rectangle {
                 width: parent.width
                 height: 300
-                radius: 12
+                radius: theme.radius
                 color: "#FFFFFF"
                 clip: true
 
@@ -67,7 +67,7 @@ Item {
                         var ctx = getContext("2d")
                         ctx.fillStyle = "#FFFFFF"
                         ctx.fillRect(0, 0, width, height)
-                        ctx.strokeStyle = "#1C1C1E"
+                        ctx.strokeStyle = "#17171B"
                         ctx.lineWidth = 2.5
                         ctx.lineCap = "round"
                         ctx.lineJoin = "round"

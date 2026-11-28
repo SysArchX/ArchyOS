@@ -5,7 +5,7 @@
     "category": "Produtividade",
     "description": "Expressões, funções e histórico em um teclado compacto.",
     "icon": "grid",
-    "tint": "#8E8E93",
+    "tint": "#8B8F98",
     "ram": 15,
     "version": "1.0",
     "mode": "calculator",
@@ -23,7 +23,7 @@
       "files.read",
       "files.write"
     ],
-    "sha256": "d8c09306d0b2501682f7a4ecf52559b105f93bcbc59705d2e08f7612e5aacbff",
+    "sha256": "cfb6ae5f7a85872f1d476c7ea35d78c1732066ed15a08ef1a93df454fe22cf9d",
     "bytes": 1274
   },
   {
@@ -32,7 +32,7 @@
     "category": "Produtividade",
     "description": "Senhas fortes, cofre local e autenticador TOTP de 6 dígitos.",
     "icon": "lock",
-    "tint": "#0A84FF",
+    "tint": "#A9652F",
     "ram": 15,
     "version": "1.0",
     "mode": "vault",
@@ -50,8 +50,8 @@
       "vault.secrets",
       "vault.totp"
     ],
-    "sha256": "f4a4a55004feee14760e570ad8d9bfe6216aae235dc79b647314bb1d48b421f5",
-    "bytes": 4038
+    "sha256": "7a2cacfb51135b68809fa1159af095c7caeb083371d047649d6d266e468e5e48",
+    "bytes": 4029
   },
   {
     "id": "authenticator",
@@ -59,7 +59,7 @@
     "category": "Produtividade",
     "description": "Códigos TOTP de 6 dígitos com relógio sincronizado.",
     "icon": "lock",
-    "tint": "#5E5CE6",
+    "tint": "#6E8391",
     "ram": 15,
     "version": "1.0",
     "mode": "data",
@@ -79,8 +79,8 @@
       "vault.secrets",
       "vault.totp"
     ],
-    "sha256": "370be9f5d667da4e0b939af544b935db1c3946d7ee794384372ece694722f76c",
-    "bytes": 1501
+    "sha256": "a2edb51ca05009c724708226ae745ddac92017f97e6e041635d3e20836650412",
+    "bytes": 1502
   },
   {
     "id": "draw",
@@ -88,7 +88,7 @@
     "category": "Produtividade",
     "description": "Canvas sensível ao toque com caneta e salvamento local.",
     "icon": "image",
-    "tint": "#FF9F0A",
+    "tint": "#C98241",
     "ram": 15,
     "version": "1.0",
     "mode": "draw",
@@ -106,7 +106,7 @@
       "files.read",
       "files.write"
     ],
-    "sha256": "4871236367b7f4f03dd555d8c4cf979c13779142ce4c376a7db4721e9b923dfc",
+    "sha256": "fa48d424e122c9d87a108392ec586e1b91e0c664816892557ecd4e298f4f0a23",
     "bytes": 1419
   },
   {
@@ -115,7 +115,7 @@
     "category": "Produtividade",
     "description": "Leitura de documentos com zoom e navegação por páginas.",
     "icon": "files",
-    "tint": "#FF453A",
+    "tint": "#D96A5A",
     "ram": 12,
     "version": "1.0",
     "mode": "static",
@@ -137,8 +137,8 @@
       "files.read",
       "files.write"
     ],
-    "sha256": "e82ee1cde9af45bf1b63658b5780c630c3fdec182184d76e0e57253ceb654bd4",
-    "bytes": 1199
+    "sha256": "c9fd43bdb9ec858f8bae03a5071ab4b5a8cad2c4eb70f073463ce14e91b862c0",
+    "bytes": 1202
   },
   {
     "id": "textedit",
@@ -146,7 +146,7 @@
     "category": "Produtividade",
     "description": "Bloco de notas rápido com salvamento automático.",
     "icon": "notes",
-    "tint": "#FFD60A",
+    "tint": "#E4B45C",
     "ram": 12,
     "version": "1.0",
     "mode": "static",
@@ -168,8 +168,8 @@
       "files.read",
       "files.write"
     ],
-    "sha256": "8f63a272bd293c90be7fe958b1f25287d81e684c298b6d04b869cba9165700f3",
-    "bytes": 4042
+    "sha256": "5c60b4752e9b46cabc6e8813a5328492cc29b843fa66ea02aa8738d449493225",
+    "bytes": 4031
   },
   {
     "id": "mail",
@@ -177,7 +177,7 @@
     "category": "Produtividade",
     "description": "IMAP/SMTP com cache offline para leitura e envio sem conexão.",
     "icon": "notes",
-    "tint": "#0A84FF",
+    "tint": "#A9652F",
     "ram": 15,
     "version": "1.0",
     "mode": "data",
@@ -194,8 +194,8 @@
     "capabilities": [
       "network.http"
     ],
-    "sha256": "897577aceddf725c6662466842330f750798c09ab18166b2180f7255c5a6fb96",
-    "bytes": 4029
+    "sha256": "153b2e9b66b972ec68b1f0b6c9a2d774abe6e6bc838d52329654a6c7f04c4d45",
+    "bytes": 4019
   },
   {
     "id": "calendar",
@@ -203,7 +203,7 @@
     "category": "Produtividade",
     "description": "Compromissos e calendário mensal em formato compacto.",
     "icon": "grid",
-    "tint": "#0A84FF",
+    "tint": "#A9652F",
     "ram": 12,
     "version": "1.0",
     "mode": "static",
@@ -216,8 +216,8 @@
     "changelog": "1.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [],
-    "sha256": "397d304aa1102c60c9cb19a43598b4ee4a0e6a3b9631816bdd37fe1987db76a0",
-    "bytes": 1166
+    "sha256": "40b26ee9e0e91e2677ce66a9c99ea365ce259af141d5a3b2cc6c1ddee6189fa9",
+    "bytes": 1167
   },
   {
     "id": "tasks",
@@ -225,7 +225,7 @@
     "category": "Produtividade",
     "description": "Listas com prioridade e conclusão por toque.",
     "icon": "notes",
-    "tint": "#30D158",
+    "tint": "#8FBF87",
     "ram": 12,
     "version": "1.0",
     "mode": "static",
@@ -238,8 +238,8 @@
     "changelog": "1.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [],
-    "sha256": "04f7a4d50ce10cb3b1f70c1f500a20ec0976f2ad0e19727e0838d8a0af1036e1",
-    "bytes": 3991
+    "sha256": "ca226ab2def4f1948424a8fc9bba630dfb7f2b8d7434a79e099d2b633d1a431e",
+    "bytes": 3981
   },
   {
     "id": "translator",
@@ -247,7 +247,7 @@
     "category": "Produtividade",
     "description": "Tradução offline de frases comuns e histórico.",
     "icon": "grid",
-    "tint": "#32ADE6",
+    "tint": "#7FB3B3",
     "ram": 12,
     "version": "1.0",
     "mode": "static",
@@ -260,8 +260,8 @@
     "changelog": "1.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [],
-    "sha256": "c434767046454f2d6a94bdaab4ee84106a48c388c1efb3197f3a8a3ea5bf1864",
-    "bytes": 1167
+    "sha256": "f55c7b4bd71f859fe9b465aa90d3c488797f7d0c21af69ed5eaf8de0973062b7",
+    "bytes": 1166
   },
   {
     "id": "worldclock",
@@ -269,7 +269,7 @@
     "category": "Produtividade",
     "description": "Fusos horários de São Paulo, Lisboa e Tóquio.",
     "icon": "monitor",
-    "tint": "#8E8E93",
+    "tint": "#8B8F98",
     "ram": 15,
     "version": "1.0",
     "mode": "data",
@@ -286,8 +286,8 @@
     "capabilities": [
       "network.http"
     ],
-    "sha256": "31b99f33381fd3190baaa5a05555b3210ce638bb58461809255e0399bbcf39dc",
-    "bytes": 1482
+    "sha256": "8422cf75e5136fe3a315261b37eab364fce63aa2a4d0c55c63c794a5740d4fa4",
+    "bytes": 1485
   },
   {
     "id": "markets",
@@ -295,7 +295,7 @@
     "category": "Financeiro",
     "description": "Câmbio e commodities via AwesomeAPI, com cache offline.",
     "icon": "monitor",
-    "tint": "#30D158",
+    "tint": "#8FBF87",
     "ram": 15,
     "version": "1.0",
     "mode": "data",
@@ -312,8 +312,8 @@
     "capabilities": [
       "network.http"
     ],
-    "sha256": "be8dd947de1df562bff55b931ead47be01cb8889beae47d33a522bcc60264a25",
-    "bytes": 1467
+    "sha256": "6de7e4e9187a45403aad1c738696c016082a6e64f9dd483755adebf78d59129a",
+    "bytes": 1469
   },
   {
     "id": "crypto",
@@ -321,7 +321,7 @@
     "category": "Financeiro",
     "description": "Preços de BTC, ETH e SOL em BRL via CoinGecko.",
     "icon": "monitor",
-    "tint": "#FF9F0A",
+    "tint": "#C98241",
     "ram": 15,
     "version": "1.0",
     "mode": "data",
@@ -338,8 +338,8 @@
     "capabilities": [
       "network.http"
     ],
-    "sha256": "aa363b7d0af0cf5de5bf2c35098524653115546060bade9c16b4f960f1a5022f",
-    "bytes": 1468
+    "sha256": "84657ef1c84123582b8bc3c6c634e339032087a6f719001030bd4ca755c9d6b8",
+    "bytes": 1469
   },
   {
     "id": "wallet",
@@ -347,7 +347,7 @@
     "category": "Financeiro",
     "description": "Controle de saldo e categorias de gastos.",
     "icon": "files",
-    "tint": "#30D158",
+    "tint": "#8FBF87",
     "ram": 12,
     "version": "1.0",
     "mode": "static",
@@ -360,8 +360,8 @@
     "changelog": "1.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [],
-    "sha256": "7f41bc5e609c49111f2d9d6d2c0fe9d0e7a53c3d936a6634cd817365c7f4eed5",
-    "bytes": 1153
+    "sha256": "c5f51a61dbe5e01c43c09515a02ef514687f0e4df588f2e36fc2787208955538",
+    "bytes": 1154
   },
   {
     "id": "budget",
@@ -369,7 +369,7 @@
     "category": "Financeiro",
     "description": "Planejamento mensal com limites por categoria.",
     "icon": "grid",
-    "tint": "#30D158",
+    "tint": "#8FBF87",
     "ram": 12,
     "version": "1.0",
     "mode": "static",
@@ -382,8 +382,8 @@
     "changelog": "1.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [],
-    "sha256": "20722262c0990461d8504b73904dbe4592824e45f951740d58a1a2aa73bd26dd",
-    "bytes": 1158
+    "sha256": "57b5f15a1568d93a8de425d6b033d83596f107942dac36aa99005856da181ea5",
+    "bytes": 1161
   },
   {
     "id": "currency",
@@ -391,7 +391,7 @@
     "category": "Financeiro",
     "description": "Conversão de moedas com taxas atualizadas.",
     "icon": "monitor",
-    "tint": "#32ADE6",
+    "tint": "#7FB3B3",
     "ram": 15,
     "version": "1.0",
     "mode": "data",
@@ -408,8 +408,8 @@
     "capabilities": [
       "network.http"
     ],
-    "sha256": "20aca5811dddafb92006878e52063126fe49bf179cd74ec882a43f16837edbb4",
-    "bytes": 4017
+    "sha256": "dd170dd0bcbc4c495508cc098814a1c7c3544403861e6a22c59e39c0f8452349",
+    "bytes": 4005
   },
   {
     "id": "taxcalc",
@@ -417,7 +417,7 @@
     "category": "Financeiro",
     "description": "Simulação de IRPF 2026 com faixas e deduções.",
     "icon": "grid",
-    "tint": "#FFD60A",
+    "tint": "#E4B45C",
     "ram": 15,
     "version": "1.0",
     "mode": "data",
@@ -430,8 +430,8 @@
     "changelog": "1.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [],
-    "sha256": "91ca999aac7fb4ac1564b5319409104728b93abeb162c6561dd6256f442a1b99",
-    "bytes": 4013
+    "sha256": "035eeaa486d19f11faed2b9b0459f10de444dc34b7ea49f81415f360d1ab2a68",
+    "bytes": 4003
   },
   {
     "id": "stocks",
@@ -439,7 +439,7 @@
     "category": "Financeiro",
     "description": "Acompanhamento de índices e ativos listados.",
     "icon": "monitor",
-    "tint": "#0A84FF",
+    "tint": "#A9652F",
     "ram": 15,
     "version": "1.0",
     "mode": "data",
@@ -456,8 +456,8 @@
     "capabilities": [
       "network.http"
     ],
-    "sha256": "3cfc0b3047e32df9d6e8af23b852cea5e4d94fe2bf359b39141fa712dfcab43d",
-    "bytes": 1459
+    "sha256": "66f506fc917ebccb334c1a8c206ff986ce48d31160011ea29f27809bc7e5e53e",
+    "bytes": 1463
   },
   {
     "id": "rss",
@@ -465,7 +465,7 @@
     "category": "Notícias",
     "description": "Feeds reais de G1 e BBC, sem algoritmo e sem rastreamento.",
     "icon": "notes",
-    "tint": "#FF453A",
+    "tint": "#D96A5A",
     "ram": 15,
     "version": "1.0",
     "mode": "data",
@@ -482,8 +482,8 @@
     "capabilities": [
       "network.http"
     ],
-    "sha256": "29c38edf59494b0334786cf90d3b4d7e1bcb7b5a6d4c07f6d3ba9c24d9716f3f",
-    "bytes": 4015
+    "sha256": "7041718c8dd24e633be0499487aae4a32a65b2767f7e9b9944066ce94d473bcd",
+    "bytes": 4005
   },
   {
     "id": "podcasts",
@@ -491,7 +491,7 @@
     "category": "Notícias",
     "description": "Catálogo de episódios com reprodução em segundo plano.",
     "icon": "signal",
-    "tint": "#BF5AF2",
+    "tint": "#8A789C",
     "ram": 15,
     "version": "1.0",
     "mode": "data",
@@ -508,8 +508,8 @@
     "capabilities": [
       "network.http"
     ],
-    "sha256": "08173eb974f9cad0d57204e97190f8ea81a07bdc9bc8f60d53cfad0ca71f1d6e",
-    "bytes": 1473
+    "sha256": "09a44fff140c497444bde1e508e16cd28e8edd536b07cf7a55dcb9545884d2ce",
+    "bytes": 1474
   },
   {
     "id": "news",
@@ -517,7 +517,7 @@
     "category": "Notícias",
     "description": "Manchetes rápidas com modo leitura noturna.",
     "icon": "notes",
-    "tint": "#8E8E93",
+    "tint": "#8B8F98",
     "ram": 15,
     "version": "1.0",
     "mode": "data",
@@ -534,8 +534,8 @@
     "capabilities": [
       "network.http"
     ],
-    "sha256": "22ce33faa69fe915ddd477c28e8a593c21d510dfe527df4ba72ec7cc5bdac78c",
-    "bytes": 1456
+    "sha256": "6a734c1b8fcbc8f19127b62d492912cfa1b31aa9c3c8d906bed3f35a037ee29e",
+    "bytes": 1459
   },
   {
     "id": "weather",
@@ -543,7 +543,7 @@
     "category": "Notícias",
     "description": "Clima atual via Open-Meteo, sem chave de API.",
     "icon": "image",
-    "tint": "#32ADE6",
+    "tint": "#7FB3B3",
     "ram": 15,
     "version": "1.0",
     "mode": "data",
@@ -560,8 +560,8 @@
     "capabilities": [
       "network.http"
     ],
-    "sha256": "4897ef6ed2b549d3a08025c5a6bef9bba7efaf7dca641a88a831d7f9b667ad1f",
-    "bytes": 4024
+    "sha256": "99576bd490f5a912719adcf3b116a3a60cfd616f955b143aedbc3e9c04b5b0c7",
+    "bytes": 4015
   },
   {
     "id": "lan",
@@ -569,7 +569,7 @@
     "category": "Rede",
     "description": "Descobre hosts na rede local pelo cache ARP.",
     "icon": "wifi",
-    "tint": "#0A84FF",
+    "tint": "#A9652F",
     "ram": 15,
     "version": "1.0",
     "mode": "data",
@@ -590,8 +590,8 @@
     "capabilities": [
       "network.http"
     ],
-    "sha256": "4d4592a64d2a7502b4f5c40df03cf6e12931ab04921a1c3b9282af3a912f74e4",
-    "bytes": 1478
+    "sha256": "7bb2276f08ddcc8d00f86e27b4bf78b9b57bc6eac050d7c73e9f952d1f6a38fa",
+    "bytes": 1480
   },
   {
     "id": "browser",
@@ -599,7 +599,7 @@
     "category": "Rede",
     "description": "Navegação leve com favoritos e busca offline.",
     "icon": "search",
-    "tint": "#5E5CE6",
+    "tint": "#6E8391",
     "ram": 15,
     "version": "1.0",
     "mode": "data",
@@ -616,8 +616,8 @@
     "capabilities": [
       "network.http"
     ],
-    "sha256": "68fd78eb326df4b19c8881b67ae668adbb733eb5ed16787a394b7559a24217cf",
-    "bytes": 4013
+    "sha256": "a19ae2b28281ebb9521ee7ea2b9b90c5ae792bbe1828a045b5d88e332d11da8b",
+    "bytes": 4001
   },
   {
     "id": "torrent",
@@ -625,7 +625,7 @@
     "category": "Rede",
     "description": "Fila torrent via aria2 com fallback local.",
     "icon": "signal",
-    "tint": "#BF5AF2",
+    "tint": "#8A789C",
     "ram": 15,
     "version": "1.0",
     "mode": "data",
@@ -642,8 +642,8 @@
     "capabilities": [
       "network.http"
     ],
-    "sha256": "15a2507abf61abb6c4bae95f92887c7217e36e215e426fb617a72a4199bf3151",
-    "bytes": 3999
+    "sha256": "b19f474f4f21a8ee596d9158252e21e2f38999af9eb0f69b1fa19c1b5800c1bf",
+    "bytes": 3988
   },
   {
     "id": "docker",
@@ -651,7 +651,7 @@
     "category": "Rede",
     "description": "Lista contêineres ativos e seus estados.",
     "icon": "grid",
-    "tint": "#32ADE6",
+    "tint": "#7FB3B3",
     "ram": 15,
     "version": "1.0",
     "mode": "data",
@@ -672,8 +672,8 @@
     "capabilities": [
       "network.http"
     ],
-    "sha256": "d879820f93e658b13ebcee47315bf92c210586da492f765f56442849f553b1d8",
-    "bytes": 1462
+    "sha256": "a9d11d1426aaf9cec91b71c1fd74a91392baa6ecf0205d54fa68c8ce9bf02cb9",
+    "bytes": 1463
   },
   {
     "id": "systemd",
@@ -681,7 +681,7 @@
     "category": "Rede",
     "description": "Serviços em execução com estado e uptime.",
     "icon": "settings",
-    "tint": "#8E8E93",
+    "tint": "#8B8F98",
     "ram": 15,
     "version": "1.0",
     "mode": "data",
@@ -698,8 +698,8 @@
     "capabilities": [
       "network.http"
     ],
-    "sha256": "bbf1ce2fb8cfb0d74065ebca5c0fb795b22e269c7a08ab5b1f51d7421483b55c",
-    "bytes": 1490
+    "sha256": "74fd0181aec3c0525f8119339a0f1a6aa63de9d6263b365d639b8cfcdf6aa5fb",
+    "bytes": 1491
   },
   {
     "id": "speedtest",
@@ -707,7 +707,7 @@
     "category": "Rede",
     "description": "Medição de download e latência via Cloudflare.",
     "icon": "wifi",
-    "tint": "#5E5CE6",
+    "tint": "#6E8391",
     "ram": 15,
     "version": "1.0",
     "mode": "data",
@@ -724,8 +724,8 @@
     "capabilities": [
       "network.http"
     ],
-    "sha256": "3fd8a057947b3f78b6e1939e19272760cfe8689107deed04025d7f35621c572e",
-    "bytes": 1460
+    "sha256": "e0d41bb41b4f065bfb83e1d4bba8cab6fb778b82ab0254df4f4791e3c7e4cf80",
+    "bytes": 1463
   },
   {
     "id": "whois",
@@ -733,7 +733,7 @@
     "category": "Rede",
     "description": "Resolução DNS via UDP e consulta WHOIS.",
     "icon": "search",
-    "tint": "#32ADE6",
+    "tint": "#7FB3B3",
     "ram": 15,
     "version": "1.0",
     "mode": "data",
@@ -750,8 +750,8 @@
     "capabilities": [
       "network.http"
     ],
-    "sha256": "a253a946dcb0c6605a4a53b8ebf6b3e08cae685eca748d20376b5a4526e79b13",
-    "bytes": 1460
+    "sha256": "c6d1a761a34eafde52231665fe2846c9ea1d2a22b4475d317a5b1c67b159a83b",
+    "bytes": 1464
   },
   {
     "id": "ping",
@@ -759,7 +759,7 @@
     "category": "Rede",
     "description": "Testes de latência para hosts informados.",
     "icon": "wifi",
-    "tint": "#0A84FF",
+    "tint": "#A9652F",
     "ram": 15,
     "version": "1.0",
     "mode": "data",
@@ -776,8 +776,8 @@
     "capabilities": [
       "network.http"
     ],
-    "sha256": "653254d1ac843d2ed6e9ad2d6d255ba5ab1c5eb7503ef15eab1a37a63cd0619b",
-    "bytes": 4002
+    "sha256": "16a145318dc4bef2fa5f81289789b09ed1484c960cc32ba71cdb0ffc8190e9a9",
+    "bytes": 3990
   },
   {
     "id": "portscan",
@@ -785,7 +785,7 @@
     "category": "Rede",
     "description": "Varredura de portas abertas em hosts da LAN.",
     "icon": "search",
-    "tint": "#FF9F0A",
+    "tint": "#C98241",
     "ram": 15,
     "version": "1.0",
     "mode": "data",
@@ -802,8 +802,8 @@
     "capabilities": [
       "network.http"
     ],
-    "sha256": "3e6058df4eea71b04c29241e1b27419c3308c57e7ca5d72efd12e1b0b69daba8",
-    "bytes": 1458
+    "sha256": "3d414cf21795a0494cb59104db7a5e3ef5d4894598402f9b5c10bcaeb6c08ba6",
+    "bytes": 1460
   },
   {
     "id": "vpn",
@@ -811,7 +811,7 @@
     "category": "Rede",
     "description": "Perfis WireGuard/OpenVPN com status de conexão.",
     "icon": "lock",
-    "tint": "#5E5CE6",
+    "tint": "#6E8391",
     "ram": 15,
     "version": "1.0",
     "mode": "data",
@@ -828,8 +828,8 @@
     "capabilities": [
       "network.http"
     ],
-    "sha256": "51434afe385bf50c7fa7ea0167e2b652ec1a00e477e51d71c9c1744f78bc3b18",
-    "bytes": 1457
+    "sha256": "a1ee3c45c33c411b4d242335a50cda1f9ad1dc86a906ec3f2384d9e1e0589dd1",
+    "bytes": 1459
   },
   {
     "id": "share",
@@ -837,7 +837,7 @@
     "category": "Rede",
     "description": "Gerencia pastas compartilhadas pelo servidor HTTP.",
     "icon": "files",
-    "tint": "#30D158",
+    "tint": "#8FBF87",
     "ram": 15,
     "version": "1.0",
     "mode": "data",
@@ -854,8 +854,8 @@
     "capabilities": [
       "network.http"
     ],
-    "sha256": "bb291e88220b73622af8fbfc4635f29ce10a49945c44daf0f40fc0a13c31c1e5",
-    "bytes": 1457
+    "sha256": "ee6300bfe8ee49abe1481e6e2da95f9407e546483cbfe92af2a8f2517d5fecfe",
+    "bytes": 1460
   },
   {
     "id": "logs",
@@ -863,7 +863,7 @@
     "category": "Rede",
     "description": "Leitura do journal do systemd com filtro por unidade.",
     "icon": "terminal",
-    "tint": "#8E8E93",
+    "tint": "#8B8F98",
     "ram": 15,
     "version": "1.0",
     "mode": "data",
@@ -880,8 +880,8 @@
     "capabilities": [
       "network.http"
     ],
-    "sha256": "094958c23174cdb37f159494d642f2cf32ad0e8dde23af00a25222adfe515240",
-    "bytes": 4040
+    "sha256": "3268b3809bc2987891e5c07c641194a83e491bcbff813be47d26c13e3b883f9d",
+    "bytes": 4029
   },
   {
     "id": "music",
@@ -910,8 +910,8 @@
     "capabilities": [
       "media.playback"
     ],
-    "sha256": "6e091824f77881711f58c56c77d73412643b9fbdcdf6ccc1337ffca5203780ad",
-    "bytes": 4017
+    "sha256": "be3f7ac39e1caf7666781d08059f897460f7e673a22694ee4a6ab96ab03de5df",
+    "bytes": 4005
   },
   {
     "id": "video",
@@ -919,7 +919,7 @@
     "category": "Mídia",
     "description": "Reprodução local com controles de tela cheia.",
     "icon": "image",
-    "tint": "#FF453A",
+    "tint": "#D96A5A",
     "ram": 12,
     "version": "1.0",
     "mode": "static",
@@ -940,8 +940,8 @@
     "capabilities": [
       "media.playback"
     ],
-    "sha256": "e693affe55f72f0ceb5b9f499e9889faa39676280289ad06f47ded5143bc3267",
-    "bytes": 1185
+    "sha256": "e16a5d436be749145ee97aeb8c08c683ce684e8190922acf428ee4144218d922",
+    "bytes": 1187
   },
   {
     "id": "retro",
@@ -949,7 +949,7 @@
     "category": "Mídia",
     "description": "Núcleos retro com mapeamento de controles touch.",
     "icon": "grid",
-    "tint": "#BF5AF2",
+    "tint": "#8A789C",
     "ram": 12,
     "version": "1.0",
     "mode": "static",
@@ -970,8 +970,8 @@
     "capabilities": [
       "media.playback"
     ],
-    "sha256": "bacad85b745dca7a725c6ac988b223436ee68ec62fbcbb45025d4000e6b6ba35",
-    "bytes": 1189
+    "sha256": "7ce1cea7072afc15fe94f0b75a422968a8a299f97842fcf23ea9f1b801ed3ddf",
+    "bytes": 1188
   },
   {
     "id": "gallery",
@@ -979,7 +979,7 @@
     "category": "Mídia",
     "description": "Álbuns e visualização de imagens locais.",
     "icon": "image",
-    "tint": "#FF9F0A",
+    "tint": "#C98241",
     "ram": 12,
     "version": "1.0",
     "mode": "static",
@@ -1001,8 +1001,8 @@
       "files.read",
       "files.write"
     ],
-    "sha256": "8edf94aa67658097db58668e141c0e7b60d7b638666a8a8f5f974a57056f835b",
-    "bytes": 4024
+    "sha256": "5dcbe7e69ae7a3ff0d152f2c4916dd45dcd758934daf3cb35ca236b28845b593",
+    "bytes": 4014
   },
   {
     "id": "camera",
@@ -1010,7 +1010,7 @@
     "category": "Mídia",
     "description": "Captura com filtros e salvamento na galeria.",
     "icon": "image",
-    "tint": "#8E8E93",
+    "tint": "#8B8F98",
     "ram": 12,
     "version": "1.0",
     "mode": "static",
@@ -1031,8 +1031,8 @@
     "capabilities": [
       "camera.capture"
     ],
-    "sha256": "d45584f4dccd48119ef1f75fdd891315d06ed6f7204bf50becee0c70d9c74d41",
-    "bytes": 1187
+    "sha256": "2281789c45f302a779de5c72fdae87c5f02609513bde6d112bd51f8d16c46da0",
+    "bytes": 1191
   },
   {
     "id": "radio",
@@ -1040,7 +1040,7 @@
     "category": "Mídia",
     "description": "Estações online com playlist de favoritos.",
     "icon": "signal",
-    "tint": "#FF9F0A",
+    "tint": "#C98241",
     "ram": 15,
     "version": "1.0",
     "mode": "data",
@@ -1059,8 +1059,8 @@
       "media.playback",
       "network.http"
     ],
-    "sha256": "6e492fe4dcda1758ada44c14c65467ab9e2f36b03d2711400db29c3a3f0e3ca3",
-    "bytes": 1471
+    "sha256": "203918facdec17e4bfcb194358c65b18b4113ea0940bf84a62072433878a6c29",
+    "bytes": 1472
   },
   {
     "id": "downloader",
@@ -1068,7 +1068,7 @@
     "category": "Mídia",
     "description": "Gerenciador de downloads com fila e progresso.",
     "icon": "files",
-    "tint": "#32ADE6",
+    "tint": "#7FB3B3",
     "ram": 12,
     "version": "1.0",
     "mode": "static",
@@ -1085,8 +1085,8 @@
     "capabilities": [
       "network.http"
     ],
-    "sha256": "e15a4e31689141b01df8c39d8101f042fb8f44dcc0cbc1911bc3e6d47b2fbc3e",
-    "bytes": 4006
+    "sha256": "c45f06b8d02f7fba7e2d898f28df49942a96fc282536fdf9b4c2bb81713a0fad",
+    "bytes": 3995
   },
   {
     "id": "recorder",
@@ -1094,7 +1094,7 @@
     "category": "Mídia",
     "description": "Gravação de áudio com níveis e exportação.",
     "icon": "signal",
-    "tint": "#FF453A",
+    "tint": "#D96A5A",
     "ram": 12,
     "version": "1.0",
     "mode": "static",
@@ -1112,8 +1112,8 @@
       "files.read",
       "files.write"
     ],
-    "sha256": "538b95f6b4dabcb47375a9eece3fe3b832047a2c95a97fafa99b3fca40995f2e",
-    "bytes": 1188
+    "sha256": "ec8a78960458e8f1e80561fb1cc1a0a25445e1a36bbf85aa4be38dff58f55065",
+    "bytes": 1192
   },
   {
     "id": "periodic",
@@ -1121,7 +1121,7 @@
     "category": "Educação",
     "description": "Elementos com massa atômica e classificação.",
     "icon": "grid",
-    "tint": "#5E5CE6",
+    "tint": "#6E8391",
     "ram": 15,
     "version": "1.0",
     "mode": "data",
@@ -1138,8 +1138,8 @@
     "capabilities": [
       "network.http"
     ],
-    "sha256": "aa02c3a586a0dba72ef38b32a54c81112bf666fc0ea5a5026fd6d9ec35424ee3",
-    "bytes": 4014
+    "sha256": "3710bc3f1e2d5c40c8cb7304d2231af360ad13454a4f6b20455cc9d043028261",
+    "bytes": 4005
   },
   {
     "id": "formulas",
@@ -1147,7 +1147,7 @@
     "category": "Educação",
     "description": "Fórmulas de física, química e matemática.",
     "icon": "notes",
-    "tint": "#0A84FF",
+    "tint": "#A9652F",
     "ram": 15,
     "version": "1.0",
     "mode": "data",
@@ -1164,8 +1164,8 @@
     "capabilities": [
       "network.http"
     ],
-    "sha256": "66aa4482ab93dd373d3f1af0fc777b4aa6fba893889c4634eefd4823331ad02f",
-    "bytes": 1459
+    "sha256": "7210beb86a2d4d3b9a4f6741077bfbe7929fb5873b571f8fb17b1753a49cc668",
+    "bytes": 1463
   },
   {
     "id": "chemistry",
@@ -1173,7 +1173,7 @@
     "category": "Educação",
     "description": "Tabelas de solubilidade e reações comuns.",
     "icon": "grid",
-    "tint": "#30D158",
+    "tint": "#8FBF87",
     "ram": 12,
     "version": "1.0",
     "mode": "static",
@@ -1186,8 +1186,8 @@
     "changelog": "1.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [],
-    "sha256": "11902f6d5ef40c0fe142780ec4ae5ae773f46e703b254d1f07839c0654a08de9",
-    "bytes": 1163
+    "sha256": "64147bbd9d9b7b88508656279e58b55bf9710f71313ff4198906546404a92201",
+    "bytes": 1166
   },
   {
     "id": "physics",
@@ -1195,7 +1195,7 @@
     "category": "Educação",
     "description": "Constantes e conversões de unidades.",
     "icon": "grid",
-    "tint": "#0A84FF",
+    "tint": "#A9652F",
     "ram": 12,
     "version": "1.0",
     "mode": "static",
@@ -1208,8 +1208,8 @@
     "changelog": "1.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [],
-    "sha256": "a9bcc33740e2019b5d1dda92850f565046528a2dfc2a1348fbe22ea1215ac98c",
-    "bytes": 1157
+    "sha256": "b7fefaa7acfe6438cf03bfe78fdffd0acd5781602243e1c92779c3d952e24fe9",
+    "bytes": 1158
   },
   {
     "id": "math",
@@ -1217,7 +1217,7 @@
     "category": "Educação",
     "description": "Álgebra e geometria com resolver de expressões.",
     "icon": "grid",
-    "tint": "#FF9F0A",
+    "tint": "#C98241",
     "ram": 15,
     "version": "1.0",
     "mode": "data",
@@ -1234,8 +1234,8 @@
     "capabilities": [
       "network.http"
     ],
-    "sha256": "79bddf93861bed6d2d16e357f9442282c015d30505305b4162a34b2126da6843",
-    "bytes": 1466
+    "sha256": "ae5feb0a9413ecaeb18f419a070baca75acfc115101abc6c278f5ef873e86b72",
+    "bytes": 1467
   },
   {
     "id": "astronomy",
@@ -1243,7 +1243,7 @@
     "category": "Educação",
     "description": "Constelações e efemérides locais.",
     "icon": "image",
-    "tint": "#5E5CE6",
+    "tint": "#6E8391",
     "ram": 12,
     "version": "1.0",
     "mode": "static",
@@ -1256,8 +1256,8 @@
     "changelog": "1.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [],
-    "sha256": "513115ff600e2430d0881ce36ceb6552cdb82c5fad835fc7d23e06305fe58f9c",
-    "bytes": 3994
+    "sha256": "6d2d19f2565b7ba14bfacd07f04ef44c2f23d8823171159ffe25cde2fc092ff2",
+    "bytes": 3986
   },
   {
     "id": "biology",
@@ -1265,7 +1265,7 @@
     "category": "Educação",
     "description": "Guia rápido de células e sistemas do corpo.",
     "icon": "image",
-    "tint": "#30D158",
+    "tint": "#8FBF87",
     "ram": 12,
     "version": "1.0",
     "mode": "static",
@@ -1278,8 +1278,8 @@
     "changelog": "1.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [],
-    "sha256": "684f8482607b82672a1ca879a5f38f07aa9748affa4fcbbe128b9709e84e1b34",
-    "bytes": 1163
+    "sha256": "33ef0807eec872df1f1feebe9765c09ff86d0e7c482f40ce27f803dc907db34d",
+    "bytes": 1164
   },
   {
     "id": "geography",
@@ -1287,7 +1287,7 @@
     "category": "Educação",
     "description": "Capitais, fusos e coordenadas.",
     "icon": "image",
-    "tint": "#32ADE6",
+    "tint": "#7FB3B3",
     "ram": 12,
     "version": "1.0",
     "mode": "static",
@@ -1300,8 +1300,8 @@
     "changelog": "1.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [],
-    "sha256": "4ede2da5a7cb84e415bfac07ebe35a0c14170f8dea92a14159386d83282267e3",
-    "bytes": 1154
+    "sha256": "5c644b331911f2e9dddd3e91131f41bca7b0a6786eebee3407cfb90e1805b6cf",
+    "bytes": 1156
   },
   {
     "id": "history",
@@ -1309,7 +1309,7 @@
     "category": "Educação",
     "description": "Linha do tempo de eventos relevantes.",
     "icon": "notes",
-    "tint": "#FF9F0A",
+    "tint": "#C98241",
     "ram": 12,
     "version": "1.0",
     "mode": "static",
@@ -1322,8 +1322,8 @@
     "changelog": "1.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [],
-    "sha256": "c68dbb8ccf0a2ea90eaa47f725ad3d26dd4ec794ff914bd962de361799d146b1",
-    "bytes": 1156
+    "sha256": "dcf7225867bbbead5105f36e52f6ef4bbc8b015742d97c6b42b597cefbe44912",
+    "bytes": 1159
   },
   {
     "id": "dictionary",
@@ -1331,7 +1331,7 @@
     "category": "Educação",
     "description": "Termos técnicos em português e inglês.",
     "icon": "notes",
-    "tint": "#8E8E93",
+    "tint": "#8B8F98",
     "ram": 12,
     "version": "1.0",
     "mode": "static",
@@ -1344,8 +1344,8 @@
     "changelog": "1.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [],
-    "sha256": "1c637c1f3a98fc0c130e237efe0ed9ec41184b5d29688a57102c5785b9f9881e",
-    "bytes": 1166
+    "sha256": "b00afe0be42ee067c8b34c2ab8f7248439b1cf9097ee4fd7df683f4f2d935163",
+    "bytes": 1168
   },
   {
     "id": "terminal-plus",
@@ -1353,7 +1353,7 @@
     "category": "Utilidades",
     "description": "Terminal com abas e comandos salvos.",
     "icon": "terminal",
-    "tint": "#3A3A3C",
+    "tint": "#2B2B33",
     "ram": 12,
     "version": "1.0",
     "mode": "static",
@@ -1370,8 +1370,8 @@
     "capabilities": [
       "terminal.spawn"
     ],
-    "sha256": "0693889fe638673a95562cac8f83a5b9daaa70aacdb51bc972fae33edfecb97a",
-    "bytes": 1166
+    "sha256": "f14490d6793affb64459a27827144412af2c3c5ad25911ec34018d73b64aa4d8",
+    "bytes": 1169
   },
   {
     "id": "files-plus",
@@ -1379,7 +1379,7 @@
     "category": "Utilidades",
     "description": "Gerenciador com busca, favoritos e compressão.",
     "icon": "files",
-    "tint": "#32ADE6",
+    "tint": "#7FB3B3",
     "ram": 12,
     "version": "1.0",
     "mode": "static",
@@ -1397,7 +1397,7 @@
       "files.read",
       "files.write"
     ],
-    "sha256": "ccb55b24b6dcf5c9a926e279d4e90f5bf6bd63267ab64d6902cd3a4b9769d44f",
+    "sha256": "b45390b7b162148161e8af2d5f6d7cfa0bc3e487f515001412bbb8cae3aa2073",
     "bytes": 1191
   },
   {
@@ -1406,7 +1406,7 @@
     "category": "Utilidades",
     "description": "Cópias locais com verificação de integridade.",
     "icon": "files",
-    "tint": "#8E8E93",
+    "tint": "#8B8F98",
     "ram": 12,
     "version": "1.0",
     "mode": "static",
@@ -1424,7 +1424,7 @@
       "files.read",
       "files.write"
     ],
-    "sha256": "3081f0a280804777f218313936b8770b4626f952d7bc2862e22ca3ffeed040e5",
+    "sha256": "b008fe9161ab35ad4f4f047c7b25b38d6e6cb90c3355a7443a6101d150c30257",
     "bytes": 1188
   },
   {
@@ -1433,7 +1433,7 @@
     "category": "Utilidades",
     "description": "Cria e extrai archives ZIP/TAR.GZ.",
     "icon": "files",
-    "tint": "#FF9F0A",
+    "tint": "#C98241",
     "ram": 12,
     "version": "1.0",
     "mode": "static",
@@ -1451,8 +1451,8 @@
       "files.read",
       "files.write"
     ],
-    "sha256": "2fa0c241c0aadd1a6ae171cf15ed1117c0af5b52ebe9b9fa6febd138f71db961",
-    "bytes": 4024
+    "sha256": "8a4032ce65ba86a4c88a980129c874f9ab571a9ebc2284c879ccf8b1ef03d5b7",
+    "bytes": 4015
   },
   {
     "id": "hashgen",
@@ -1460,7 +1460,7 @@
     "category": "Utilidades",
     "description": "MD5/SHA-1/SHA-256 de texto e arquivos.",
     "icon": "key",
-    "tint": "#8E8E93",
+    "tint": "#8B8F98",
     "ram": 12,
     "version": "1.0",
     "mode": "static",
@@ -1473,8 +1473,8 @@
     "changelog": "1.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [],
-    "sha256": "981da8b7197154f820f1a0ab7fc0f749714fb33bb6ac09826e59b9cfa3809c49",
-    "bytes": 4002
+    "sha256": "0698dc7555e711cadeb3249efcb51d32853e75380541a6af8dcf87c7c24efc4b",
+    "bytes": 3994
   },
   {
     "id": "stopwatch",
@@ -1482,7 +1482,7 @@
     "category": "Utilidades",
     "description": "Cronômetro com voltas e pausa instantânea.",
     "icon": "clock",
-    "tint": "#30D158",
+    "tint": "#8FBF87",
     "ram": 12,
     "version": "1.0",
     "mode": "static",
@@ -1495,8 +1495,8 @@
     "changelog": "1.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [],
-    "sha256": "4734426544179a25bce93941cc28ea5e05d40dcff0c80d509c27db5fb015a7da",
-    "bytes": 4003
+    "sha256": "8e3ad39b82fd9298cf15250709695b6d91a03d8894029b41a5391a7ae576ff98",
+    "bytes": 3995
   },
   {
     "id": "screenrec",
@@ -1504,7 +1504,7 @@
     "category": "Utilidades",
     "description": "Captura de tela com intervalo configurável.",
     "icon": "image",
-    "tint": "#FF453A",
+    "tint": "#D96A5A",
     "ram": 12,
     "version": "1.0",
     "mode": "static",
@@ -1522,8 +1522,8 @@
       "files.read",
       "files.write"
     ],
-    "sha256": "eb11e88d614904c302dc9664cbce8c608ae1101f07fb6ca4ca21c2900e818df6",
-    "bytes": 1198
+    "sha256": "eb29f54a949cfc7a3cdf368478f88cbc7e5c418d14f889286097062b39c536be",
+    "bytes": 1200
   },
   {
     "id": "screenshot",
@@ -1531,7 +1531,7 @@
     "category": "Utilidades",
     "description": "Captura instantânea com salvamento automático.",
     "icon": "image",
-    "tint": "#0A84FF",
+    "tint": "#A9652F",
     "ram": 12,
     "version": "1.0",
     "mode": "static",
@@ -1549,8 +1549,8 @@
       "files.read",
       "files.write"
     ],
-    "sha256": "d08228e7c25e05289e12495e11a803da8be33e8e791f7f553a750df17c0ad1a8",
-    "bytes": 1190
+    "sha256": "1427c9f32d095964ac39333e5a46b7f1b35cf466ab82f6e8a8d93406ce9037a2",
+    "bytes": 1191
   },
   {
     "id": "theme",
@@ -1558,7 +1558,7 @@
     "category": "Utilidades",
     "description": "Ajusta cores, papéis de parede e densidade.",
     "icon": "settings",
-    "tint": "#BF5AF2",
+    "tint": "#8A789C",
     "ram": 12,
     "version": "1.0",
     "mode": "static",
@@ -1576,8 +1576,8 @@
       "files.read",
       "files.write"
     ],
-    "sha256": "8287a63844c82a37e4c18f4d3cf1d79af0be7392bd8344ab35b580ab266e481a",
-    "bytes": 1185
+    "sha256": "a8fd03bb19bf3ea54827f762a5907c721c09e8e161afc6821b072435bd4fe541",
+    "bytes": 1187
   },
   {
     "id": "launcher",
@@ -1585,7 +1585,7 @@
     "category": "Utilidades",
     "description": "Organiza ícones da home e do dock.",
     "icon": "settings",
-    "tint": "#8E8E93",
+    "tint": "#8B8F98",
     "ram": 12,
     "version": "1.0",
     "mode": "static",
@@ -1603,8 +1603,8 @@
       "files.read",
       "files.write"
     ],
-    "sha256": "da3102709b33265685a76a0e9db28f8dc061247307638756348e9fbf79430357",
-    "bytes": 1185
+    "sha256": "5931ea861130c88c9dd6fd121e8ae3a6929f18979934a4bb4bf4a32b924d8b38",
+    "bytes": 1187
   },
   {
     "id": "battery",
@@ -1612,7 +1612,7 @@
     "category": "Utilidades",
     "description": "Histórico de carga e estimativa de uso.",
     "icon": "power",
-    "tint": "#30D158",
+    "tint": "#8FBF87",
     "ram": 15,
     "version": "1.0",
     "mode": "data",
@@ -1629,8 +1629,8 @@
     "capabilities": [
       "network.http"
     ],
-    "sha256": "a625ddacfbd31aab4f1c5bfe72eac80eef14d18094ac74c5fb8b0aba8bc880dd",
-    "bytes": 1464
+    "sha256": "b605287886c5ee2c6faaa0e49912772ca552af0a759bba614213ff65cdeb08f7",
+    "bytes": 1468
   },
   {
     "id": "temperature",
@@ -1638,7 +1638,7 @@
     "category": "Utilidades",
     "description": "Leitura térmica da CPU e alertas.",
     "icon": "monitor",
-    "tint": "#FF453A",
+    "tint": "#D96A5A",
     "ram": 15,
     "version": "1.0",
     "mode": "data",
@@ -1655,8 +1655,8 @@
     "capabilities": [
       "network.http"
     ],
-    "sha256": "a3923fe6e0cf4c3c88bc6753ad28fbcdbc6acb2ee53caa9db0732650940be5d4",
-    "bytes": 4011
+    "sha256": "e956ba374bcd5a1d751c90baa9e100aef6771563c73a8d359476003dd0118d87",
+    "bytes": 4002
   },
   {
     "id": "processes",
@@ -1664,7 +1664,7 @@
     "category": "Utilidades",
     "description": "Processos ativos com CPU e memória.",
     "icon": "grid",
-    "tint": "#8E8E93",
+    "tint": "#8B8F98",
     "ram": 15,
     "version": "1.0",
     "mode": "data",
@@ -1681,8 +1681,8 @@
     "capabilities": [
       "network.http"
     ],
-    "sha256": "c82a51f2a52841d51a23a765c98dbd1d7667a62a6ca9b8b094465ab46b1ef590",
-    "bytes": 4018
+    "sha256": "3729ee32607ab585ac96967904e6fffddfaffc171fa8d90556785b658e520fa1",
+    "bytes": 4006
   },
   {
     "id": "cron",
@@ -1690,7 +1690,7 @@
     "category": "Utilidades",
     "description": "Tarefas periódicas com crontab simplificado.",
     "icon": "terminal",
-    "tint": "#5E5CE6",
+    "tint": "#6E8391",
     "ram": 15,
     "version": "1.0",
     "mode": "data",
@@ -1707,8 +1707,8 @@
     "capabilities": [
       "network.http"
     ],
-    "sha256": "20613516d00c5d90e51c419ccd5378481ef6f1c742f031e5220fa885100a1518",
-    "bytes": 1458
+    "sha256": "48dbeb128a87a72534ec48919c7d49a95fc676749360fcc137e0ee229e8b8388",
+    "bytes": 1461
   },
   {
     "id": "ssh",
@@ -1716,7 +1716,7 @@
     "category": "Utilidades",
     "description": "Conexões salvas e chaves gerenciadas.",
     "icon": "terminal",
-    "tint": "#32ADE6",
+    "tint": "#7FB3B3",
     "ram": 12,
     "version": "1.0",
     "mode": "static",
@@ -1733,8 +1733,8 @@
     "capabilities": [
       "terminal.spawn"
     ],
-    "sha256": "4982198e54dc043ab054964726dd816ae2e4433115544a290631717dcbe9515c",
-    "bytes": 4008
+    "sha256": "2dafacf252b4d09950e11f23521cca45a1205dfd205d3b5e485db90813a541c3",
+    "bytes": 3997
   },
   {
     "id": "pacman",
@@ -1742,7 +1742,7 @@
     "category": "Utilidades",
     "description": "Instala e remove pacotes via backend da Store.",
     "icon": "store",
-    "tint": "#32ADE6",
+    "tint": "#7FB3B3",
     "ram": 15,
     "version": "1.0",
     "mode": "data",
@@ -1761,8 +1761,8 @@
       "store.catalog",
       "system.packages"
     ],
-    "sha256": "5b7d2dc14571977f6c1dd1f9af65c9fa40350372be8374f46f3055b8a55bd9bb",
-    "bytes": 4024
+    "sha256": "26a6e6b0390fe7f5deff13505ca53e6aac9410c681cf43b942cbefc540d0063a",
+    "bytes": 4015
   },
   {
     "id": "qrcode",
@@ -1770,7 +1770,7 @@
     "category": "Utilidades",
     "description": "Gera e lê códigos QR localmente.",
     "icon": "grid",
-    "tint": "#0A84FF",
+    "tint": "#A9652F",
     "ram": 12,
     "version": "1.0",
     "mode": "static",
@@ -1783,8 +1783,8 @@
     "changelog": "1.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [],
-    "sha256": "f50dd8a69b10a0921dc4f94d44d3e3f0351473cc0b140be7bc44ad47c19e16bf",
-    "bytes": 3992
+    "sha256": "d68cf07bd20011d4af5b4272c66a7789752dedba1701a1a3bc9333d5bf2ae8fb",
+    "bytes": 3982
   },
   {
     "id": "barcode",
@@ -1792,7 +1792,7 @@
     "category": "Utilidades",
     "description": "Gera códigos EAN-13 e CODE128.",
     "icon": "grid",
-    "tint": "#8E8E93",
+    "tint": "#8B8F98",
     "ram": 12,
     "version": "1.0",
     "mode": "static",
@@ -1805,7 +1805,7 @@
     "changelog": "1.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [],
-    "sha256": "8f626136e732fd1cc867be4706a5afd81af39629342677964073a09fc6a80a89",
-    "bytes": 1163
+    "sha256": "eb72dc147070ccb5092d69e08685cfa13d5a71835c6043f845843d4f66bba71d",
+    "bytes": 1166
   }
 ]

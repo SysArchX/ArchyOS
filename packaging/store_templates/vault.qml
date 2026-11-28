@@ -58,7 +58,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: 66
-                    radius: 12
+                    radius: theme.radius
                     color: theme.container
                     Column {
                         x: 10
@@ -87,7 +87,7 @@ Item {
                         onClicked: vaultApp.generated = sys.vaultGenerate(24, true, true, true)
                         Rectangle {
                             anchors.fill: parent
-                            radius: 13
+                            radius: theme.radius
                             color: theme.blue
                             Text {
                                 anchors.centerIn: parent
@@ -102,7 +102,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: 34
-                    radius: 10
+                    radius: theme.radius
                     color: vaultApp.showAdd ? theme.fill : theme.blue
                     Text {
                         anchors.centerIn: parent
@@ -127,7 +127,7 @@ Item {
                     Rectangle {
                         width: parent.width
                         height: 150
-                        radius: 12
+                        radius: theme.radius
                         color: theme.container
                         Column {
                             x: 10
@@ -171,7 +171,7 @@ Item {
                     Rectangle {
                         width: parent.width
                         height: 32
-                        radius: 10
+                        radius: theme.radius
                         color: theme.green
                         Text {
                             anchors.centerIn: parent
@@ -188,7 +188,7 @@ Item {
                     delegate: Rectangle {
                         width: parent.width
                         height: 48
-                        radius: 10
+                        radius: theme.radius
                         color: theme.container
                         Column {
                             x: 10
@@ -225,7 +225,7 @@ Item {
                     visible: vaultApp.revealed !== "" || vaultApp.totp !== "------"
                     width: parent.width
                     height: 60
-                    radius: 10
+                    radius: theme.radius
                     color: theme.fill
                     Column {
                         x: 10

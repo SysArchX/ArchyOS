@@ -610,14 +610,14 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: 78
-                    radius: 12
+                    radius: theme.radius
                     color: theme.container
 
                     Rectangle {
                         x: 12
                         width: 46
                         height: 46
-                        radius: 23
+                        radius: theme.radius
                         anchors.verticalCenter: parent.verticalCenter
                         gradient: Gradient {
                             GradientStop { position: 0.0; color: theme.blue }
@@ -681,7 +681,7 @@ Item {
                     visible: settings.feature("enableCloud", true)
                     width: parent.width
                     height: 78
-                    radius: 12
+                    radius: theme.radius
                     color: theme.container
 
                     Rectangle {
@@ -689,7 +689,7 @@ Item {
                         y: 16
                         width: 46
                         height: 46
-                        radius: 23
+                        radius: theme.radius
                         gradient: Gradient {
                             GradientStop { position: 0.0; color: theme.blue }
                             GradientStop { position: 1.0; color: theme.indigo }
@@ -962,7 +962,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: 44
-                    radius: 12
+                    radius: theme.radius
                     color: theme.container
                     opacity: sys.btOn ? 1 : 0.4
 
@@ -1116,10 +1116,10 @@ Item {
                     Rectangle {
                         width: parent.width
                         height: 44
-                        radius: 11
+                        radius: theme.radius
                         color: theme.fill
                         border.width: 1
-                        border.color: Qt.rgba(1, 1, 1, 0.08)
+                        border.color: theme.border
 
                         Text {
                             anchors.centerIn: parent
@@ -1282,9 +1282,9 @@ Item {
 
                             Rectangle {
                                 anchors.fill: parent
-                                radius: 16
+                                radius: theme.radius
                                 border.width: theme.index === index ? 2 : 1
-                                border.color: theme.index === index ? "#FFFFFF" : Qt.rgba(1, 1, 1, 0.12)
+                                border.color: theme.index === index ? "#FFFFFF" : theme.press
                                 gradient: Gradient {
                                     GradientStop { position: 0.0; color: modelData.top }
                                     GradientStop { position: 0.55; color: modelData.mid }
@@ -1383,7 +1383,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: 44
-                    radius: 12
+                    radius: theme.radius
                     color: theme.container
 
                     Text {
@@ -1449,7 +1449,7 @@ Item {
                             x: 16
                             width: parent.width - 32
                             height: 44
-                            radius: 10
+                            radius: theme.radius
                             color: theme.high
 
                             TextInput {
@@ -1490,7 +1490,7 @@ Item {
                         x: 16
                         width: parent.width - 32
                         height: 44
-                        radius: 10
+                        radius: theme.radius
                         color: theme.blue
 
                         Text {
@@ -1525,7 +1525,7 @@ Item {
                             x: 16
                             width: parent.width - 32
                             height: 44
-                            radius: 10
+                            radius: theme.radius
                             color: theme.high
 
                             TextInput {
@@ -1569,7 +1569,7 @@ Item {
                         x: 16
                         width: parent.width - 32
                         height: 44
-                        radius: 10
+                        radius: theme.radius
                         color: theme.blue
 
                         Text {
@@ -1643,14 +1643,14 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: safetyCard.height + 24
-                    radius: 13
+                    radius: theme.radius
                     color: settings.safeMode()
                         ? Qt.rgba(1, 0.62, 0.25, 0.10)
                         : theme.container
                     border.width: 1
                     border.color: settings.safeMode()
                         ? Qt.rgba(1, 0.62, 0.25, 0.32)
-                        : Qt.rgba(1, 1, 1, 0.06)
+                        : theme.press
 
                     Column {
                         id: safetyCard
@@ -1666,7 +1666,7 @@ Item {
                             Rectangle {
                                 width: 40
                                 height: 40
-                                radius: 12
+                                radius: theme.radius
                                 color: settings.safeMode() ? theme.orange : theme.green
                                 Icon {
                                     anchors.centerIn: parent
@@ -1715,7 +1715,7 @@ Item {
                             visible: settings.safeMode()
                             width: parent.width
                             height: 44
-                            radius: 11
+                            radius: theme.radius
                             color: theme.accent
 
                             Text {
@@ -1774,10 +1774,10 @@ Item {
                              || settings.feature("enableUiUpdates", true)
                     width: parent.width
                     height: allUpdateColumn.height + 24
-                    radius: 13
+                    radius: theme.radius
                     color: theme.container
                     border.width: 1
-                    border.color: Qt.rgba(1, 1, 1, 0.06)
+                    border.color: theme.border
 
                     Column {
                         id: allUpdateColumn
@@ -1815,7 +1815,7 @@ Item {
                             Rectangle {
                                 width: (parent.width - 6) / 2
                                 height: 44
-                                radius: 11
+                                radius: theme.radius
                                 color: theme.blue
 
                                 Text {
@@ -1835,7 +1835,7 @@ Item {
                             Rectangle {
                                 width: (parent.width - 6) / 2
                                 height: 44
-                                radius: 11
+                                radius: theme.radius
                                 color: theme.green
 
                                 Text {
@@ -1860,10 +1860,10 @@ Item {
                     visible: settings.feature("enableStoreUpdates", true)
                     width: parent.width
                     height: updateCardColumn.height + 24
-                    radius: 13
+                    radius: theme.radius
                     color: theme.container
                     border.width: 1
-                    border.color: Qt.rgba(1, 1, 1, 0.06)
+                    border.color: theme.border
 
                     Column {
                         id: updateCardColumn
@@ -1884,7 +1884,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                             }
                             Rectangle {
-                                radius: 9
+                                radius: theme.radius
                                 height: 22
                                 width: stateLabel.implicitWidth + 14
                                 color: settings.updateState() === "failed"
@@ -1951,13 +1951,13 @@ Item {
                         Rectangle {
                             width: parent.width
                             height: 5
-                            radius: 2
+                            radius: theme.radius
                             color: theme.high
 
                             Rectangle {
                                 width: parent.width * settings.updateProgress()
                                 height: parent.height
-                                radius: 2
+                                radius: theme.radius
                                 color: settings.updateFailed() ? theme.red : theme.accent
                                 Behavior on width {
                                     NumberAnimation { duration: settings.animMs }
@@ -1972,7 +1972,7 @@ Item {
                             Rectangle {
                                 width: (parent.width - 12) / 3
                                 height: 44
-                                radius: 11
+                                radius: theme.radius
                                 color: theme.blue
 
                                 Text {
@@ -1992,7 +1992,7 @@ Item {
                             Rectangle {
                                 width: (parent.width - 12) / 3
                                 height: 44
-                                radius: 11
+                                radius: theme.radius
                                 color: settings.canApplyAny() ? theme.green : theme.fill
                                 opacity: settings.canApplyAny() ? 1 : 0.5
 
@@ -2014,7 +2014,7 @@ Item {
                             Rectangle {
                                 width: (parent.width - 12) / 3
                                 height: 44
-                                radius: 11
+                                radius: theme.radius
                                 color: theme.fill
                                 opacity: settings.canRollbackAny() ? 1 : 0.5
 
@@ -2234,7 +2234,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: 80
-                    radius: 12
+                    radius: theme.radius
                     color: theme.container
 
                     Row {
@@ -2245,7 +2245,7 @@ Item {
                         Rectangle {
                             width: 44
                             height: 44
-                            radius: 22
+                            radius: theme.radius
                             gradient: Gradient {
                                 GradientStop { position: 0.0; color: theme.blue }
                                 GradientStop { position: 1.0; color: theme.indigo }
@@ -2308,7 +2308,7 @@ Item {
                     visible: typeof sys.cloudError === "string" && sys.cloudError !== ""
                     width: parent.width
                     height: cloudErrorColumn.height + 16
-                    radius: 11
+                    radius: theme.radius
                     color: Qt.rgba(1, 0.27, 0.23, 0.10)
                     border.width: 1
                     border.color: Qt.rgba(1, 0.27, 0.23, 0.28)
@@ -2332,7 +2332,7 @@ Item {
                         Rectangle {
                             width: 112
                             height: 44
-                            radius: 10
+                            radius: theme.radius
                             color: theme.fill
 
                             Text {
@@ -2360,7 +2360,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: 44
-                    radius: 11
+                    radius: theme.radius
                     color: sys.cloudBusy ? theme.fill : theme.blue
 
                     Row {
@@ -2388,7 +2388,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: 44
-                    radius: 11
+                    radius: theme.radius
                     color: theme.fill
 
                     Text {
@@ -2409,7 +2409,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: 44
-                    radius: 11
+                    radius: theme.radius
                     color: theme.blue
 
                     Text {
@@ -2465,7 +2465,7 @@ Item {
                                 Rectangle {
                                     width: 44
                                     height: 44
-                                    radius: 10
+                                    radius: theme.radius
                                     color: theme.fill
 
                                     Text {
@@ -2495,7 +2495,7 @@ Item {
                                 Rectangle {
                                     width: 44
                                     height: 44
-                                    radius: 10
+                                    radius: theme.radius
                                     color: theme.fill
 
                                     Text {
@@ -2570,13 +2570,12 @@ Item {
                                 delegate: Rectangle {
                                     width: 100
                                     height: 60
-                                    radius: 14
-
+                                    radius: theme.radius
                                     property bool done: index < settings.calibrationPoints().length
 
                                     color: done ? theme.blue : theme.high
                                     border.width: 1
-                                    border.color: done ? theme.blue : Qt.rgba(1, 1, 1, 0.10)
+                                    border.color: done ? theme.blue : theme.press
 
                                     Text {
                                         anchors.centerIn: parent
@@ -2609,7 +2608,7 @@ Item {
                             Rectangle {
                                 width: 120
                                 height: 44
-                                radius: 11
+                                radius: theme.radius
                                 color: theme.fill
 
                                 Text {
@@ -2629,7 +2628,7 @@ Item {
                             Rectangle {
                                 width: 120
                                 height: 44
-                                radius: 11
+                                radius: theme.radius
                                 color: settings.calibrationPoints().length >= 4 ? theme.blue : theme.fill
 
                                 Text {
@@ -2692,7 +2691,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 80
                                 height: 44
-                                radius: 10
+                                radius: theme.radius
                                 color: theme.blue
 
                                 Text {
@@ -2725,7 +2724,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: 44
-                    radius: 11
+                    radius: theme.radius
                     color: theme.fill
 
                     Text {

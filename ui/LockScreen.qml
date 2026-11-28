@@ -238,7 +238,7 @@ Item {
                 delegate: Rectangle {
                     width: 13
                     height: 13
-                    radius: 6.5
+                    radius: theme.radius
                     color: lock.entered.length > index ? theme.text : "transparent"
                     border.width: 1.4
                     border.color: theme.text
@@ -283,10 +283,10 @@ Item {
                         anchors.centerIn: parent
                         width: 58
                         height: 58
-                        radius: 29
+                        radius: theme.radius
                         color: keyMouse.pressed
                             ? Qt.rgba(1, 1, 1, 0.30)
-                            : Qt.rgba(1, 1, 1, 0.14)
+                            : theme.press
 
                         Text {
                             visible: modelData !== "del" && modelData !== ""
@@ -331,8 +331,8 @@ Item {
             Rectangle {
                 width: parent.width
                 height: 42
-                radius: 12
-                color: Qt.rgba(1, 1, 1, 0.12)
+                radius: theme.radius
+                color: theme.press
 
                 TextInput {
                     id: passwordInput
@@ -358,7 +358,7 @@ Item {
             Rectangle {
                 width: parent.width
                 height: 44
-                radius: 12
+                radius: theme.radius
                 color: theme.blue
 
                 Text {

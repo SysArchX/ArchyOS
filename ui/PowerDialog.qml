@@ -43,11 +43,11 @@ Item {
         id: card
         width: Math.min(272, dialog.width - 32)
         height: content.height
-        radius: 22
+        radius: theme.radius
         anchors.centerIn: parent
         color: Qt.rgba(0.17, 0.17, 0.18, 0.98)
         border.width: 1
-        border.color: Qt.rgba(1, 1, 1, 0.08)
+        border.color: theme.border
 
         Column {
             id: content
@@ -178,7 +178,7 @@ Item {
 
                     Rectangle {
                         anchors.fill: parent
-                        color: actionMouse.pressed ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
+                        color: actionMouse.pressed ? theme.press : "transparent"
                     }
 
                     Text {
@@ -215,7 +215,7 @@ Item {
 
                 Rectangle {
                     anchors.fill: parent
-                    color: cancelMouse.pressed ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
+                    color: cancelMouse.pressed ? theme.press : "transparent"
                 }
 
                 Text {

@@ -116,7 +116,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: 38
-                    radius: 10
+                    radius: theme.radius
                     color: theme.container
 
                     Icon {
@@ -167,7 +167,7 @@ Item {
                     visible: sys.httpShareOn
                     width: parent.width
                     height: 40
-                    radius: 12
+                    radius: theme.radius
                     color: Qt.rgba(0.04, 0.52, 1.0, 0.18)
 
                     Icon {
@@ -201,7 +201,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: Math.min(230, Math.max(92, Math.floor(fileColumn.height / 46) * 46))
-                    radius: 12
+                    radius: theme.radius
                     color: theme.container
                     clip: true
 
@@ -227,14 +227,14 @@ Item {
 
                                     Rectangle {
                                         anchors.fill: parent
-                                        color: rowPress.pressed ? Qt.rgba(1, 1, 1, 0.06) : "transparent"
+                                        color: rowPress.pressed ? theme.press : "transparent"
                                     }
 
                                     Rectangle {
                                         x: 12
                                         width: 28
                                         height: 28
-                                        radius: 7
+                                        radius: theme.radius
                                         anchors.verticalCenter: parent.verticalCenter
                                         color: modelData.isDir ? theme.blue : theme.fill
 
@@ -333,7 +333,7 @@ Item {
                     Rectangle {
                         width: (parent.width - 8) / 2
                         height: 44
-                        radius: 10
+                        radius: theme.radius
                         color: theme.container
 
                         Row {
@@ -368,7 +368,7 @@ Item {
                     Rectangle {
                         width: (parent.width - 8) / 2
                         height: 44
-                        radius: 10
+                        radius: theme.radius
                         color: theme.container
 
                         Row {
@@ -429,10 +429,10 @@ Item {
                 height: parent.height - 24
                 y: 12
                 x: 12
-                radius: 20
-                color: "#1C1C1E"
+                radius: theme.radius
+                color: "#17171B"
                 border.width: 1
-                border.color: Qt.rgba(1, 1, 1, 0.08)
+                border.color: theme.border
 
                 Text {
                     id: previewHeading
@@ -513,7 +513,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: 64
-                    radius: 14
+                    radius: theme.radius
                     color: Qt.rgba(0.17, 0.17, 0.18, 0.98)
 
                     Column {
@@ -546,7 +546,7 @@ Item {
 
                 Rectangle {
                     width: parent.width
-                    radius: 14
+                    radius: theme.radius
                     height: actions.height
                     color: Qt.rgba(0.17, 0.17, 0.18, 0.98)
 
@@ -575,7 +575,7 @@ Item {
 
                                 Rectangle {
                                     anchors.fill: parent
-                                    color: actionPress.pressed ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
+                                    color: actionPress.pressed ? theme.press : "transparent"
                                 }
 
                                 Text {
@@ -610,7 +610,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: 46
-                    radius: 14
+                    radius: theme.radius
                     color: Qt.rgba(0.17, 0.17, 0.18, 0.98)
 
                     Text {
@@ -645,11 +645,11 @@ Item {
             Rectangle {
                 width: parent.width - 48
                 height: 196
-                radius: 20
+                radius: theme.radius
                 anchors.centerIn: parent
                 color: Qt.rgba(0.17, 0.17, 0.18, 0.98)
                 border.width: 1
-                border.color: Qt.rgba(1, 1, 1, 0.08)
+                border.color: theme.border
 
                 Column {
                     anchors.fill: parent
@@ -666,7 +666,7 @@ Item {
                     Rectangle {
                         width: parent.width
                         height: 34
-                        radius: 9
+                        radius: theme.radius
                         color: theme.high
 
                         TextInput {
@@ -696,7 +696,7 @@ Item {
                         Rectangle {
                             width: (parent.width - 8) / 2
                             height: 44
-                            radius: 9
+                            radius: theme.radius
                             color: theme.fill
 
                             Text {
@@ -720,7 +720,7 @@ Item {
                         Rectangle {
                             width: (parent.width - 8) / 2
                             height: 44
-                            radius: 9
+                            radius: theme.radius
                             color: theme.blue
 
                             Text {

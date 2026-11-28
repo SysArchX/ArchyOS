@@ -50,7 +50,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: 34
-                    radius: 10
+                    radius: theme.radius
                     color: theme.container
 
                     Text {
@@ -79,7 +79,7 @@ Item {
                     delegate: Rectangle {
                         width: parent.width
                         height: 52
-                        radius: 10
+                        radius: theme.radius
                         color: theme.container
 
                         Column {

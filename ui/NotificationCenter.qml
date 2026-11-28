@@ -1,29 +1,29 @@
 import QtQuick
 
-// Archy OS Notification Center, aberto pelo botão Avisos da barra superior.
+// Archy OS Notification Center: solid graphite surface, square tiles and the
+// same six-pixel geometry as every other panel. Opened by Avisos in the rail.
 Item {
     id: nc
 
     property bool open: false
     readonly property int animMs: sys.ecoMode ? 90 : 260
 
-    // Stay in the visual tree until the exit fade has finished.
+    signal closeRequested()
+    signal appRequested(string id)
+
     opacity: nc.open ? 1 : 0
     visible: opacity > 0.01
     Behavior on opacity { NumberAnimation { duration: nc.animMs; easing.type: Easing.OutCubic } }
-
-    signal closeRequested()
-    signal appRequested(string id)
 
     Rectangle {
         id: panel
         width: parent.width
         height: parent.height + 40
         y: nc.open ? 0 : -height
-        radius: 8
-        color: theme.curtain
+        radius: theme.radius
+        color: theme.surface
         border.width: 1
-        border.color: Qt.rgba(1, 1, 1, 0.06)
+        border.color: theme.border
 
         Behavior on y {
             NumberAnimation { duration: nc.animMs; easing.type: Easing.OutCubic }
@@ -32,16 +32,25 @@ Item {
         MouseArea { anchors.fill: parent }
 
         Rectangle {
+            x: 0
+            y: 0
+            width: 3
+            height: parent.height
+            color: theme.primary
+            opacity: 0.85
+        }
+
+        Rectangle {
             anchors.right: parent.right
-            anchors.rightMargin: 14
+            anchors.rightMargin: 12
             anchors.top: parent.top
             anchors.topMargin: 12
-            width: 58
-            height: 28
-            radius: 5
-            color: ncClosePress.pressed ? theme.high : "transparent"
+            width: 62
+            height: 30
+            radius: theme.radius
+            color: ncClosePress.pressed ? theme.high : theme.container
             border.width: 1
-            border.color: Qt.rgba(1, 1, 1, 0.10)
+            border.color: theme.border
 
             Text {
                 anchors.centerIn: parent
@@ -62,53 +71,67 @@ Item {
         }
 
         Text {
-            id: bigClock
-            x: 22
-            y: 18
-            text: sys.clock
+            x: 16
+            y: 14
+            text: "Avisos"
             color: theme.text
-            font.pixelSize: 46
-            font.weight: Font.Light
-            font.letterSpacing: -1.5
+            font.pixelSize: 14
+            font.bold: true
         }
-
         Text {
-            x: 24
-            y: 70
+            x: 16
+            y: 38
             text: sys.longDate
             color: theme.subtext
             font.pixelSize: 11
-            font.bold: true
         }
 
-        Row {
-            x: 22
-            y: 94
-            width: parent.width - 44
+        Text {
+            id: bigClock
+            x: 16
+            y: 56
+            text: sys.clock
+            color: theme.text
+            font.pixelSize: 38
+            font.weight: Font.DemiBold
+            font.letterSpacing: -1.4
+        }
+
+        Rectangle {
+            x: 16
+            y: 106
+            width: parent.width - 32
+            height: 30
+            radius: theme.radius
+            color: theme.container
+            border.width: 1
+            border.color: theme.border
 
             Text {
+                x: 10
+                anchors.verticalCenter: parent.verticalCenter
                 text: "Notificações"
                 color: theme.text
                 font.pixelSize: 12
                 font.bold: true
-                anchors.verticalCenter: parent.verticalCenter
             }
-
-            Item { width: parent.width - 150; height: 1 }
-
             Text {
-                text: sys.notifications.length > 0 ? "Limpar" : ""
-                color: theme.blue
-                font.pixelSize: 11
+                anchors.right: parent.right
+                anchors.rightMargin: 10
                 anchors.verticalCenter: parent.verticalCenter
+                text: sys.notifications.length > 0 ? "Limpar" : "Nenhuma"
+                color: sys.notifications.length > 0 ? theme.primary : theme.outline
+                font.pixelSize: 11
+                font.bold: true
 
                 MouseArea {
                     anchors.fill: parent
-                    anchors.margins: -14
+                    anchors.margins: -12
                     onClicked: sys.clearNotifications()
                     Accessible.name: "Limpar notificações"
                     Accessible.role: Accessible.Button
                     activeFocusOnTab: nc.open
+                    enabled: sys.notifications.length > 0
                 }
             }
         }
@@ -116,9 +139,9 @@ Item {
         Flickable {
             id: list
             x: 12
-            y: 114
+            y: 146
             width: parent.width - 24
-            height: 300
+            height: parent.height - y - 12
             contentWidth: width
             contentHeight: cards.height
             clip: true
@@ -135,34 +158,42 @@ Item {
                     delegate: Rectangle {
                         id: card
                         width: cards.width
-                        height: 60
-                        radius: 6
-                        color: Qt.rgba(0.17, 0.17, 0.18, 0.94)
+                        height: 66
+                        radius: theme.radius
+                        color: theme.container
                         border.width: 1
-                        border.color: Qt.rgba(1, 1, 1, 0.06)
+                        border.color: theme.border
+
+                        Rectangle {
+                            x: 0
+                            width: 3
+                            height: parent.height
+                            color: theme.primary
+                            opacity: 0.8
+                        }
 
                         Rectangle {
                             id: tile
-                            x: 10
-                            width: 32
-                            height: 32
-                            radius: 9
+                            x: 12
+                            width: 36
+                            height: 36
+                            radius: theme.radius
                             anchors.verticalCenter: parent.verticalCenter
-                            color: theme.blue
+                            color: cardPress.pressed ? theme.high : theme.fill
 
                             Icon {
                                 anchors.centerIn: parent
                                 name: modelData.icon
-                                size: 16
-                                color: "#FFFFFF"
+                                size: 17
+                                color: theme.primary
                             }
                         }
 
                         Column {
-                            x: 52
-                            width: parent.width - 96
+                            x: 58
+                            width: parent.width - 100
                             anchors.verticalCenter: parent.verticalCenter
-                            spacing: 1
+                            spacing: 2
 
                             Text {
                                 text: modelData.title
@@ -188,10 +219,11 @@ Item {
                             anchors.topMargin: 10
                             text: modelData.time
                             color: theme.outline
-                            font.pixelSize: 11
+                            font.pixelSize: 10
                         }
 
                         MouseArea {
+                            id: cardPress
                             anchors.fill: parent
                             onClicked: {
                                 if (modelData.app !== "")
@@ -211,17 +243,27 @@ Item {
                 Item {
                     visible: sys.notifications.length === 0
                     width: cards.width
-                    height: 140
+                    height: 150
 
                     Column {
                         anchors.centerIn: parent
-                        spacing: 6
+                        spacing: 8
 
-                        Icon {
-                            name: "check"
-                            size: 26
-                            color: theme.outline
+                        Rectangle {
+                            width: 44
+                            height: 44
+                            radius: theme.radius
+                            color: theme.container
+                            border.width: 1
+                            border.color: theme.border
                             anchors.horizontalCenter: parent.horizontalCenter
+
+                            Icon {
+                                anchors.centerIn: parent
+                                name: "check"
+                                size: 21
+                                color: theme.outline
+                            }
                         }
                         Text {
                             text: "Sem notificações"
@@ -233,6 +275,5 @@ Item {
                 }
             }
         }
-
     }
 }

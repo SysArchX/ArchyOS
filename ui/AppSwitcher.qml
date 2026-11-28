@@ -87,11 +87,11 @@ Item {
                         width: parent.width
                         height: 300
                         y: 14 - cardSlot.lift
-                        radius: 26
+                        radius: theme.radius
                         clip: true
                         color: "#111114"
                         border.width: 1
-                        border.color: Qt.rgba(1, 1, 1, 0.12)
+                        border.color: theme.border
                         scale: cardSlot.lift > 0 ? 0.96 : 1
 
                         Behavior on y {
@@ -136,7 +136,7 @@ Item {
                             anchors.verticalCenterOffset: 14
                             name: modelData.icon
                             size: 44
-                            color: Qt.rgba(1, 1, 1, 0.16)
+                            color: theme.press
                         }
 
                         Text {

@@ -61,14 +61,14 @@ Item {
             Rectangle {
                 width: parent.width
                 height: 82
-                radius: 14
+                radius: theme.radius
                 color: theme.container
 
                 Rectangle {
                     x: 12
                     width: 44
                     height: 44
-                    radius: 22
+                    radius: theme.radius
                     anchors.verticalCenter: parent.verticalCenter
                     color: sys.wifiOn ? theme.blue : theme.fill
 
@@ -200,7 +200,7 @@ Item {
             Rectangle {
                 width: parent.width
                 height: 44
-                radius: 12
+                radius: theme.radius
                 color: theme.container
 
                 Row {
@@ -271,11 +271,11 @@ Item {
         Rectangle {
             width: parent.width - 40
             height: 196
-            radius: 20
+            radius: theme.radius
             anchors.centerIn: parent
             color: Qt.rgba(0.17, 0.17, 0.18, 0.98)
             border.width: 1
-            border.color: Qt.rgba(1, 1, 1, 0.08)
+            border.color: theme.border
 
             Column {
                 anchors.fill: parent
@@ -299,7 +299,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: 44
-                    radius: 10
+                    radius: theme.radius
                     color: theme.high
 
                     TextInput {
@@ -330,7 +330,7 @@ Item {
                     Rectangle {
                         width: (parent.width - 8) / 2
                         height: 44
-                        radius: 10
+                        radius: theme.radius
                         color: theme.fill
 
                         Text {
@@ -351,7 +351,7 @@ Item {
                     Rectangle {
                         width: (parent.width - 8) / 2
                         height: 44
-                        radius: 10
+                        radius: theme.radius
                         color: theme.blue
 
                         Text {

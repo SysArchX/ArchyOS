@@ -178,10 +178,10 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: Math.max(78, headerText.height + 24)
-                    radius: 16
+                    radius: theme.radius
                     color: theme.container
                     border.width: 1
-                    border.color: Qt.rgba(1, 1, 1, 0.06)
+                    border.color: theme.border
 
                     AppIcon {
                         id: heroIcon
@@ -289,7 +289,7 @@ Item {
                             Rectangle {
                                 width: parent.width
                                 height: rowColumn.height
-                                radius: 12
+                                radius: theme.radius
                                 color: theme.container
                                 clip: true
 
@@ -313,7 +313,7 @@ Item {
 
                                             Rectangle {
                                                 anchors.fill: parent
-                                                color: rowMouse.pressed ? Qt.rgba(1, 1, 1, 0.06)
+                                                color: rowMouse.pressed ? theme.press
                                                     : "transparent"
                                             }
 
@@ -321,7 +321,7 @@ Item {
                                                 x: 10
                                                 width: 28
                                                 height: 28
-                                                radius: 8
+                                                radius: theme.radius
                                                 anchors.verticalCenter: parent.verticalCenter
                                                 color: theme.accent
                                                 Icon {
@@ -397,7 +397,7 @@ Item {
                     visible: !app.loading && app.errorText === "" && !app.hasRows()
                     width: parent.width
                     height: visible ? 128 : 0
-                    radius: 12
+                    radius: theme.radius
                     color: theme.container
                     clip: true
 
@@ -428,7 +428,7 @@ Item {
                         Rectangle {
                             width: 120
                             height: 44
-                            radius: 11
+                            radius: theme.radius
                             color: theme.fill
 
                             Text {
@@ -455,7 +455,7 @@ Item {
                     visible: app.errorText !== ""
                     width: parent.width
                     height: visible ? errorColumn.height + 20 : 0
-                    radius: 12
+                    radius: theme.radius
                     color: Qt.rgba(1, 0.27, 0.23, 0.10)
                     border.width: visible ? 1 : 0
                     border.color: Qt.rgba(1, 0.27, 0.23, 0.32)
@@ -482,7 +482,7 @@ Item {
                         Rectangle {
                             width: 120
                             height: 44
-                            radius: 11
+                            radius: theme.radius
                             color: theme.fill
 
                             Text {
@@ -513,7 +513,7 @@ Item {
 
                         width: contentColumn.width
                         height: 44
-                        radius: 11
+                        radius: theme.radius
                         color: destructive ? Qt.rgba(1, 0.27, 0.23, 0.10) : theme.accent
                         border.width: destructive ? 1 : 0
                         border.color: Qt.rgba(1, 0.27, 0.23, 0.35)
@@ -521,7 +521,7 @@ Item {
                         Rectangle {
                             anchors.fill: parent
                             radius: parent.radius
-                            color: actionMouse.pressed ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
+                            color: actionMouse.pressed ? theme.press : "transparent"
                         }
                         Text {
                             anchors.centerIn: parent

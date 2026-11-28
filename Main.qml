@@ -460,7 +460,7 @@ Window {
                 width: 128
                 height: 44
                 anchors.verticalCenter: parent.verticalCenter
-                radius: 10
+                radius: theme.radius
                 color: theme.orange
 
                 Text {
@@ -579,7 +579,7 @@ Window {
             anchors.left: parent.left
             anchors.right: parent.right
             height: 1
-            color: Qt.rgba(1, 1, 1, 0.08)
+            color: theme.press
         }
         Rectangle {
             x: 0
@@ -609,10 +609,10 @@ Window {
                         y: 4
                         width: parent.width - 12
                         height: 32
-                        radius: 6
+                        radius: theme.radius
                         color: railPress.pressed ? theme.high : "transparent"
                         border.width: 1
-                        border.color: Qt.rgba(1, 1, 1, 0.08)
+                        border.color: theme.border
 
                         Icon {
                             x: 5
@@ -748,10 +748,10 @@ Window {
         z: 120
         width: Math.min(root.width - 40, 250)
         height: 40
-        radius: 6
+        radius: theme.radius
         color: Qt.rgba(0.07, 0.07, 0.08, 0.97)
         border.width: 1
-        border.color: Qt.rgba(1, 1, 1, 0.10)
+        border.color: theme.border
         anchors.horizontalCenter: parent.horizontalCenter
         y: (root.keyboardOpen ? root.height - keyboard.height : root.height - root.hiH) - 46
         opacity: root.toastVisible ? 1 : 0

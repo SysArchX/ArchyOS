@@ -7,30 +7,30 @@ PALETTES = [
     {
         "name": "Cobre",
         "accent": "#C98241",
-        "wallTop": "#1A1410",
-        "wallMid": "#241A12",
-        "wallBottom": "#09090B",
+        "wallTop": "#241B16",
+        "wallMid": "#1A1512",
+        "wallBottom": "#101013",
     },
     {
         "name": "Turquesa",
         "accent": "#7FB3B3",
-        "wallTop": "#10191A",
-        "wallMid": "#142324",
-        "wallBottom": "#080A0B",
+        "wallTop": "#162526",
+        "wallMid": "#101B1D",
+        "wallBottom": "#0C1113",
     },
     {
         "name": "Oliva",
         "accent": "#A9B969",
-        "wallTop": "#171A11",
-        "wallMid": "#202617",
-        "wallBottom": "#080A07",
+        "wallTop": "#20261A",
+        "wallMid": "#171B13",
+        "wallBottom": "#0E110C",
     },
     {
         "name": "Cardume",
         "accent": "#6E9FD1",
-        "wallTop": "#101722",
-        "wallMid": "#14202C",
-        "wallBottom": "#07090D",
+        "wallTop": "#18222E",
+        "wallMid": "#101821",
+        "wallBottom": "#0B0F14",
     },
 ]
 
@@ -170,16 +170,32 @@ class Theme(QObject):
     @Property(QColor, notify=changed)
     def dock(self):
         # Superfície do painel inferior: grafite fechado com leve transparência.
-        return _rgba("#111114", 190)
+        return _rgba("#17171B", 235)
 
     @Property(QColor, notify=changed)
     def curtain(self):
         # Fundo dos painéis de avisos e controles.
-        return _rgba("#0B0B0E", 235)
+        return _rgba("#111114", 250)
 
     @Property(QColor, notify=changed)
     def separator(self):
         return _rgba("#3A3A42", 190)
+
+    @Property(int, notify=changed)
+    def radius(self):
+        return 6
+
+    @Property(int, notify=changed)
+    def panelRadius(self):
+        return 8
+
+    @Property(QColor, notify=changed)
+    def border(self):
+        return _rgba("#FFFFFF", 26)
+
+    @Property(QColor, notify=changed)
+    def press(self):
+        return _rgba("#FFFFFF", 14)
 
     @Property(QColor, notify=changed)
     def primary(self):

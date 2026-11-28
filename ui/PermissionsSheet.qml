@@ -96,11 +96,11 @@ Item {
         id: card
         width: sheet.width - 32
         height: Math.min(400, sheet.height - 64)
-        radius: 20
+        radius: theme.radius
         anchors.centerIn: parent
         color: Qt.rgba(0.17, 0.17, 0.18, 0.99)
         border.width: 1
-        border.color: Qt.rgba(1, 1, 1, 0.08)
+        border.color: theme.border
 
         Column {
             anchors.fill: parent
@@ -134,7 +134,7 @@ Item {
                 Rectangle {
                     width: 44
                     height: 44
-                    radius: 22
+                    radius: theme.radius
                     color: theme.fill
                     Text {
                         anchors.centerIn: parent
@@ -178,7 +178,7 @@ Item {
                                 y: 3
                                 width: 30
                                 height: 30
-                                radius: 8
+                                radius: theme.radius
                                 color: sheet.granted(labelOf(modelData)) ? theme.green : theme.orange
 
                                 Icon {
@@ -219,7 +219,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 64
                                 height: 26
-                                radius: 13
+                                radius: theme.radius
                                 color: sheet.granted(labelOf(modelData))
                                     ? Qt.rgba(0.27, 0.85, 0.53, 0.16)
                                     : Qt.rgba(1, 0.62, 0.25, 0.14)
@@ -263,7 +263,7 @@ Item {
             Rectangle {
                 width: parent.width
                 height: 44
-                radius: 12
+                radius: theme.radius
                 color: theme.accent
 
                 Text {

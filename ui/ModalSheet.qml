@@ -44,11 +44,11 @@ Item {
         id: card
         width: sheet.width - 24
         height: Math.min(sheet.maxHeight, sheet.height - 52)
-        radius: 20
+        radius: theme.radius
         anchors.centerIn: parent
         color: Qt.rgba(0.17, 0.17, 0.18, 0.99)
         border.width: 1
-        border.color: Qt.rgba(1, 1, 1, 0.08)
+        border.color: theme.border
 
         Column {
             anchors.fill: parent
@@ -86,7 +86,7 @@ Item {
                 Rectangle {
                     width: 44
                     height: 44
-                    radius: 14
+                    radius: theme.radius
                     color: theme.fill
 
                     Text {

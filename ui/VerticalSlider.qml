@@ -1,13 +1,13 @@
 import QtQuick
 
-// Archy OS Control Center vertical slider: rounded track that fills from the
-// bottom, glyph pinned to the bottom edge and adapting to the fill colour.
+// Archy OS Control Center vertical slider: solid track that fills from the
+// bottom with the accent colour, glyph pinned to the bottom edge.
 Item {
     id: slider
 
     property real value: 50
     property string glyph: "sun"
-    property color activeColor: "#FFFFFF"
+    property color activeColor: theme.primary
     readonly property int animMs: sys.ecoMode ? 55 : 70
 
     signal moved(real value)
@@ -17,8 +17,10 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: 22
-        color: Qt.rgba(1, 1, 1, 0.10)
+        radius: theme.radius
+        color: theme.container
+        border.width: 1
+        border.color: theme.border
     }
 
     Rectangle {
@@ -26,8 +28,9 @@ Item {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         height: Math.max(24, (slider.value / 100) * parent.height)
-        radius: 22
+        radius: theme.radius
         color: slider.activeColor
+        opacity: 0.92
 
         Behavior on height {
             NumberAnimation { duration: slider.animMs }
@@ -40,7 +43,7 @@ Item {
         anchors.bottomMargin: 10
         name: slider.glyph
         size: 20
-        color: slider.value > 22 ? "#1C1C1E" : "#FFFFFF"
+        color: "#FFFFFF"
     }
 
     MouseArea {

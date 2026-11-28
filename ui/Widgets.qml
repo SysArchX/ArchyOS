@@ -66,10 +66,10 @@ Item {
             delegate: Rectangle {
                 width: (strip.width - 44) / 3
                 height: 48
-                radius: 14
+                radius: theme.radius
                 color: Qt.rgba(0.13, 0.13, 0.14, 0.88)
                 border.width: 1
-                border.color: Qt.rgba(1, 1, 1, 0.07)
+                border.color: theme.border
 
                 Row {
                     x: 8
@@ -79,8 +79,8 @@ Item {
                     Rectangle {
                         width: 26
                         height: 26
-                        radius: 8
-                        color: Qt.rgba(1, 1, 1, 0.10)
+                        radius: theme.radius
+                        color: theme.press
 
                         Icon {
                             anchors.centerIn: parent

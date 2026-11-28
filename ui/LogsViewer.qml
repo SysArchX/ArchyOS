@@ -51,7 +51,7 @@ ModalSheet {
         Rectangle {
             width: parent.width
             height: 44
-            radius: 12
+            radius: theme.radius
             color: theme.fill
 
             TextInput {
@@ -89,7 +89,7 @@ ModalSheet {
                     delegate: Rectangle {
                         width: streamColumn.width
                         height: 28
-                        radius: 6
+                        radius: theme.radius
                         color: index % 2 === 0 ? Qt.rgba(1, 1, 1, 0.03) : "transparent"
 
                         Text {
@@ -121,7 +121,7 @@ ModalSheet {
         Rectangle {
             width: parent.width
             height: 44
-            radius: 12
+            radius: theme.radius
             color: theme.blue
 
             Text {

@@ -52,10 +52,10 @@ Item {
                 Rectangle {
                     width: 26
                     height: 26
-                    radius: 5
+                    radius: theme.radius
                     color: mouse.pressed ? theme.high : "transparent"
                     border.width: 1
-                    border.color: Qt.rgba(1, 1, 1, 0.12)
+                    border.color: theme.border
 
                     Icon {
                         anchors.centerIn: parent

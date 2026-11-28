@@ -98,13 +98,13 @@ ModalSheet {
             Rectangle {
                 width: parent.width
                 height: 180
-                radius: 12
+                radius: theme.radius
                 color: theme.container
 
                 Rectangle {
                     width: 112
                     height: 112
-                    radius: 8
+                    radius: theme.radius
                     color: "#FFFFFF"
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: 10
@@ -163,7 +163,7 @@ ModalSheet {
                 delegate: Rectangle {
                     width: parent.width
                     height: 56
-                    radius: 12
+                    radius: theme.radius
                     color: totp.selectedId === totp.accountId(modelData) ? theme.fill : theme.container
 
                     Column {
@@ -191,7 +191,7 @@ ModalSheet {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 44
                         height: 44
-                        radius: 12
+                        radius: theme.radius
                         color: "transparent"
 
                         Icon {
@@ -214,7 +214,7 @@ ModalSheet {
             Rectangle {
                 width: parent.width
                 height: 44
-                radius: 12
+                radius: theme.radius
                 color: theme.fill
 
                 TextInput {
@@ -236,7 +236,7 @@ ModalSheet {
             Rectangle {
                 width: parent.width
                 height: 44
-                radius: 12
+                radius: theme.radius
                 color: theme.blue
 
                 Text {

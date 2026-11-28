@@ -44,7 +44,7 @@ Item {
     Rectangle {
         width: 14
         height: 14
-        radius: 3
+        radius: theme.radius
         color: theme.text
         border.width: 1
         border.color: Qt.rgba(0, 0, 0, 0.35)

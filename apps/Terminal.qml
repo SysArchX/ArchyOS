@@ -77,10 +77,10 @@ Item {
                 id: logBox
                 width: parent.width
                 height: parent.height - keys.height - bar.height - 16
-                radius: 14
+                radius: theme.radius
                 color: "#0B0B0D"
                 border.width: 1
-                border.color: Qt.rgba(1, 1, 1, 0.07)
+                border.color: theme.border
                 clip: true
 
                 Flickable {
@@ -148,7 +148,7 @@ Item {
                             keyHeight: 26
                             label: modelData.label
                             labelSize: 8
-                            baseColor: "#2C2C2E"
+                            baseColor: "#202026"
                             onTapped: {
                                 if (modelData.kind.length === 1)
                                     term.insertText(modelData.kind)
@@ -164,8 +164,8 @@ Item {
                 id: bar
                 width: parent.width
                 height: 40
-                radius: 12
-                color: "#1C1C1E"
+                radius: theme.radius
+                color: "#17171B"
 
                 Text {
                     x: 12
@@ -209,7 +209,7 @@ Item {
                 Rectangle {
                     width: 30
                     height: 30
-                    radius: 15
+                    radius: theme.radius
                     anchors.right: parent.right
                     anchors.rightMargin: 5
                     anchors.verticalCenter: parent.verticalCenter

@@ -139,10 +139,10 @@ Item {
         y: 26
         width: spotlight.width - 24
         height: Math.min(400, spotlight.height - 80)
-        radius: 20
+        radius: theme.radius
         color: Qt.rgba(0.17, 0.17, 0.18, 0.99)
         border.width: 1
-        border.color: Qt.rgba(1, 1, 1, 0.08)
+        border.color: theme.border
 
         Column {
             anchors.fill: parent
@@ -156,7 +156,7 @@ Item {
                 Rectangle {
                     width: parent.width - 52
                     height: 44
-                    radius: 13
+                    radius: theme.radius
                     color: theme.high
 
                     Icon {
@@ -201,7 +201,7 @@ Item {
                 Rectangle {
                     width: 44
                     height: 44
-                    radius: 13
+                    radius: theme.radius
                     color: theme.fill
 
                     Text {
@@ -240,7 +240,7 @@ Item {
                         delegate: Rectangle {
                             width: resultColumn.width
                             height: 52
-                            radius: 12
+                            radius: theme.radius
                             color: resultPress.pressed ? theme.high : "transparent"
 
                             Rectangle {
@@ -248,7 +248,7 @@ Item {
                                 y: 7
                                 width: 38
                                 height: 38
-                                radius: 10
+                                radius: theme.radius
                                 color: modelData.kind === "settings" ? theme.purple : theme.blue
                                 Icon {
                                     anchors.centerIn: parent

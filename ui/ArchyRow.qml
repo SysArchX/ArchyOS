@@ -25,7 +25,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: mouse.pressed && !row.hasSwitch ? Qt.rgba(1, 1, 1, 0.05) : "transparent"
+        color: mouse.pressed && !row.hasSwitch ? theme.press : "transparent"
     }
 
     Item {
@@ -38,7 +38,7 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            radius: 5
+            radius: theme.radius
             color: Qt.rgba(row.glyphColor.r, row.glyphColor.g, row.glyphColor.b, 0.18)
             border.width: 1
             border.color: Qt.rgba(row.glyphColor.r, row.glyphColor.g, row.glyphColor.b, 0.45)

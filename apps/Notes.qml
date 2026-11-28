@@ -145,17 +145,17 @@ Item {
 
                         Rectangle {
                             anchors.fill: parent
-                            radius: 14
+                            radius: theme.radius
                             color: theme.container
                             border.width: 1
-                            border.color: Qt.rgba(1, 1, 1, 0.05)
+                            border.color: theme.border
 
                             Rectangle {
                                 x: 10
                                 y: 10
                                 width: 8
                                 height: 8
-                                radius: 4
+                                radius: theme.radius
                                 color: notes.colorOf(modelData.color)
                             }
 
@@ -339,7 +339,7 @@ Item {
                     delegate: Rectangle {
                         width: 24
                         height: 24
-                        radius: 12
+                        radius: theme.radius
                         color: modelData
                         border.width: notes.draftColor === index ? 2 : 0
                         border.color: "#FFFFFF"
@@ -359,7 +359,7 @@ Item {
             Rectangle {
                 width: parent.width
                 height: parent.height - 92
-                radius: 14
+                radius: theme.radius
                 color: theme.container
 
                 Flickable {

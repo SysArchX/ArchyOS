@@ -48,7 +48,7 @@ Item {
                         delegate: Rectangle {
                             width: (column.width - 16) / 3
                             height: 78
-                            radius: 14
+                            radius: theme.radius
                             color: theme.container
 
                             Rectangle {
@@ -56,7 +56,7 @@ Item {
                                 y: 10
                                 width: 22
                                 height: 22
-                                radius: 6
+                                radius: theme.radius
                                 color: modelData.tint
 
                                 Icon {
@@ -90,7 +90,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: 104
-                    radius: 14
+                    radius: theme.radius
                     color: theme.container
 
                     Text {
@@ -125,7 +125,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: 104
-                    radius: 14
+                    radius: theme.radius
                     color: theme.container
 
                     Text {
@@ -161,7 +161,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: 112
-                    radius: 14
+                    radius: theme.radius
                     color: theme.container
 
                     Text {
@@ -231,7 +231,7 @@ Item {
                     delegate: Rectangle {
                         width: column.width
                         height: 96
-                        radius: 14
+                        radius: theme.radius
                         color: theme.container
 
                         Rectangle {
@@ -239,7 +239,7 @@ Item {
                             y: 10
                             width: 24
                             height: 24
-                            radius: 7
+                            radius: theme.radius
                             color: modelData.name.indexOf("USB") >= 0 ? theme.teal : theme.blue
 
                             Icon {
@@ -311,7 +311,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: 30
-                    radius: 10
+                    radius: theme.radius
                     color: theme.container
 
                     Text {

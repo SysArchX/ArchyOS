@@ -68,7 +68,7 @@ Item {
             visible: sys.sshOn
             width: 5
             height: 5
-            radius: 1
+            radius: theme.radius
             color: theme.green
             anchors.verticalCenter: parent.verticalCenter
         }
@@ -88,10 +88,10 @@ Item {
             Rectangle {
                 anchors.fill: parent
                 anchors.margins: 3
-                radius: 5
+                radius: theme.radius
                 color: noticePress.pressed ? theme.high : "transparent"
                 border.width: 1
-                border.color: Qt.rgba(1, 1, 1, 0.08)
+                border.color: theme.border
             }
             Icon {
                 anchors.centerIn: parent
@@ -117,10 +117,10 @@ Item {
             Rectangle {
                 anchors.fill: parent
                 anchors.margins: 3
-                radius: 5
+                radius: theme.radius
                 color: controlPress.pressed ? theme.high : "transparent"
                 border.width: 1
-                border.color: Qt.rgba(1, 1, 1, 0.08)
+                border.color: theme.border
             }
             Icon {
                 anchors.centerIn: parent
