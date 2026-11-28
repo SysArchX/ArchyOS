@@ -3,8 +3,8 @@
   "changelog": "Update unificado com aplicar/descartar no app, switches funcionais, textos sem corte, sem grade no papel de parede e seletor de papel de parede.",
   "minOsVersion": "1.0.0",
   "released": "2026-11-28T00:00:00Z",
-  "sha256": "31979ef6356ecd0bc9db1c00106d2ce52e5269e81f8b9bd8d8dbd037e94c8bd0",
-  "size": 245735,
+  "sha256": "1dead789eb905f76ac42d636a40b7eb7e734cc79a7c92a995cecd197b06d174e",
+  "size": 245777,
   "url": "http://163.176.170.31:8090/updates/ui/ui-update-1.1.6.tar.gz",
   "version": "1.1.6"
 }
