@@ -32,6 +32,7 @@ log "publicando catálogo + pacotes + canal UI por staging/symlink"
 SKIP_BUILD="${SKIP_BUILD:-1}" bash "$REPO/packaging/deploy-store.sh"
 
 log "health check do canal UI ($VERSION)"
+export VERSION
 for attempt in $(seq 1 20); do
     if curl -fsS "$URL/updates/ui/ui-update.json" \
         | "$PYTHON" -c 'import json,os,sys; d=json.load(sys.stdin); assert d["version"] == os.environ["VERSION"]; assert len(d["sha256"]) == 64; assert d["size"] > 0' ; then
