@@ -3,8 +3,8 @@
   "changelog": "Icones de app do tema Linux Papirus com terminal real, animacoes de apps e configuracoes, update unificado e papel de parede sem grade.",
   "minOsVersion": "1.0.0",
   "released": "2026-11-28T00:00:00Z",
-  "sha256": "a5f9734e57ade40dcb294982164a475878b02838f73ab2fc9dce63dcebf18915",
-  "size": 259293,
+  "sha256": "02d922d4a469fe91d35c19dcb18ca2014f983c0db1cb6c57e488ac6d09586955",
+  "size": 259332,
   "url": "http://163.176.170.31:8090/updates/ui/ui-update-1.1.8.tar.gz",
   "version": "1.1.8"
 }
