@@ -39,7 +39,7 @@
   "enableStoreUpdates": true,
   "enableUiUpdates": true,
   "uiUpdateVersion": "1.0.0",
-  "uiUpdateReleaseVersion": "1.1.0",
+  "uiUpdateReleaseVersion": "1.1.1",
   "uiUpdateManifestUrl": "http://163.176.170.31:8090/updates/ui/ui-update.json",
   "enableWidgets": true,
   "enableSafeMode": true,

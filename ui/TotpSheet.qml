@@ -5,7 +5,7 @@ import QtQuick
 ModalSheet {
     id: totp
     title: "Autenticação em duas etapas"
-    subtitle: "Adicione uma conta TOTP e acompanhe os códigos atuais."
+    subtitle: "Cole a chave base32 ou a URI otpauth:// e acompanhe os códigos."
     maxHeight: 440
 
     property var accounts: []
@@ -229,7 +229,7 @@ ModalSheet {
                     onTextChanged: totp.uri = text
                     onAccepted: totp.addAccount()
                     onActiveFocusChanged: if (activeFocus) totp.inputFocus(uriField)
-                    Accessible.name: "URI da conta TOTP"
+                    Accessible.name: "URI ou chave da conta TOTP"
                 }
             }
 

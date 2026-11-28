@@ -3,8 +3,8 @@
   "changelog": "Interface iOS 18, apps ricos, firmware do display e tema automático.",
   "minOsVersion": "1.0.0",
   "released": "2023-11-14T22:13:20Z",
-  "sha256": "6e73967fc8e4d5f8a9d3cc86a0dc0e7821a8674394b3f235325f22f24fcec627",
-  "size": 200382,
-  "url": "http://163.176.170.31:8090/updates/ui/ui-update-1.1.0.tar.gz",
-  "version": "1.1.0"
+  "sha256": "6cdda07f198982d1e1fc4160ed17dccd52551ed105c655c057d3f31eb8b5eb0a",
+  "size": 200657,
+  "url": "http://163.176.170.31:8090/updates/ui/ui-update-1.1.1.tar.gz",
+  "version": "1.1.1"
 }

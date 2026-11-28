@@ -17,10 +17,33 @@ ALGORITHMS = {"SHA1": hashlib.sha1, "SHA256": hashlib.sha256, "SHA512": hashlib.
 
 
 def parse_otpauth(uri):
-    """Return normalized account fields from an ``otpauth://totp/`` URI."""
+    """Normalize an ``otpauth://totp/`` URI or a raw base32 setup key.
+
+    Providers such as Google show a plain base32 "setup key" next to the QR
+    code.  Authenticator apps accept it directly, so ArchyOS does too: the
+    standard TOTP defaults (6 digits, 30 seconds, SHA-1) are used when the
+    input has no URI parameters.
+    """
     raw = str(uri or "").strip()
     if not raw.lower().startswith("otpauth://totp/"):
-        raise ValueError("URI TOTP invalida")
+        secret = raw.replace(" ", "").replace("-", "").upper().rstrip("=")
+        if not 8 <= len(secret) <= 256:
+            raise ValueError("Chave TOTP invalida (use a URI ou a chave base32)")
+        try:
+            padded = secret + "=" * ((8 - len(secret) % 8) % 8)
+            if not base64.b32decode(padded, casefold=False):
+                raise ValueError("Chave vazia")
+        except (binascii.Error, ValueError) as exc:
+            raise ValueError("Chave base32 invalida") from exc
+        return {
+            "label": "Conta TOTP",
+            "account": "Conta",
+            "issuer": "TOTP",
+            "secret": secret,
+            "digits": 6,
+            "period": 30,
+            "algorithm": "SHA1",
+        }
     parsed = urllib.parse.urlsplit(raw)
     label = urllib.parse.unquote(parsed.path.lstrip("/"))
     query = urllib.parse.parse_qs(parsed.query, keep_blank_values=False)
