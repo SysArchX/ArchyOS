@@ -1,6 +1,6 @@
 import QtQuick
 
-// Small iOS-style activity indicator.  Running is driven by the caller so a
+// Small estilo Archy OS activity indicator.  Running is driven by the caller so a
 // spinner never burns frames while the list is idle.
 Item {
     id: spinner

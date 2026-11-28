@@ -1,6 +1,6 @@
 import QtQuick
 
-// iOS 18 home screen: one clock widget, one paged icon grid, frosted dock.
+// Archy OS home screen: one clock widget, one paged icon grid, frosted dock.
 // Grid layout is read from sys.homeColumns and changed through the backend
 // setGrid() / togglePin() / toggleDock() methods so it survives a reboot.
 Item {
@@ -55,7 +55,7 @@ Item {
         y: 8
         width: parent.width - 32
         height: 100
-        radius: 24
+        radius: 10
         color: Qt.rgba(0.11, 0.11, 0.12, 0.62)
         border.width: 1
         border.color: Qt.rgba(1, 1, 1, 0.08)
@@ -107,8 +107,10 @@ Item {
             anchors.topMargin: 8
             width: 44
             height: 44
-            radius: 22
-            color: Qt.rgba(1, 1, 1, 0.10)
+            radius: 5
+            color: Qt.rgba(1, 1, 1, 0.08)
+            border.width: 1
+            border.color: Qt.rgba(1, 1, 1, 0.10)
 
             Icon {
                 anchors.centerIn: parent
@@ -124,6 +126,34 @@ Item {
                 Accessible.role: Accessible.Button
                 activeFocusOnTab: true
                 Keys.onReturnPressed: home.spotlightRequested()
+            }
+        }
+
+        Rectangle {
+            anchors.right: parent.right
+            anchors.rightMargin: 58
+            anchors.top: parent.top
+            anchors.topMargin: 8
+            width: 44
+            height: 44
+            radius: 5
+            color: Qt.rgba(1, 1, 1, 0.08)
+            border.width: 1
+            border.color: Qt.rgba(1, 1, 1, 0.10)
+
+            Icon {
+                anchors.centerIn: parent
+                name: "edit"
+                size: 16
+                color: theme.accent
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                onClicked: home.editing = !home.editing
+                Accessible.name: home.editing ? "Sair da edição da tela inicial" : "Editar tela inicial"
+                Accessible.role: Accessible.Button
+                activeFocusOnTab: true
             }
         }
     }
@@ -210,7 +240,6 @@ Item {
                                         else
                                             home.appRequested(cell.info.id)
                                     }
-                                    onPressAndHold: home.selectApp(cell.info.id)
                                     Accessible.name: cell.info.name
                                     Accessible.role: Accessible.Button
                                     activeFocusOnTab: true
@@ -257,7 +286,7 @@ Item {
         x: 12
         width: parent.width - 24
         height: 66
-        radius: 22
+        radius: 8
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 10
         color: theme.dock
@@ -296,7 +325,6 @@ Item {
                         anchors.fill: parent
                         anchors.margins: -5
                         onClicked: home.appRequested(info.id)
-                        onPressAndHold: home.selectApp(info.id)
                         Accessible.name: info.name
                         Accessible.role: Accessible.Button
                         activeFocusOnTab: true
@@ -312,7 +340,7 @@ Item {
         x: 8
         width: home.width - 16
         height: 60
-        radius: 18
+        radius: 6
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 8
         color: Qt.rgba(0.17, 0.17, 0.18, 0.98)
@@ -337,7 +365,7 @@ Item {
                 delegate: Rectangle {
                     width: 32
                     height: 44
-                    radius: 10
+                    radius: 4
                     color: home.cols === modelData ? theme.accent : theme.fill
 
                     Text {

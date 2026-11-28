@@ -29,7 +29,7 @@ Item {
         vaultApp.dismissKeyboard()
     }
 
-    IOSPage {
+    ArchyPage {
         anchors.fill: parent
         title: "@@NAME@@"
         backLabel: "Voltar"

@@ -1,7 +1,7 @@
 import QtQuick
 import "../ui"
 
-// iOS 18 Terminal: dark panel, special keys and a single command field.
+// Archy OS Terminal: dark panel, special keys and a single command field.
 Item {
     id: term
     objectName: "terminalApp"
@@ -57,7 +57,7 @@ Item {
             commandInput.text = ""
     }
 
-    IOSPage {
+    ArchyPage {
         anchors.fill: parent
         title: "Terminal"
         largeTitle: ""

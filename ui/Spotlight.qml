@@ -1,6 +1,6 @@
 import QtQuick
 
-// iOS-style global search overlay.  The backend owns the ranking through
+// estilo Archy OS global search overlay.  The backend owns the ranking through
 // sys.spotlight(query); the local catalog is only a defensive fallback while
 // that slot is landing.
 Item {

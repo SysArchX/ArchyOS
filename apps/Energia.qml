@@ -1,7 +1,7 @@
 import QtQuick
 import "../ui"
 
-// iOS 18 Energia: brightness, volume, thermal state and power actions.
+// Archy OS Energia: brightness, volume, thermal state and power actions.
 Item {
     id: energy
     objectName: "energyApp"
@@ -23,7 +23,7 @@ Item {
         powerConfirm.open = true
     }
 
-    IOSPage {
+    ArchyPage {
         anchors.fill: parent
         largeTitle: "Energia"
         backLabel: "Início"
@@ -108,7 +108,7 @@ Item {
                     }
                 }
 
-                IOSGroup {
+                ArchyGroup {
                     header: "Tela"
 
                     Item {
@@ -123,7 +123,7 @@ Item {
                             color: theme.text
                         }
 
-                        IOSSlider {
+                        ArchySlider {
                             x: 44
                             y: 2
                             width: parent.width - 62
@@ -151,7 +151,7 @@ Item {
                             color: theme.text
                         }
 
-                        IOSSlider {
+                        ArchySlider {
                             x: 44
                             y: 2
                             width: parent.width - 62
@@ -168,11 +168,11 @@ Item {
                     }
                 }
 
-                IOSGroup {
+                ArchyGroup {
                     header: "Consumo"
                     footer: "Economia reduz animações e a frequência de amostragem do monitor."
 
-                    IOSRow {
+                    ArchyRow {
                         glyph: "leaf"
                         glyphColor: theme.green
                         title: "Modo economia"
@@ -182,7 +182,7 @@ Item {
                         onToggled: sys.toggleFeature("ECO")
                     }
 
-                    IOSRow {
+                    ArchyRow {
                         glyph: "cpu"
                         glyphColor: theme.indigo
                         title: "Carga de CPU"
@@ -191,10 +191,10 @@ Item {
                     }
                 }
 
-                IOSGroup {
+                ArchyGroup {
                     header: "Energia do sistema"
 
-                    IOSRow {
+                    ArchyRow {
                         glyph: "lock"
                         glyphColor: theme.blue
                         title: "Bloquear tela"
@@ -202,7 +202,7 @@ Item {
                         onClicked: sys.powerAction("LOCK")
                     }
 
-                    IOSRow {
+                    ArchyRow {
                         glyph: "refresh"
                         glyphColor: theme.orange
                         title: "Reiniciar"
@@ -211,7 +211,7 @@ Item {
                             "O sistema será reiniciado. Notes e ajustes salvos permanecem.", false)
                     }
 
-                    IOSRow {
+                    ArchyRow {
                         glyph: "power"
                         glyphColor: theme.red
                         title: "Desligar"

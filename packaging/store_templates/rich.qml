@@ -154,7 +154,7 @@ Item {
         }
     }
 
-    IOSPage {
+    ArchyPage {
         anchors.fill: parent
         title: "@@NAME@@"
         backLabel: "Voltar"
@@ -174,7 +174,7 @@ Item {
                 width: parent.width - 32
                 spacing: 10
 
-                // Header: squircle icon, localized name, category and summary.
+                // Header: square tile icon, localized name, category and summary.
                 Rectangle {
                     width: parent.width
                     height: Math.max(78, headerText.height + 24)

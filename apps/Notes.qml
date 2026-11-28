@@ -1,7 +1,7 @@
 import QtQuick
 import "../ui"
 
-// iOS 18 Notes: card grid plus a focused editor with colour accents.
+// Archy OS Notes: card grid plus a focused editor with colour accents.
 // A new note only exists in the backend after it has text and is committed.
 Item {
     id: notes
@@ -19,7 +19,7 @@ Item {
     property string editingTitle: ""
     property int pendingDeleteId: -1
 
-    readonly property var palette: ["#FFD60A", "#FF9F0A", "#FF375F", "#BF5AF2", "#0A84FF", "#30D158"]
+    readonly property var palette: ["#E4B45C", "#C98241", "#D97757", "#8A789C", "#6E9FD1", "#8FBF87"]
 
     function goBack() {
         if (notes.editing) {
@@ -113,7 +113,7 @@ Item {
         }
     }
 
-    IOSPage {
+    ArchyPage {
         anchors.fill: parent
         largeTitle: "Notas"
         backLabel: "Início"

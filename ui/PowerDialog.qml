@@ -1,6 +1,6 @@
 import QtQuick
 
-// iOS 18 alert: centred rounded card with hairline separated actions.
+// Archy OS alert: centred rounded card with hairline separated actions.
 // Besides the power menu it doubles as the shared confirmation alert used by
 // destructive actions (delete, uninstall, wipe, reboot, shutdown).
 Item {

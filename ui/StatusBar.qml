@@ -1,31 +1,32 @@
 import QtQuick
 
-// iOS status bar: 26 px with a centred clock.  The Raspberry Pi has no
-// battery, so the secondary slots carry the useful diagnostics instead:
-// Wi-Fi/IP on the left, SSH on the right.
+// Archy OS status rail: compact diagnostics plus two explicit buttons for
+// the notification and control panels.  Nothing here depends on edge gestures.
 Item {
     id: bar
-    height: 26
+    height: 30
 
-    Text {
-        id: clockLabel
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.verticalCenter: parent.verticalCenter
-        text: sys.clock
-        color: theme.text
-        font.pixelSize: 13
-        font.bold: true
-        font.letterSpacing: 0.2
-        Accessible.name: "Hora " + text
-        Accessible.role: Accessible.StaticText
+    signal ncRequested()
+    signal ccRequested()
+
+    Rectangle {
+        anchors.fill: parent
+        color: Qt.rgba(0.04, 0.04, 0.05, 0.82)
+    }
+    Rectangle {
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: 1
+        color: Qt.rgba(1, 1, 1, 0.07)
     }
 
     Row {
         anchors.left: parent.left
-        anchors.leftMargin: 10
+        anchors.leftMargin: 8
         anchors.verticalCenter: parent.verticalCenter
         spacing: 4
-        width: 104
+        width: 112
 
         Icon {
             name: sys.wifiOn ? "wifi" : "signal"
@@ -37,24 +38,37 @@ Item {
         Text {
             text: sys.ip
             color: theme.subtext
-            font.pixelSize: 11
-            width: 85
+            font.pixelSize: 10
+            width: 90
             elide: Text.ElideRight
             anchors.verticalCenter: parent.verticalCenter
         }
     }
 
+    Text {
+        id: clockLabel
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.verticalCenter: parent.verticalCenter
+        text: sys.clock
+        color: theme.text
+        font.pixelSize: 12
+        font.bold: true
+        font.letterSpacing: 0.2
+        Accessible.name: "Hora " + text
+        Accessible.role: Accessible.StaticText
+    }
+
     Row {
         anchors.right: parent.right
-        anchors.rightMargin: 10
+        anchors.rightMargin: 6
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 4
+        spacing: 2
 
         Rectangle {
             visible: sys.sshOn
             width: 5
             height: 5
-            radius: 2.5
+            radius: 1
             color: theme.green
             anchors.verticalCenter: parent.verticalCenter
         }
@@ -62,16 +76,67 @@ Item {
             visible: sys.sshOn
             text: "SSH"
             color: theme.subtext
-            font.pixelSize: 11
+            font.pixelSize: 10
             font.bold: true
             anchors.verticalCenter: parent.verticalCenter
         }
-        Icon {
-            visible: sys.wifiScanning
-            name: "refresh"
-            size: 11
-            color: theme.blue
-            anchors.verticalCenter: parent.verticalCenter
+
+        Item {
+            width: 30
+            height: 30
+
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 3
+                radius: 5
+                color: noticePress.pressed ? theme.high : "transparent"
+                border.width: 1
+                border.color: Qt.rgba(1, 1, 1, 0.08)
+            }
+            Icon {
+                anchors.centerIn: parent
+                name: "bell"
+                size: 14
+                color: noticePress.pressed ? theme.primary : theme.subtext
+            }
+            MouseArea {
+                id: noticePress
+                anchors.fill: parent
+                onClicked: bar.ncRequested()
+                Accessible.name: "Abrir avisos"
+                Accessible.role: Accessible.Button
+                activeFocusOnTab: true
+                Keys.onReturnPressed: bar.ncRequested()
+            }
+        }
+
+        Item {
+            width: 30
+            height: 30
+
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 3
+                radius: 5
+                color: controlPress.pressed ? theme.high : "transparent"
+                border.width: 1
+                border.color: Qt.rgba(1, 1, 1, 0.08)
+            }
+            Icon {
+                anchors.centerIn: parent
+                name: "sliders"
+                size: 14
+                color: controlPress.pressed ? theme.primary : theme.subtext
+            }
+            MouseArea {
+                id: controlPress
+                anchors.fill: parent
+                onClicked: bar.ccRequested()
+                Accessible.name: "Abrir controles"
+                Accessible.role: Accessible.Button
+                activeFocusOnTab: true
+                Keys.onReturnPressed: bar.ccRequested()
+            }
         }
     }
 }

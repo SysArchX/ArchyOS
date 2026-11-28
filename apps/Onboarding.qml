@@ -319,8 +319,8 @@ Item {
                 width: parent.width - 32
                 spacing: 8
 
-                IOSGroup {
-                    IOSRow {
+                ArchyGroup {
+                    ArchyRow {
                         glyph: "wifi"
                         glyphColor: theme.blue
                         title: "Wi-Fi"
@@ -332,14 +332,14 @@ Item {
                     }
                 }
 
-                IOSGroup {
+                ArchyGroup {
                     header: "Redes por perto"
                     footer: sys.wifiScanning ? "Procurando redes…" : "Toque para conectar."
 
                     Repeater {
                         model: sys.wifiNetworks
 
-                        delegate: IOSRow {
+                        delegate: ArchyRow {
                             glyph: modelData.secured ? "lock" : "wifi"
                             glyphColor: modelData.active ? theme.blue : theme.gray
                             title: modelData.ssid
@@ -350,7 +350,7 @@ Item {
                         }
                     }
 
-                    IOSRow {
+                    ArchyRow {
                         visible: sys.wifiNetworks.length === 0 && !sys.wifiScanning
                         glyph: "search"
                         glyphColor: theme.gray
@@ -407,7 +407,7 @@ Item {
                 width: parent.width - 32
                 spacing: 8
 
-                IOSGroup {
+                ArchyGroup {
                     header: "Fuso horário"
 
                     Repeater {
@@ -420,7 +420,7 @@ Item {
                             "UTC"
                         ]
 
-                        delegate: IOSRow {
+                        delegate: ArchyRow {
                             title: modelData
                             rightText: wizard.config.timezone === modelData ? "✓" : ""
                             divider: index < 5
@@ -449,7 +449,7 @@ Item {
                 width: parent.width - 32
                 spacing: 10
 
-                IOSGroup {
+                ArchyGroup {
                     header: "Nome do dispositivo"
                     footer: "Use letras, números e hífen. O nome é usado no SSH e no compartilhamento."
 
@@ -513,7 +513,7 @@ Item {
                 width: parent.width - 32
                 spacing: 10
 
-                IOSGroup {
+                ArchyGroup {
                     header: "PIN do cofre"
                     footer: "O PIN protege o cofre e desbloqueia o ArchyOS. Guarde-o em local seguro."
 
@@ -680,10 +680,10 @@ Item {
                     }
                 }
 
-                IOSGroup {
+                ArchyGroup {
                     header: "Backup"
 
-                    IOSRow {
+                    ArchyRow {
                         glyph: "cloud"
                         glyphColor: theme.blue
                         title: "Backup automático"

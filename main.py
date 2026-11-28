@@ -61,12 +61,12 @@ def main():
     app.setApplicationVersion("1.0")
     app.setOrganizationName("SysArchX")
 
-    # SF Pro is not shipped with Arch; the fallback chain keeps the iOS-like
-    # geometry on the Pi (Noto Sans) and on Windows (Segoe UI).
+    # Archy OS usa apenas fontes instaladas localmente; a cadeia mantém a
+    # leitura no Pi (Noto Sans) e no Windows (Segoe UI), sem SF Pro.
     families = (
-        ["Segoe UI", "Inter", "Arial"]
+        ["Inter", "Segoe UI", "Arial"]
         if os.name == "nt"
-        else ["SF Pro Text", "Inter", "Noto Sans", "Roboto", "DejaVu Sans"]
+        else ["Inter", "Noto Sans", "Roboto", "DejaVu Sans"]
     )
     font = QFont()
     font.setFamilies(families)

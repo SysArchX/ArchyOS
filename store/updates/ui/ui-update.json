@@ -1,10 +1,10 @@
 {
   "baseVersion": "1.0.0",
-  "changelog": "Interface iOS 18, apps ricos, firmware do display e tema automático.",
+  "changelog": "Interface própria Archy OS, toque direto e atualizador unificado.",
   "minOsVersion": "1.0.0",
-  "released": "2023-11-14T22:13:20Z",
-  "sha256": "e67165c2a76d50a7a7ce360283be493a50e89dc02e777315f69207eed1eec77e",
-  "size": 201404,
-  "url": "http://163.176.170.31:8090/updates/ui/ui-update-1.1.4.tar.gz",
-  "version": "1.1.4"
+  "released": "2026-11-28T00:00:00Z",
+  "sha256": "d4803450a559969de4bd4a19ed7f00ed25b3e274801c57c406b9fd7ddce070fc",
+  "size": 199555,
+  "url": "http://163.176.170.31:8090/updates/ui/ui-update-1.1.5.tar.gz",
+  "version": "1.1.5"
 }

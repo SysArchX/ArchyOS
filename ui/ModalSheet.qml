@@ -1,6 +1,6 @@
 import QtQuick
 
-// Lightweight iOS-style modal used by the security, restore and history flows.
+// Lightweight estilo Archy OS modal used by the security, restore and history flows.
 // Keeps a 44 px close target and dismisses on outside tap / Escape.
 Item {
     id: sheet

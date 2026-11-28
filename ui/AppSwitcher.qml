@@ -1,6 +1,6 @@
 import QtQuick
 
-// iOS 18 App Switcher: overlapping cards in a horizontal carousel.
+// Archy OS App Switcher: overlapping cards in a horizontal carousel.
 // Swipe a card up to quit the app, tap it to resume.
 Item {
     id: switcher

@@ -1,12 +1,13 @@
 import QtQuick
 
-// iOS grouped list: small uppercase header, #1C1C1E rounded card, footer.
+// Archy OS section: a labelled panel with a left rail instead of the grouped
+// rounded cards used by other systems.
 Item {
     id: group
 
     property string header: ""
     property string footer: ""
-    property int radius: 12
+    property int radius: 10
 
     width: parent ? parent.width : 288
     height: column.height
@@ -18,15 +19,27 @@ Item {
         width: parent.width
         spacing: 0
 
-        Text {
+        Row {
             visible: group.header !== ""
-            x: 16
-            height: group.header !== "" ? 22 : 0
-            verticalAlignment: Text.AlignBottom
-            text: group.header.toUpperCase()
-            color: theme.outline
-            font.pixelSize: 11
-            font.letterSpacing: 0.4
+            x: 2
+            height: group.header !== "" ? 26 : 0
+            spacing: 8
+
+            Rectangle {
+                width: 3
+                height: 12
+                anchors.verticalCenter: parent.verticalCenter
+                color: theme.primary
+            }
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: group.header
+                color: theme.subtext
+                font.pixelSize: 12
+                font.bold: true
+                font.letterSpacing: 0.4
+            }
         }
 
         Rectangle {
@@ -34,6 +47,8 @@ Item {
             height: cardColumn.height
             radius: group.radius
             color: theme.container
+            border.width: 1
+            border.color: Qt.rgba(1, 1, 1, 0.08)
             clip: true
 
             Column {
@@ -44,9 +59,9 @@ Item {
 
         Text {
             visible: group.footer !== ""
-            x: 16
-            width: column.width - 32
-            topPadding: 6
+            x: 4
+            width: column.width - 8
+            topPadding: 7
             bottomPadding: 2
             text: group.footer
             color: theme.outline

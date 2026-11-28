@@ -48,7 +48,7 @@ class PenService:
 
     def __init__(self, config: Config | None = None):
         self.cfg = config or Config()
-        self.enabled = bool(self.cfg.get("pen_gestures", True))
+        self.enabled = bool(self.cfg.get("pen_gestures", False))
         self.width = 800
         self.height = 480
         self.button_pin = self._read_pin(self.cfg.get("penButtonGpio", None))

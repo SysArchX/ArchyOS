@@ -249,13 +249,12 @@ class FontService:
     """Font inventory and persisted system font selection."""
 
     BASE = (
-        "Segoe UI",
         "Inter",
-        "Arial",
-        "SF Pro Text",
         "Noto Sans",
         "Roboto",
         "DejaVu Sans",
+        "Segoe UI",
+        "Arial",
         "Monospace",
     )
     NAME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9 _-]{1,59}$")

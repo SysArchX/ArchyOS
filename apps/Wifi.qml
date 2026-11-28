@@ -21,7 +21,7 @@ Item {
         panel.scan()
     }
 
-    IOSPage {
+    ArchyPage {
         anchors.fill: parent
         largeTitle: "Wi-Fi"
         backLabel: "Início"

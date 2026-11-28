@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Window
 import "ui"
 
-// ArchyOS shell: iOS 18 dark, 320x480 portrait, gesture driven.
+// Archy OS shell: 320x480 portrait, direct touch and explicit controls.
 Window {
     id: root
     width: 320
@@ -16,8 +16,8 @@ Window {
     color: "#000000"
     flags: Qt.Window | Qt.FramelessWindowHint
 
-    readonly property int sbH: 26
-    readonly property int hiH: 22
+    readonly property int sbH: 30
+    readonly property int hiH: 40
     readonly property int animMs: sys.ecoMode ? 110 : 240
 
     property bool locked: true
@@ -34,12 +34,6 @@ Window {
     property bool onboardingVisible: false
     property bool onboardingBypass: false
     property bool spotlightOpen: false
-    property bool penMenuOpen: false
-    property real penMenuX: 16
-    property real penMenuY: 120
-    property bool penEnabled: typeof sys.penGesturesEnabled !== "undefined"
-        ? !!sys.penGesturesEnabled : false
-
     readonly property bool safeModeActive: typeof sys.safeMode === "boolean" && sys.safeMode
     readonly property bool overlayOpen: ccOpen || ncOpen || switcherOpen || powerOpen || spotlightOpen
     property int contentTop: root.sbH + (root.safeModeActive && !root.locked && !root.onboardingVisible ? 34 : 0)
@@ -58,7 +52,7 @@ Window {
         for (var i = 0; i < list.length; i++)
             if (list[i].id === id)
                 return list[i]
-        return { "id": id, "name": id, "icon": "grid", "tint": "#0A84FF" }
+        return { "id": id, "name": id, "icon": "grid", "tint": "#C98241" }
     }
 
     function closeCurtains() {
@@ -123,6 +117,17 @@ Window {
         hideKeyboard()
         closeCurtains()
         switcherOpen = true
+    }
+
+    function bottomAction(action) {
+        if (action === "home")
+            goHome()
+        else if (action === "search")
+            openSpotlight()
+        else if (action === "tasks")
+            openSwitcher()
+        else if (action === "alerts")
+            openCurtain("nc")
     }
 
     function closeApp(id) {
@@ -257,18 +262,8 @@ Window {
         hideKeyboard()
     }
 
-    function showPenMenu(x, y) {
-        penMenuX = Math.max(8, Math.min(root.width - 198, x - 80))
-        penMenuY = Math.max(root.contentTop + 8, Math.min(root.height - 250, y - 20))
-        penMenuOpen = true
-    }
-
     // Hardware back / escape: unwind one layer at a time.
     function goBack() {
-        if (penMenuOpen) {
-            penMenuOpen = false
-            return
-        }
         if (spotlightOpen) {
             closeSpotlight()
             return
@@ -427,6 +422,8 @@ Window {
         width: root.width
         z: 12
         visible: !root.locked && !root.overlayOpen
+        onCcRequested: root.openCurtain("cc")
+        onNcRequested: root.openCurtain("nc")
     }
 
     // Discreet Safe Mode banner; the rest of the shell keeps working.
@@ -486,88 +483,6 @@ Window {
                 }
             }
         }
-    }
-
-    // -------------------------------------------------- top edge gesture
-    Item {
-        id: topGestures
-        x: 0
-        y: 0
-        width: root.width
-        height: 44
-        z: 14
-        enabled: !root.locked && !root.overlayOpen
-
-        property real startY: 0
-        property string kind: ""
-
-        MouseArea {
-            x: 0
-            width: parent.width / 2
-            height: parent.height
-            onPressed: (mouse) => {
-                topGestures.startY = mouse.y
-                topGestures.kind = "nc"
-                root.hideKeyboard()
-                Qt.inputMethod.hide()
-            }
-            onPositionChanged: (mouse) => {
-                if (mouse.y - topGestures.startY > 34)
-                    root.openCurtain("nc")
-            }
-            onReleased: {
-                if (mouse.y - topGestures.startY > 12 && topGestures.kind === "nc")
-                    root.openCurtain("nc")
-            }
-        }
-
-        MouseArea {
-            x: parent.width / 2
-            width: parent.width / 2
-            height: parent.height
-            onPressed: (mouse) => {
-                topGestures.startY = mouse.y
-                topGestures.kind = "cc"
-                root.hideKeyboard()
-                Qt.inputMethod.hide()
-            }
-            onPositionChanged: (mouse) => {
-                if (mouse.y - topGestures.startY > 34)
-                    root.openCurtain("cc")
-            }
-            onReleased: {
-                if (mouse.y - topGestures.startY > 12 && topGestures.kind === "cc")
-                    root.openCurtain("cc")
-            }
-        }
-    }
-
-    // ------------------------------------------------- left edge back gesture
-    MouseArea {
-        id: edgeBack
-        x: 0
-        y: root.contentTop
-        width: 16
-        height: root.height - root.contentTop - root.hiH
-        z: 55
-        enabled: !root.locked && (root.activeApp !== "" || root.overlayOpen || root.keyboardOpen)
-        property real startX: 0
-        property real startY: 0
-
-        onPressed: (mouse) => {
-            startX = mouse.x
-            startY = mouse.y
-        }
-        onReleased: (mouse) => {
-            if (mouse.x - startX > 34 && startX < 14) {
-                if (typeof sys.penGesture === "function")
-                    sys.penGesture("edgeSwipe", startX, startY + root.contentTop,
-                                   mouse.x, mouse.y + root.contentTop)
-                root.goBack()
-            }
-        }
-        Accessible.name: "Voltar"
-        Accessible.role: Accessible.Button
     }
 
     // ------------------------------------------------------------ curtains
@@ -644,71 +559,88 @@ Window {
         onDismissKeyboard: root.hideKeyboard()
     }
 
-    // Passive stylus gestures (XPT2046): tip-only, no stylus button.
-    PenGestureLayer {
-        id: penGestures
-        x: 0
-        y: 0
-        width: root.width
-        height: root.height
-        z: 58
-        enabledGestures: root.penEnabled && !root.locked && !root.onboardingVisible
-        onBackRequested: root.goBack()
-        onContextMenuRequested: (x, y) => root.showPenMenu(x, y)
-    }
-
-    // ---------------------------------------------------- home indicator
+    // ------------------------------------------------------- bottom rail
+    // Explicit buttons only.  No swipe, no long press, no pen shortcuts.
     Item {
-        id: homeBar
+        id: bottomRail
         x: 0
         y: root.height - root.hiH
         width: root.width
         height: root.hiH
         z: 45
-        visible: !root.locked && !root.overlayOpen
-
-        property real startY: 0
-        property double startTime: 0
+        visible: !root.locked && !root.overlayOpen && !root.keyboardOpen
 
         Rectangle {
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: 6
-            width: 100
-            height: 4
-            radius: 2
-            color: "#FFFFFF"
-            opacity: 0.92
+            anchors.fill: parent
+            color: theme.surface
+        }
+        Rectangle {
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: 1
+            color: Qt.rgba(1, 1, 1, 0.08)
+        }
+        Rectangle {
+            x: 0
+            y: 0
+            width: 3
+            height: parent.height
+            color: theme.primary
         }
 
-        MouseArea {
+        Row {
             anchors.fill: parent
-            anchors.topMargin: -11
-            anchors.bottomMargin: -11
-            onClicked: {
-                if (root.keyboardOpen)
-                    root.hideKeyboard()
-                else
-                    root.goHome()
-            }
-            onPressAndHold: root.openSwitcher()
-            Accessible.name: "Tela inicial"
-            Accessible.role: Accessible.Button
-            activeFocusOnTab: !root.locked
-            onPressed: (mouse) => {
-                homeBar.startY = mouse.y
-                homeBar.startTime = Date.now()
-            }
-            onReleased: (mouse) => {
-                var dy = homeBar.startY - mouse.y
-                if (dy > 22) {
-                    var held = Date.now() - homeBar.startTime
-                    if (held > 260)
-                        root.openSwitcher()
-                    else if (root.keyboardOpen)
-                        root.hideKeyboard()
-                    else
-                        root.goHome()
+
+            Repeater {
+                model: [
+                    { label: "Início", glyph: "grid", action: "home" },
+                    { label: "Buscar", glyph: "search", action: "search" },
+                    { label: "Tarefas", glyph: "apps", action: "tasks" },
+                    { label: "Avisos", glyph: "bell", action: "alerts" }
+                ]
+
+                delegate: Item {
+                    width: root.width / 4
+                    height: root.hiH
+
+                    Rectangle {
+                        x: 6
+                        y: 4
+                        width: parent.width - 12
+                        height: 32
+                        radius: 6
+                        color: railPress.pressed ? theme.high : "transparent"
+                        border.width: 1
+                        border.color: Qt.rgba(1, 1, 1, 0.08)
+
+                        Icon {
+                            x: 5
+                            anchors.verticalCenter: parent.verticalCenter
+                            name: modelData.glyph
+                            size: 15
+                            color: theme.primary
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.right: parent.right
+                            anchors.rightMargin: 5
+                            text: modelData.label
+                            color: theme.text
+                            font.pixelSize: 10
+                            font.bold: true
+                        }
+                    }
+
+                    MouseArea {
+                        id: railPress
+                        anchors.fill: parent
+                        onClicked: root.bottomAction(modelData.action)
+                        Accessible.name: modelData.label
+                        Accessible.role: Accessible.Button
+                        activeFocusOnTab: bottomRail.visible
+                        Keys.onReturnPressed: root.bottomAction(modelData.action)
+                    }
                 }
             }
         }
@@ -811,127 +743,13 @@ Window {
         Behavior on opacity { NumberAnimation { duration: root.animMs } }
     }
 
-    // Context menu for a long press of the passive stylus tip.
-    Item {
-        id: penMenuLayer
-        z: 124
-        anchors.fill: parent
-        visible: root.penMenuOpen
-
-        MouseArea {
-            anchors.fill: parent
-            onClicked: root.penMenuOpen = false
-            Accessible.name: "Fechar menu de contexto"
-            Accessible.role: Accessible.Button
-        }
-
-        Rectangle {
-            x: root.penMenuX
-            y: root.penMenuY
-            width: 190
-            height: 5 * 44 + 30
-            radius: 16
-            color: Qt.rgba(0.17, 0.17, 0.18, 0.99)
-            border.width: 1
-            border.color: Qt.rgba(1, 1, 1, 0.10)
-
-            Column {
-                x: 6
-                y: 6
-                spacing: 2
-
-                Text {
-                    x: 10
-                    width: 170
-                    height: 24
-                    text: "Caneta passiva · sem botão"
-                    color: theme.outline
-                    font.pixelSize: 10
-                    font.bold: true
-                }
-
-                Repeater {
-                    model: [
-                        { label: "Voltar", glyph: "back", action: "back" },
-                        { label: "Tela inicial", glyph: "grid", action: "home" },
-                        { label: "Centro de Controle", glyph: "settings", action: "cc" },
-                        { label: "Buscar", glyph: "search", action: "search" }
-                    ]
-
-                    delegate: Rectangle {
-                        width: 178
-                        height: 44
-                        radius: 10
-                        color: menuPress.pressed ? theme.high : "transparent"
-
-                        Row {
-                            x: 10
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: 10
-
-                            Icon {
-                                name: modelData.glyph
-                                size: 15
-                                color: theme.accent
-                                anchors.verticalCenter: parent.verticalCenter
-                            }
-                            Text {
-                                text: modelData.label
-                                color: theme.text
-                                font.pixelSize: 12
-                                anchors.verticalCenter: parent.verticalCenter
-                            }
-                        }
-
-                        MouseArea {
-                            id: menuPress
-                            anchors.fill: parent
-                            onClicked: {
-                                root.penMenuOpen = false
-                                if (modelData.action === "back") root.goBack()
-                                else if (modelData.action === "home") root.goHome()
-                                else if (modelData.action === "cc") root.openCurtain("cc")
-                                else root.openSpotlight()
-                            }
-                            Accessible.name: modelData.label
-                            Accessible.role: Accessible.Button
-                            activeFocusOnTab: root.penMenuOpen
-                        }
-                    }
-                }
-
-                Rectangle {
-                    x: 4
-                    width: 170
-                    height: 44
-                    radius: 10
-                    color: theme.fill
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: "Fechar menu"
-                        color: theme.text
-                        font.pixelSize: 12
-                    }
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: root.penMenuOpen = false
-                        Accessible.name: "Fechar menu de contexto"
-                        Accessible.role: Accessible.Button
-                        activeFocusOnTab: root.penMenuOpen
-                    }
-                }
-            }
-        }
-    }
-
     Rectangle {
         id: toast
         z: 120
         width: Math.min(root.width - 40, 250)
         height: 40
-        radius: 20
-        color: Qt.rgba(0.17, 0.17, 0.18, 0.96)
+        radius: 6
+        color: Qt.rgba(0.07, 0.07, 0.08, 0.97)
         border.width: 1
         border.color: Qt.rgba(1, 1, 1, 0.10)
         anchors.horizontalCenter: parent.horizontalCenter

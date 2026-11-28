@@ -2,24 +2,24 @@
 
 **Version: 1.0.0** (factory defaults live in `packaging/release-config.json`).
 
-Touch-first desktop shell for a Raspberry Pi 3B+ driving a 3.5 inch SPI screen at 320x480, written with PySide6 and a hand-built QML interface.
+Touch-first desktop shell for a Raspberry Pi 3B+ driving a 3.5 inch SPI screen at 320x480, written with PySide6 and an original QML interface.
 
 ## What it is
 
-ArchyOS replaces a conventional desktop session with a phone-style shell: a home screen with app icons and a dock, a lock screen with PIN or password, control and notification centers pulled from the two top corners, and a bottom home indicator that returns to the home screen or opens the app switcher. Every app is a QML page bound to the bridge in `backend/`, which talks to NetworkManager, PipeWire, systemd and the sysfs thermal sensors.
+ArchyOS replaces a conventional desktop session with its own touch shell: graphite panels, square tiles, a status rail with explicit Control and Notification buttons, and a bottom rail with Home, Search, Tasks and Alerts. The lock screen uses PIN or password. Every app is a QML page bound to the bridge in `backend/`, which talks to NetworkManager, PipeWire, systemd and the sysfs thermal sensors.
 
 ## Features
 
-- iOS 18 dark home screen with a paged icon grid, a single clock widget and a frosted dock
+- Original Archy OS home screen with a paged icon grid, a clock tile and a fixed dock
 - Lock screen with a large clock, numeric PIN keypad and password fallback
-- Split top-edge gestures: Control Center on the right half, Notification Center on the left half
+- Explicit status-rail buttons for Controls and Notifications; no edge gestures
 - Control Center with Wi-Fi, Bluetooth, hotspot, SSH and web sharing toggles, vertical brightness and volume sliders, and power actions
 - Notification Center backed by real system events: USB mounts, HTTP share state, SSH state and temperature alerts
-- Home indicator: tap to go home, swipe up and hold for the app switcher, swipe a card up to quit the app
-- Apps: Files, Terminal, Notes, Monitor, Wi-Fi, Energia and Ajustes, all in the same dark list style with a blue back button
+- Bottom rail with direct buttons for Home, Search, Tasks and Alerts; no long press or pen shortcuts
+- Apps: Files, Terminal, Notes, Monitor, Wi-Fi, Energia and Ajustes, all in the same dark list style with an Archy back button
 - Hosted Store with 70 downloadable apps, served from the VPS
 - QML keyboard with a prediction strip, drawn entirely in QML so it works without an input method
-- Pre-rendered squircle app icons in `icons/generated/`, produced from local artwork and Lucide vectors
+- Pre-rendered square app icons in `icons/generated/`, produced from local artwork and Lucide vectors
 
 ### Store catalog
 
@@ -148,7 +148,7 @@ ARCHYOS_EMBED_CLOUD_KEY=1 bash inject_ui.sh # personal use only: embeds data/clo
 
 With `ARCHYOS_EMBED_CLOUD_KEY=1`, make sure `data/cloud/id_ed25519` exists and has mode `0600`. To rotate the key, replace that file, re-run the injection with the flag `1` and re-deploy the image. Never publish an image built with the flag enabled. If PySide6 is not installed on the injection host, set `ARCHYOS_SKIP_SELFTEST=1` explicitly; the image is then published without the selftest guarantee.
 
-Both paths keep `root:root` ownership and write `ArchyOS-<version>.img.xz` next to the source image; the current release file is `ArchyOS-1.1.0.img.xz` (the iOS 18 look is the interface style, not part of the file name). **The current image already validated with BOOT_OK remains valid until the newly built image passes `scripts/check-release.sh` and is deployed** — there is no need to reflash or roll back devices before that.
+Both paths keep `root:root` ownership and write `ArchyOS-<version>.img.xz` next to the source image; the current release file is `ArchyOS-1.1.0.img.xz` (a release label is never part of the file name). **The current image already validated with BOOT_OK remains valid until the newly built image passes `scripts/check-release.sh` and is deployed** — there is no need to reflash or roll back devices before that.
 
 ## Store and VPS
 
@@ -282,9 +282,9 @@ curl -fsS http://127.0.0.1:8090/catalog.json >/dev/null && echo rollback OK
 
 ```
 apps/        one QML page per app, plus a manifest.json per app folder
-ui/          shared components: AppIcon, IOSPage, IOSGroup, ControlCenter, Keyboard, LockScreen
+ui/          shared components: AppIcon, ArchyPage, ArchyGroup, ControlCenter, Keyboard, LockScreen
 backend/     bridge, network, audio, files, notes, monitor and config helpers
-icons/       source artwork and the generated squircle PNGs
+icons/       source artwork and the generated square PNGs
 packaging/   image build scripts, systemd units, release config and VPS runbook
 store/       catalog, reproducible packages and the hardened HTTP server
 scripts/     release validation, injection helpers, golden shots and release notes

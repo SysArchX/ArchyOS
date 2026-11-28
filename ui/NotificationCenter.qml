@@ -1,6 +1,6 @@
 import QtQuick
 
-// iOS 18 Notification Center, pulled from the top left corner.
+// Archy OS Notification Center, aberto pelo botão Avisos da barra superior.
 Item {
     id: nc
 
@@ -20,7 +20,7 @@ Item {
         width: parent.width
         height: parent.height + 40
         y: nc.open ? 0 : -height
-        radius: 38
+        radius: 8
         color: theme.curtain
         border.width: 1
         border.color: Qt.rgba(1, 1, 1, 0.06)
@@ -32,12 +32,33 @@ Item {
         MouseArea { anchors.fill: parent }
 
         Rectangle {
-            width: 38
-            height: 4
-            radius: 2
-            color: Qt.rgba(1, 1, 1, 0.30)
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: 8
+            anchors.right: parent.right
+            anchors.rightMargin: 14
+            anchors.top: parent.top
+            anchors.topMargin: 12
+            width: 58
+            height: 28
+            radius: 5
+            color: ncClosePress.pressed ? theme.high : "transparent"
+            border.width: 1
+            border.color: Qt.rgba(1, 1, 1, 0.10)
+
+            Text {
+                anchors.centerIn: parent
+                text: "Fechar"
+                color: theme.primary
+                font.pixelSize: 11
+                font.bold: true
+            }
+            MouseArea {
+                id: ncClosePress
+                anchors.fill: parent
+                onClicked: nc.closeRequested()
+                Accessible.name: "Fechar avisos"
+                Accessible.role: Accessible.Button
+                activeFocusOnTab: nc.open
+                Keys.onReturnPressed: nc.closeRequested()
+            }
         }
 
         Text {
@@ -115,13 +136,10 @@ Item {
                         id: card
                         width: cards.width
                         height: 60
-                        radius: 18
+                        radius: 6
                         color: Qt.rgba(0.17, 0.17, 0.18, 0.94)
                         border.width: 1
                         border.color: Qt.rgba(1, 1, 1, 0.06)
-                        property real dragX: 0
-                        x: dragX
-                        opacity: 1 - Math.min(0.6, Math.abs(dragX) / 220)
 
                         Rectangle {
                             id: tile
@@ -175,30 +193,17 @@ Item {
 
                         MouseArea {
                             anchors.fill: parent
-                            property real startX: 0
-                            property bool moved: false
-
-                            onPressed: (mouse) => {
-                                startX = mouse.x
-                                moved = false
+                            onClicked: {
+                                if (modelData.app !== "")
+                                    nc.appRequested(modelData.app)
                             }
-                            onPositionChanged: (mouse) => {
-                                var dx = mouse.x - startX
-                                if (Math.abs(dx) > 4) {
-                                    moved = true
-                                    card.dragX = dx
-                                }
+                            Accessible.name: modelData.title + ": " + modelData.body
+                            Accessible.role: Accessible.Button
+                            activeFocusOnTab: nc.open
+                            Keys.onReturnPressed: {
+                                if (modelData.app !== "")
+                                    nc.appRequested(modelData.app)
                             }
-                            onReleased: (mouse) => {
-                                if (Math.abs(card.dragX) > 70) {
-                                    sys.dismissNotification(modelData.id)
-                                } else if (!moved) {
-                                    if (modelData.app !== "")
-                                        nc.appRequested(modelData.app)
-                                }
-                                card.dragX = 0
-                            }
-                            onCanceled: card.dragX = 0
                         }
                     }
                 }
@@ -229,29 +234,5 @@ Item {
             }
         }
 
-        Text {
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: 432
-            text: "Deslize para cima ou toque aqui para fechar"
-            color: theme.subtext
-            font.pixelSize: 11
-        }
-
-        // Without this the notification center had no way out: the panel
-        // covers the whole screen and the background MouseArea is inert.
-        MouseArea {
-            id: swipeClose
-            x: 0
-            y: 428
-            width: parent.width
-            height: parent.height - 428
-            property real startY: 0
-
-            onPressed: (mouse) => startY = mouse.y
-            onReleased: (mouse) => {
-                if (startY - mouse.y > 12 || Math.abs(mouse.y - startY) < 4)
-                    nc.closeRequested()
-            }
-        }
     }
 }

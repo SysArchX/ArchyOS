@@ -1,6 +1,6 @@
 import QtQuick
 
-// Reusable iOS-style sheet that explains the capabilities declared by an app
+// Reusable estilo Archy OS sheet that explains the capabilities declared by an app
 // manifest and shows the current grant state from sys.appPermission().
 Item {
     id: sheet

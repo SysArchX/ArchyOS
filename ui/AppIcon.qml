@@ -1,6 +1,6 @@
 import QtQuick
 
-// iOS 18 app icon: one squircle geometry for every app.  Real artwork comes
+// Archy OS app icon: one square-tile geometry for every app.  Real artwork comes
 // from icons/generated (masked & baked by packaging/build_icons.py); apps
 // without artwork fall back to their gradient + vector glyph.
 Item {
@@ -8,8 +8,8 @@ Item {
 
     property string appId: ""
     property string image: appId !== "" ? sys.appIcon(appId) : ""
-    property color tint: "#0A84FF"
-    property color tint2: "#5E5CE6"
+    property color tint: "#A9652F"
+    property color tint2: "#6E8391"
     property string glyph: "grid"
     property real size: 54
     readonly property bool artworkReady: root.image !== "" && artwork.status === Image.Ready
@@ -23,7 +23,7 @@ Item {
     Rectangle {
         id: shape
         anchors.fill: parent
-        radius: root.size * 15 / 54
+        radius: 5
         clip: true
 
         gradient: Gradient {
@@ -57,7 +57,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: root.size * 15 / 54
+        radius: 5
         color: "transparent"
         border.width: 1
         border.color: Qt.rgba(1, 1, 1, 0.10)

@@ -1,6 +1,6 @@
 import QtQuick
 
-// Vector icon set drawn on a 24x24 design grid, Material Symbols inspired.
+// Vector icon set drawn on a 24x24 design grid, desenhado para o Archy OS.
 Item {
     id: icon
     property string name: "circle"
@@ -593,6 +593,29 @@ Item {
                 ctx.moveTo(5, 19)
                 ctx.lineTo(9.2, 17.8)
                 ctx.stroke()
+            } else if (n === "bell") {
+                ctx.beginPath()
+                ctx.moveTo(5.8, 16.4)
+                ctx.lineTo(6.8, 13.4)
+                ctx.lineTo(6.8, 9.6)
+                ctx.arc(12, 9.6, 5.2, Math.PI, 0)
+                ctx.lineTo(17.2, 16.4)
+                ctx.closePath()
+                ctx.stroke()
+                ctx.beginPath()
+                ctx.arc(12, 18.6, 1.4, 0, Math.PI * 2)
+                ctx.fill()
+            } else if (n === "sliders") {
+                for (var s = 0; s < 3; s++) {
+                    var yy = 7 + s * 5
+                    ctx.beginPath()
+                    ctx.moveTo(4, yy)
+                    ctx.lineTo(20, yy)
+                    ctx.stroke()
+                    ctx.beginPath()
+                    ctx.arc(9 + s * 3, yy, 1.7, 0, Math.PI * 2)
+                    ctx.fill()
+                }
             } else {
                 ctx.beginPath()
                 ctx.arc(12, 12, 8.5, 0, Math.PI * 2)

@@ -1,7 +1,7 @@
 import QtQuick
 import "../ui"
 
-// iOS 18 Monitor: stat tiles, live charts and storage cards.
+// Archy OS Monitor: stat tiles, live charts and storage cards.
 Item {
     id: monitor
     objectName: "monitorApp"
@@ -14,7 +14,7 @@ Item {
         monitor.backRequested()
     }
 
-    IOSPage {
+    ArchyPage {
         anchors.fill: parent
         largeTitle: "Monitor"
         backLabel: "Início"

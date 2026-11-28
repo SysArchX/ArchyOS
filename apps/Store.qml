@@ -1,7 +1,7 @@
 import QtQuick
 import "../ui"
 
-// ArchyOS Store - iOS 18 App Store style catalog hosted on the Oracle VPS.
+// ArchyOS Store - Archy OS App Store style catalog hosted on the Oracle VPS.
 Item {
     id: store
     objectName: "storeApp"
@@ -158,7 +158,7 @@ Item {
         }
     }
 
-    IOSPage {
+    ArchyPage {
         anchors.fill: parent
         title: "ArchyOS Store"
         largeTitle: store.detail ? "" : "Store"

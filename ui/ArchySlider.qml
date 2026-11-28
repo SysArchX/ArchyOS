@@ -1,6 +1,6 @@
 import QtQuick
 
-// iOS 18 slider: 4 px track, white fill and a floating white knob.
+// Archy OS slider: low rectangular rail and square handle.
 Item {
     id: slider
 
@@ -8,7 +8,7 @@ Item {
     property real from: 0
     property real to: 100
     property real step: 1
-    property color fillColor: "#FFFFFF"
+    property color fillColor: theme.primary
     property color trackColor: theme.fill
     readonly property int animMs: sys.ecoMode ? 60 : 90
 
@@ -27,16 +27,14 @@ Item {
         id: track
         anchors.verticalCenter: parent.verticalCenter
         width: parent.width
-        height: 4
-        radius: 2
+        height: 3
         color: slider.trackColor
     }
 
     Rectangle {
         anchors.verticalCenter: track.verticalCenter
         width: (slider.value - slider.from) / Math.max(0.001, slider.to - slider.from) * track.width
-        height: 4
-        radius: 2
+        height: 3
         color: slider.fillColor
         Behavior on width {
             NumberAnimation { duration: slider.animMs }
@@ -44,12 +42,14 @@ Item {
     }
 
     Rectangle {
-        width: 22
-        height: 22
-        radius: 11
-        color: "#FFFFFF"
+        width: 14
+        height: 14
+        radius: 3
+        color: theme.text
+        border.width: 1
+        border.color: Qt.rgba(0, 0, 0, 0.35)
         anchors.verticalCenter: parent.verticalCenter
-        x: (slider.value - slider.from) / Math.max(0.001, slider.to - slider.from) * (track.width - 22)
+        x: (slider.value - slider.from) / Math.max(0.001, slider.to - slider.from) * (track.width - 14)
 
         Behavior on x {
             enabled: !pointer.pressed

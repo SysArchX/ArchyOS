@@ -1,6 +1,6 @@
 import QtQuick
 
-// iOS 18 Control Center, pulled from the top right corner.
+// Archy OS Control Center, aberto pelo botão Controles da barra superior.
 Item {
     id: cc
 
@@ -306,7 +306,7 @@ Item {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 358
-            text: "Deslize para cima ou toque aqui para fechar"
+            text: "Toque para fechar"
             color: theme.subtext
             font.pixelSize: 11
 
@@ -320,19 +320,5 @@ Item {
             }
         }
 
-        MouseArea {
-            id: swipeClose
-            x: 0
-            y: 380
-            width: parent.width
-            height: parent.height - 380
-            property real startY: 0
-
-            onPressed: (mouse) => startY = mouse.y
-            onReleased: (mouse) => {
-                if (startY - mouse.y > 30)
-                    cc.closeRequested()
-            }
-        }
     }
 }

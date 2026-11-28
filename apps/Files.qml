@@ -1,7 +1,7 @@
 import QtQuick
 import "../ui"
 
-// iOS 18 Files: breadcrumb, grouped list, share banner and preview sheet.
+// Archy OS Files: breadcrumb, grouped list, share banner and preview sheet.
 Item {
     id: files
     objectName: "filesApp"
@@ -92,7 +92,7 @@ Item {
         files.dismissKeyboard()
     }
 
-    IOSPage {
+    ArchyPage {
         anchors.fill: parent
         largeTitle: "Arquivos"
         backLabel: "Início"

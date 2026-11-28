@@ -111,10 +111,10 @@ Item {
                 }
             }
 
-            IOSGroup {
+            ArchyGroup {
                 header: "Rádios"
 
-                IOSRow {
+                ArchyRow {
                     glyph: "wifi"
                     glyphColor: theme.blue
                     title: "Wi-Fi"
@@ -122,7 +122,7 @@ Item {
                     checked: sys.wifiOn
                     onToggled: sys.toggleFeature("WIFI")
                 }
-                IOSRow {
+                ArchyRow {
                     glyph: "bluetooth"
                     glyphColor: theme.blue
                     title: "Bluetooth"
@@ -131,7 +131,7 @@ Item {
                     checked: sys.btOn
                     onToggled: sys.toggleFeature("BT")
                 }
-                IOSRow {
+                ArchyRow {
                     glyph: "hotspot"
                     glyphColor: theme.green
                     title: "Hotspot"
@@ -139,7 +139,7 @@ Item {
                     checked: sys.hotspotOn
                     onToggled: sys.toggleFeature("HOTSPOT")
                 }
-                IOSRow {
+                ArchyRow {
                     glyph: "terminal"
                     glyphColor: theme.indigo
                     title: "Servidor SSH"
@@ -148,7 +148,7 @@ Item {
                     checked: sys.sshOn
                     onToggled: sys.toggleFeature("SSH")
                 }
-                IOSRow {
+                ArchyRow {
                     glyph: "share"
                     glyphColor: theme.purple
                     title: "Compartilhamento Web"
@@ -160,14 +160,14 @@ Item {
                 }
             }
 
-            IOSGroup {
+            ArchyGroup {
                 header: "Redes disponíveis"
                 footer: sys.wifiScanning ? "Procurando redes…" : "Toque em uma rede para conectar."
 
                 Repeater {
                     model: sys.wifiNetworks
 
-                    delegate: IOSRow {
+                    delegate: ArchyRow {
                         glyph: modelData.secured ? "lock" : "wifi"
                         glyphColor: modelData.active ? theme.blue : theme.gray
                         title: modelData.ssid
@@ -186,7 +186,7 @@ Item {
                     }
                 }
 
-                IOSRow {
+                ArchyRow {
                     visible: sys.wifiNetworks.length === 0 && !sys.wifiScanning
                     glyph: "search"
                     glyphColor: theme.gray
@@ -227,14 +227,14 @@ Item {
                 }
             }
 
-            IOSGroup {
+            ArchyGroup {
                 header: "Bluetooth"
                 footer: "Parear roteia o áudio automaticamente para o dispositivo."
 
                 Repeater {
                     model: sys.btDevices
 
-                    delegate: IOSRow {
+                    delegate: ArchyRow {
                         glyph: "bluetooth"
                         glyphColor: modelData.connected ? theme.blue : theme.gray
                         title: modelData.name
@@ -245,7 +245,7 @@ Item {
                     }
                 }
 
-                IOSRow {
+                ArchyRow {
                     glyph: "search"
                     glyphColor: theme.gray
                     title: "Procurar dispositivos"

@@ -1,7 +1,7 @@
 import QtQuick
 import "../ui"
 
-// iOS 18 Settings: large title, device header and lazily loaded grouped pages.
+// Archy OS Settings: large title, device header and lazily loaded grouped pages.
 Item {
     id: settings
     objectName: "settingsApp"
@@ -575,7 +575,7 @@ Item {
         return rootPage
     }
 
-    IOSPage {
+    ArchyPage {
         anchors.fill: parent
         title: settings.sectionTitle()
         largeTitle: settings.section === "" ? "Ajustes" : ""
@@ -738,10 +738,10 @@ Item {
                     }
                 }
 
-                IOSGroup {
+                ArchyGroup {
                     header: "Conectividade"
 
-                    IOSRow {
+                    ArchyRow {
                         glyph: "wifi"
                         glyphColor: theme.blue
                         title: "Wi-Fi"
@@ -749,7 +749,7 @@ Item {
                         showChevron: true
                         onClicked: settings.section = "wifi"
                     }
-                    IOSRow {
+                    ArchyRow {
                         glyph: "bluetooth"
                         glyphColor: theme.blue
                         title: "Bluetooth"
@@ -757,7 +757,7 @@ Item {
                         showChevron: true
                         onClicked: settings.section = "bluetooth"
                     }
-                    IOSRow {
+                    ArchyRow {
                         glyph: "speaker"
                         glyphColor: theme.pink
                         title: "Áudio e Brilho"
@@ -768,17 +768,17 @@ Item {
                     }
                 }
 
-                IOSGroup {
+                ArchyGroup {
                     header: "Sistema"
 
-                    IOSRow {
+                    ArchyRow {
                         glyph: "image"
                         glyphColor: theme.purple
                         title: "Papel de Parede"
                         showChevron: true
                         onClicked: settings.section = "wallpaper"
                     }
-                    IOSRow {
+                    ArchyRow {
                         glyph: "apps"
                         glyphColor: theme.orange
                         title: "Apps em Segundo Plano"
@@ -786,7 +786,7 @@ Item {
                         showChevron: true
                         onClicked: settings.section = "background"
                     }
-                    IOSRow {
+                    ArchyRow {
                         glyph: "lock"
                         glyphColor: theme.green
                         title: "Senha / Código"
@@ -796,7 +796,7 @@ Item {
                         showChevron: true
                         onClicked: settings.section = "security"
                     }
-                    IOSRow {
+                    ArchyRow {
                         glyph: "edit"
                         glyphColor: theme.purple
                         title: "Fontes"
@@ -804,7 +804,7 @@ Item {
                         showChevron: true
                         onClicked: settings.section = "fonts"
                     }
-                    IOSRow {
+                    ArchyRow {
                         glyph: "sun"
                         glyphColor: theme.orange
                         title: "Aparência"
@@ -815,10 +815,10 @@ Item {
                     }
                 }
 
-                IOSGroup {
+                ArchyGroup {
                     header: "Geral"
 
-                    IOSRow {
+                    ArchyRow {
                         glyph: "shield"
                         glyphColor: settings.safeMode() ? theme.orange : theme.gray
                         title: "Modo Seguro"
@@ -826,7 +826,7 @@ Item {
                         showChevron: true
                         onClicked: settings.section = "safety"
                     }
-                    IOSRow {
+                    ArchyRow {
                         glyph: "grid"
                         glyphColor: theme.purple
                         title: "Toque e diagnóstico"
@@ -834,7 +834,7 @@ Item {
                         showChevron: true
                         onClicked: settings.section = "touch"
                     }
-                    IOSRow {
+                    ArchyRow {
                         visible: settings.feature("enableStoreUpdates", true)
                         glyph: "refresh"
                         glyphColor: theme.blue
@@ -843,7 +843,7 @@ Item {
                         showChevron: true
                         onClicked: settings.section = "advanced"
                     }
-                    IOSRow {
+                    ArchyRow {
                         visible: settings.feature("enableUiUpdates", true)
                         glyph: "settings"
                         glyphColor: theme.purple
@@ -852,7 +852,7 @@ Item {
                         showChevron: true
                         onClicked: settings.section = "advanced"
                     }
-                    IOSRow {
+                    ArchyRow {
                         glyph: "info"
                         glyphColor: theme.gray
                         title: "Sobre"
@@ -860,7 +860,7 @@ Item {
                         showChevron: true
                         onClicked: settings.section = "about"
                     }
-                    IOSRow {
+                    ArchyRow {
                         glyph: "settings"
                         glyphColor: theme.gray
                         title: "Avançado"
@@ -868,7 +868,7 @@ Item {
                         showChevron: true
                         onClicked: settings.section = "advanced"
                     }
-                    IOSRow {
+                    ArchyRow {
                         glyph: "refresh"
                         glyphColor: theme.gray
                         title: "Procurar apps .desktop"
@@ -918,8 +918,8 @@ Item {
                 width: parent.width - 32
                 spacing: 10
 
-                IOSGroup {
-                    IOSRow {
+                ArchyGroup {
+                    ArchyRow {
                         glyph: "bluetooth"
                         glyphColor: theme.blue
                         title: "Bluetooth"
@@ -930,13 +930,13 @@ Item {
                     }
                 }
 
-                IOSGroup {
+                ArchyGroup {
                     header: "Dispositivos"
 
                     Repeater {
                         model: sys.btDevices
 
-                        delegate: IOSRow {
+                        delegate: ArchyRow {
                             glyph: "bluetooth"
                             glyphColor: theme.gray
                             title: modelData.name
@@ -948,7 +948,7 @@ Item {
                         }
                     }
 
-                    IOSRow {
+                    ArchyRow {
                         visible: sys.btDevices.length === 0
                         glyph: "search"
                         glyphColor: theme.gray
@@ -1002,7 +1002,7 @@ Item {
                 width: parent.width - 32
                 spacing: 10
 
-                IOSGroup {
+                ArchyGroup {
                     header: "Tela"
 
                     Item {
@@ -1016,7 +1016,7 @@ Item {
                             size: 17
                             color: theme.text
                         }
-                        IOSSlider {
+                        ArchySlider {
                             x: 42
                             y: 2
                             width: parent.width - 60
@@ -1043,7 +1043,7 @@ Item {
                             size: 17
                             color: theme.text
                         }
-                        IOSSlider {
+                        ArchySlider {
                             x: 42
                             y: 2
                             width: parent.width - 60
@@ -1068,13 +1068,13 @@ Item {
                     }
                 }
 
-                IOSGroup {
+                ArchyGroup {
                     header: "Saída de áudio"
 
                     Repeater {
                         model: sys.audioOutputs
 
-                        delegate: IOSRow {
+                        delegate: ArchyRow {
                             glyph: "speaker"
                             glyphColor: theme.pink
                             title: modelData
@@ -1085,11 +1085,11 @@ Item {
                     }
                 }
 
-                IOSGroup {
+                ArchyGroup {
                     header: "Energia"
                     footer: "O modo economia reduz animações e o intervalo de coleta do monitor."
 
-                    IOSRow {
+                    ArchyRow {
                         glyph: "leaf"
                         glyphColor: theme.green
                         title: "Modo economia"
@@ -1101,11 +1101,11 @@ Item {
                     }
                 }
 
-                IOSGroup {
+                ArchyGroup {
                     header: "Firmware do display"
                     footer: "A versão é lida de sys.displayFirmware; a atualização usa sys.flashDisplayFirmware."
 
-                    IOSRow {
+                    ArchyRow {
                         glyph: "monitor"
                         glyphColor: theme.blue
                         title: "Versão instalada"
@@ -1160,7 +1160,7 @@ Item {
                 width: parent.width - 32
                 spacing: 10
 
-                IOSGroup {
+                ArchyGroup {
                     header: "Família de fonte"
                     footer: "A seleção é aplicada a toda a interface com sys.setFont(name)."
 
@@ -1168,7 +1168,7 @@ Item {
                         model: (typeof sys.fonts !== "undefined" && sys.fonts)
                             ? sys.fonts : []
 
-                        delegate: IOSRow {
+                        delegate: ArchyRow {
                             glyph: "edit"
                             glyphColor: theme.purple
                             title: settings.fontLabel(modelData)
@@ -1183,7 +1183,7 @@ Item {
                         }
                     }
 
-                    IOSRow {
+                    ArchyRow {
                         visible: !((typeof sys.fonts !== "undefined" && sys.fonts)
                             && sys.fonts.length > 0)
                         glyph: "info"
@@ -1215,11 +1215,11 @@ Item {
                 width: parent.width - 32
                 spacing: 10
 
-                IOSGroup {
+                ArchyGroup {
                     header: "Tema"
                     footer: "O tema automático usa o horário do sistema: claro durante o dia e escuro à noite."
 
-                    IOSRow {
+                    ArchyRow {
                         glyph: "moon"
                         glyphColor: theme.indigo
                         title: "Tema automático"
@@ -1232,10 +1232,10 @@ Item {
                     }
                 }
 
-                IOSGroup {
+                ArchyGroup {
                     header: "Movimento"
                     footer: "O modo economia reduz animações e o intervalo de coleta do monitor."
-                    IOSRow {
+                    ArchyRow {
                         glyph: "leaf"
                         glyphColor: theme.green
                         title: "Animações reduzidas"
@@ -1327,7 +1327,7 @@ Item {
 
                 Text {
                     x: 4
-                    text: "Degradês iOS 18 escuros, sem padrões ou ruído."
+                    text: "Degradês Archy OS escuros, sem padrões ou ruído."
                     color: theme.outline
                     font.pixelSize: 11
                 }
@@ -1353,14 +1353,14 @@ Item {
                 width: parent.width - 32
                 spacing: 10
 
-                IOSGroup {
+                ArchyGroup {
                     header: "Na memória"
                     footer: "Apps minimizados continuam vivos. Deslize o card para cima no App Switcher para encerrar."
 
                     Repeater {
                         model: sys.sessions
 
-                        delegate: IOSRow {
+                        delegate: ArchyRow {
                             glyph: modelData.icon
                             glyphColor: modelData.tint
                             title: modelData.name
@@ -1371,7 +1371,7 @@ Item {
                         }
                     }
 
-                    IOSRow {
+                    ArchyRow {
                         visible: sys.sessions.length === 0
                         glyph: "apps"
                         glyphColor: theme.gray
@@ -1422,10 +1422,10 @@ Item {
                 width: parent.width - 32
                 spacing: 10
 
-                IOSGroup {
+                ArchyGroup {
                     header: "Bloqueio"
 
-                    IOSRow {
+                    ArchyRow {
                         glyph: "lock"
                         glyphColor: theme.green
                         title: "Exigir credencial"
@@ -1437,7 +1437,7 @@ Item {
                     }
                 }
 
-                IOSGroup {
+                ArchyGroup {
                     header: "PIN de 4 dígitos"
                     footer: "O PIN é guardado como hash SHA-256 no config.json."
 
@@ -1514,7 +1514,7 @@ Item {
                     Item { width: 1; height: 8 }
                 }
 
-                IOSGroup {
+                ArchyGroup {
                     header: "Senha alfanumérica"
 
                     Item {
@@ -1590,11 +1590,11 @@ Item {
                     Item { width: 1; height: 8 }
                 }
 
-                IOSGroup {
+                ArchyGroup {
                     header: "Segunda etapa"
                     footer: "Códigos de uso único e TOTP protegem o acesso ao cofre e à VPS."
 
-                    IOSRow {
+                    ArchyRow {
                         glyph: "key"
                         glyphColor: theme.blue
                         title: "Autenticação em duas etapas"
@@ -1609,7 +1609,7 @@ Item {
                             totpSheet.open = true
                         }
                     }
-                    IOSRow {
+                    ArchyRow {
                         glyph: "restore"
                         glyphColor: theme.orange
                         title: "Códigos de recuperação"
@@ -1736,10 +1736,10 @@ Item {
                     }
                 }
 
-                IOSGroup {
+                ArchyGroup {
                     header: "Estado"
 
-                    IOSRow {
+                    ArchyRow {
                         glyph: "shield"
                         glyphColor: theme.orange
                         title: "Sessão atual"
@@ -2037,11 +2037,11 @@ Item {
                     }
                 }
 
-                IOSGroup {
+                ArchyGroup {
                     header: "Recursos"
                     footer: "As flags são lidas de sys.featureEnabled; quando disponível, sys.setFeatureFlag persiste a mudança."
 
-                    IOSRow {
+                    ArchyRow {
                         glyph: "cloud"
                         glyphColor: theme.blue
                         title: "enableCloud"
@@ -2050,7 +2050,7 @@ Item {
                         checked: settings.feature("enableCloud", true)
                         onToggled: settings.setFeature("enableCloud", !settings.feature("enableCloud", true))
                     }
-                    IOSRow {
+                    ArchyRow {
                         glyph: "refresh"
                         glyphColor: theme.blue
                         title: "enableStoreUpdates"
@@ -2059,7 +2059,7 @@ Item {
                         checked: settings.feature("enableStoreUpdates", true)
                         onToggled: settings.setFeature("enableStoreUpdates", !settings.feature("enableStoreUpdates", true))
                     }
-                    IOSRow {
+                    ArchyRow {
                         glyph: "settings"
                         glyphColor: theme.purple
                         title: "enableUiUpdates"
@@ -2068,7 +2068,7 @@ Item {
                         checked: settings.feature("enableUiUpdates", true)
                         onToggled: settings.setFeature("enableUiUpdates", !settings.feature("enableUiUpdates", true))
                     }
-                    IOSRow {
+                    ArchyRow {
                         glyph: "widgets"
                         glyphColor: theme.purple
                         title: "enableWidgets"
@@ -2077,7 +2077,7 @@ Item {
                         checked: settings.feature("enableWidgets", true)
                         onToggled: settings.setFeature("enableWidgets", !settings.feature("enableWidgets", true))
                     }
-                    IOSRow {
+                    ArchyRow {
                         glyph: "shield"
                         glyphColor: theme.orange
                         title: "enableSafeMode"
@@ -2086,7 +2086,7 @@ Item {
                         checked: settings.feature("enableSafeMode", true)
                         onToggled: settings.setFeature("enableSafeMode", !settings.feature("enableSafeMode", true))
                     }
-                    IOSRow {
+                    ArchyRow {
                         glyph: "check"
                         glyphColor: theme.green
                         title: "enableOnboarding"
@@ -2095,7 +2095,7 @@ Item {
                         checked: settings.feature("enableOnboarding", true)
                         onToggled: settings.setFeature("enableOnboarding", !settings.feature("enableOnboarding", true))
                     }
-                    IOSRow {
+                    ArchyRow {
                         glyph: "leaf"
                         glyphColor: theme.green
                         title: "enableEcoMode"
@@ -2105,7 +2105,7 @@ Item {
                         divider: false
                         onToggled: settings.setFeature("enableEcoMode", !settings.feature("enableEcoMode", sys.ecoMode))
                     }
-                    IOSRow {
+                    ArchyRow {
                         glyph: "apps"
                         glyphColor: theme.orange
                         title: "enableExternalApps"
@@ -2114,7 +2114,7 @@ Item {
                         checked: settings.feature("enableExternalApps", true)
                         onToggled: settings.setFeature("enableExternalApps", !settings.feature("enableExternalApps", true))
                     }
-                    IOSRow {
+                    ArchyRow {
                         glyph: "info"
                         glyphColor: theme.gray
                         title: "enableTelemetry"
@@ -2147,7 +2147,7 @@ Item {
                 width: parent.width - 32
                 spacing: 10
 
-                IOSGroup {
+                ArchyGroup {
                     header: "Dispositivo"
 
                     Repeater {
@@ -2161,7 +2161,7 @@ Item {
                             { label: "Temperatura", value: Math.round(sys.temp) + "°C" }
                         ]
 
-                        delegate: IOSRow {
+                        delegate: ArchyRow {
                             title: modelData.label
                             subtitle: modelData.value
                             divider: index < 6
@@ -2169,7 +2169,7 @@ Item {
                     }
                 }
 
-                IOSGroup {
+                ArchyGroup {
                     header: "Rede"
 
                     Repeater {
@@ -2179,7 +2179,7 @@ Item {
                             { label: "Wi-Fi", value: sys.ssid }
                         ]
 
-                        delegate: IOSRow {
+                        delegate: ArchyRow {
                             title: modelData.label
                             subtitle: modelData.value
                             divider: index < 2
@@ -2187,13 +2187,13 @@ Item {
                     }
                 }
 
-                IOSGroup {
+                ArchyGroup {
                     header: "Armazenamento"
 
                     Repeater {
                         model: sys.storages
 
-                        delegate: IOSRow {
+                        delegate: ArchyRow {
                             glyph: modelData.name.indexOf("USB") >= 0 ? "usb" : "files"
                             glyphColor: theme.blue
                             title: modelData.name
@@ -2278,23 +2278,23 @@ Item {
                     }
                 }
 
-                IOSGroup {
+                ArchyGroup {
                     header: "Sincronização"
                     footer: "Notas, cofre e 2FA, desenhos, configurações, temas e lista de apps instalados."
 
-                    IOSRow {
+                    ArchyRow {
                         glyph: "clock"
                         glyphColor: theme.blue
                         title: "Último backup"
                         rightText: sys.cloudLastBackup
                     }
-                    IOSRow {
+                    ArchyRow {
                         glyph: "server"
                         glyphColor: theme.green
                         title: "Espaço na VPS"
                         rightText: sys.cloudBytesText
                     }
-                    IOSRow {
+                    ArchyRow {
                         title: "Backup automático via Wi-Fi"
                         subtitle: "Diário quando houver rede ativa"
                         hasSwitch: true
@@ -2337,7 +2337,7 @@ Item {
 
                             Text {
                                 anchors.centerIn: parent
-                                text: "Tentar de novo"
+                                text: "Fixar chave e tentar"
                                 color: theme.blue
                                 font.pixelSize: 12
                                 font.bold: true
@@ -2345,8 +2345,12 @@ Item {
                             MouseArea {
                                 anchors.fill: parent
                                 enabled: !sys.cloudBusy
-                                onClicked: sys.cloudRefresh()
-                                Accessible.name: "Tentar conexão com a VPS novamente"
+                                onClicked: {
+                                    if (typeof sys.pinCloudHostKey === "function")
+                                        sys.pinCloudHostKey()
+                                    sys.cloudRefresh()
+                                }
+                                Accessible.name: "Fixar chave do host e tentar novamente"
                                 Accessible.role: Accessible.Button
                             }
                         }
@@ -2423,7 +2427,7 @@ Item {
                     }
                 }
 
-                IOSGroup {
+                ArchyGroup {
                     header: "Retenção de backups"
                     footer: "Quantidade de cópias diárias, semanais e mensais mantidas na VPS."
 
@@ -2541,7 +2545,7 @@ Item {
                 width: parent.width - 32
                 spacing: 10
 
-                IOSGroup {
+                ArchyGroup {
                     header: "Calibração"
                     footer: "Toque nos quatro alvos na ordem: superior esquerdo, superior direito, inferior esquerdo e inferior direito."
 
@@ -2647,29 +2651,7 @@ Item {
                     }
                 }
 
-                IOSGroup {
-                    header: "Caneta passiva: sem botão"
-                    footer: "A caneta resistiva XPT2046 reporta apenas a ponta. Não há botão na caneta."
-
-                    Repeater {
-                        model: [
-                            { glyph: "restore", title: "Toque duplo na ponta", detail: "Voltar uma tela" },
-                            { glyph: "info", title: "Toque longo", detail: "Abrir menu de contexto" },
-                            { glyph: "pen", title: "Arrastar a ponta", detail: "Desenhar ou selecionar" },
-                            { glyph: "back", title: "Swipe da borda esquerda", detail: "Voltar" }
-                        ]
-
-                        delegate: IOSRow {
-                            glyph: modelData.glyph
-                            glyphColor: theme.accent
-                            title: modelData.title
-                            subtitle: modelData.detail
-                            divider: index < 3
-                        }
-                    }
-                }
-
-                IOSGroup {
+                ArchyGroup {
                     header: "Auto-teste de hardware"
                     footer: "Cada teste é executado isoladamente e o resultado fica no relatório."
 
@@ -2786,10 +2768,10 @@ Item {
                 width: parent.width - 32
                 spacing: 10
 
-                IOSGroup {
+                ArchyGroup {
                     header: "Diagnóstico"
 
-                    IOSRow {
+                    ArchyRow {
                         glyph: "terminal"
                         glyphColor: theme.green
                         title: "Registros do sistema"
@@ -2798,7 +2780,7 @@ Item {
                         divider: true
                         onClicked: logsSheet.open = true
                     }
-                    IOSRow {
+                    ArchyRow {
                         glyph: "image"
                         glyphColor: theme.blue
                         title: "Capturar tela"
@@ -2810,7 +2792,7 @@ Item {
                                 sys.takeScreenshot("ajustes")
                         }
                     }
-                    IOSRow {
+                    ArchyRow {
                         glyph: "info"
                         glyphColor: theme.purple
                         title: "Notas de lançamento"
@@ -2834,27 +2816,14 @@ Item {
                     }
                 }
 
-                IOSGroup {
-                    header: "Caneta"
-                    footer: "Caneta passiva: sem botão. A ponta é o único ponto de contato; gestos são reconhecidos pelo movimento."
+                ArchyGroup {
+                    header: "Tela inicial"
+                    footer: "Toque direto nos ícones e controles; sem atalhos por gesto."
 
-                    IOSRow {
-                        glyph: "pen"
-                        glyphColor: theme.orange
-                        title: "Gestos com caneta passiva"
-                        subtitle: "Toque duplo volta · toque longo abre menu · arrastar desenha"
-                        hasSwitch: true
-                        checked: typeof sys.penGesturesEnabled !== "undefined" ? sys.penGesturesEnabled : false
-                        divider: true
-                        onToggled: {
-                            if (typeof sys.setPenGesturesEnabled === "function")
-                                sys.setPenGesturesEnabled(!sys.penGesturesEnabled)
-                        }
-                    }
-                    IOSRow {
+                    ArchyRow {
                         glyph: "grid"
                         glyphColor: theme.green
-                        title: "Widgets na Home"
+                        title: "Widgets na tela inicial"
                         hasSwitch: true
                         checked: typeof sys.widgetsEnabled !== "undefined" ? sys.widgetsEnabled : true
                         divider: false
@@ -2867,12 +2836,12 @@ Item {
                     height: settings.gpioButtonAvailable() ? gpioGroup.height : 0
                     clip: true
 
-                    IOSGroup {
+                    ArchyGroup {
                         id: gpioGroup
                         header: "Botão externo (GPIO)"
                         footer: "Botão físico opcional ligado ao GPIO, nunca um botão na caneta."
 
-                        IOSRow {
+                        ArchyRow {
                             glyph: "power"
                             glyphColor: theme.blue
                             title: "Botão externo conectado"
@@ -2882,13 +2851,13 @@ Item {
                     }
                 }
 
-                IOSGroup {
+                ArchyGroup {
                     header: "Tela cheia por app"
 
                     Repeater {
                         model: (typeof sys.fullscreenApps !== "undefined" && sys.fullscreenApps) ? sys.fullscreenApps : []
 
-                        delegate: IOSRow {
+                        delegate: ArchyRow {
                             title: String(modelData)
                             subtitle: "Ocultar barras do sistema"
                             showChevron: true

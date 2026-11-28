@@ -1,6 +1,6 @@
 import QtQuick
 
-// iOS 18 lock screen: date above a large clock, PIN dots and keypad.
+// Archy OS lock screen: date above a large clock, PIN dots and keypad.
 Item {
     id: lock
 

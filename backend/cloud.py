@@ -228,9 +228,16 @@ class CloudService:
         except OSError:
             entries = ""
         if not entries:
-            raise RuntimeError(
-                "Host key do VPS nao configurado · informe cloud_known_hosts"
-            )
+            # First trusted connection: fetch and pin the host key once.  The
+            # user never has to paste cloud_known_hosts by hand on the Pi.
+            ok, message = self.pin_host_key()
+            if ok:
+                try:
+                    entries = KNOWN_HOSTS_PATH.read_text(encoding="utf-8").strip()
+                except OSError:
+                    entries = ""
+            if not entries:
+                raise RuntimeError(message or "Nao foi possivel fixar a chave do VPS")
         return str(KNOWN_HOSTS_PATH)
 
     def pin_host_key(self, entry=None):

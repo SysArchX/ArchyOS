@@ -1,36 +1,36 @@
 from PySide6.QtCore import Property, QObject, QTimer, Signal, Slot
 from PySide6.QtGui import QColor
 
-# iOS 18 dark mode: true black chrome, #1C1C1E grouped cards and the system
-# accent colours.  The palettes are the wallpaper presets (deep iOS gradients).
+# Archy OS identity: graphite surfaces and warm/cool local accents.  The
+# palettes are original wallpaper presets, not borrowed platform themes.
 PALETTES = [
     {
-        "name": "Indigo",
-        "accent": "#5E5CE6",
-        "wallTop": "#1D1B4B",
-        "wallMid": "#2B1A55",
-        "wallBottom": "#05060C",
+        "name": "Cobre",
+        "accent": "#C98241",
+        "wallTop": "#1A1410",
+        "wallMid": "#241A12",
+        "wallBottom": "#09090B",
     },
     {
-        "name": "Meia-noite",
-        "accent": "#0A84FF",
-        "wallTop": "#0B1B3A",
-        "wallMid": "#101A3D",
-        "wallBottom": "#04060B",
+        "name": "Turquesa",
+        "accent": "#7FB3B3",
+        "wallTop": "#10191A",
+        "wallMid": "#142324",
+        "wallBottom": "#080A0B",
     },
     {
-        "name": "Magenta",
-        "accent": "#BF5AF2",
-        "wallTop": "#2E0F33",
-        "wallMid": "#1C1240",
-        "wallBottom": "#05060A",
+        "name": "Oliva",
+        "accent": "#A9B969",
+        "wallTop": "#171A11",
+        "wallMid": "#202617",
+        "wallBottom": "#080A07",
     },
     {
-        "name": "Ciano",
-        "accent": "#32ADE6",
-        "wallTop": "#062A33",
-        "wallMid": "#0A1830",
-        "wallBottom": "#03060A",
+        "name": "Cardume",
+        "accent": "#6E9FD1",
+        "wallTop": "#101722",
+        "wallMid": "#14202C",
+        "wallBottom": "#07090D",
     },
 ]
 
@@ -145,45 +145,45 @@ class Theme(QObject):
     # -- surfaces --------------------------------------------------------
     @Property(QColor, constant=True)
     def bg(self):
-        return QColor("#000000")
+        return QColor("#09090B")
 
     @Property(QColor, constant=True)
     def surface(self):
-        return QColor("#1C1C1E")
+        return QColor("#111114")
 
     @Property(QColor, notify=changed)
     def container(self):
-        return QColor("#1C1C1E")
+        return QColor("#17171B")
 
     @Property(QColor, notify=changed)
     def high(self):
-        return QColor("#2C2C2E")
+        return QColor("#202026")
 
     @Property(QColor, notify=changed)
     def fill(self):
-        return QColor("#3A3A3C")
+        return QColor("#2B2B33")
 
     @Property(QColor, notify=changed)
     def chrome(self):
-        return _rgba("#1C1C1E", 235)
+        return _rgba("#111114", 235)
 
     @Property(QColor, notify=changed)
     def dock(self):
-        # #731C1C1E - the iOS 18 frosted dock plate.
-        return _rgba("#1C1C1E", 115)
+        # Superfície do painel inferior: grafite fechado com leve transparência.
+        return _rgba("#111114", 190)
 
     @Property(QColor, notify=changed)
     def curtain(self):
-        # #EB141416 - Control/Notification Center backdrop.
-        return _rgba("#141416", 235)
+        # Fundo dos painéis de avisos e controles.
+        return _rgba("#0B0B0E", 235)
 
     @Property(QColor, notify=changed)
     def separator(self):
-        return _rgba("#545458", 160)
+        return _rgba("#3A3A42", 190)
 
     @Property(QColor, notify=changed)
     def primary(self):
-        return QColor("#0A84FF")
+        return QColor("#A9652F")
 
     @Property(QColor, notify=changed)
     def onPrimary(self):
@@ -191,7 +191,7 @@ class Theme(QObject):
 
     @Property(QColor, notify=changed)
     def primaryContainer(self):
-        return QColor("#0A84FF")
+        return QColor("#A9652F")
 
     @Property(QColor, notify=changed)
     def onPrimaryContainer(self):
@@ -199,7 +199,7 @@ class Theme(QObject):
 
     @Property(QColor, notify=changed)
     def secondaryContainer(self):
-        return QColor("#1C1C1E")
+        return QColor("#111114")
 
     @Property(QColor, notify=changed)
     def onSecondaryContainer(self):
@@ -207,11 +207,11 @@ class Theme(QObject):
 
     @Property(QColor, notify=changed)
     def tertiaryContainer(self):
-        return QColor("#3A1D1F")
+        return QColor("#2A1E18")
 
     @Property(QColor, notify=changed)
     def onTertiaryContainer(self):
-        return QColor("#FF453A")
+        return QColor("#D96A5A")
 
     @Property(QColor, notify=changed)
     def text(self):
@@ -219,11 +219,11 @@ class Theme(QObject):
 
     @Property(QColor, notify=changed)
     def subtext(self):
-        return _rgba("#EBEBF5", 155)
+        return _rgba("#E6E7EA", 165)
 
     @Property(QColor, notify=changed)
     def outline(self):
-        return QColor("#8E8E93")
+        return QColor("#8B8F98")
 
     @Property(QColor, notify=changed)
     def accent(self):
@@ -231,43 +231,43 @@ class Theme(QObject):
 
     @Property(QColor, constant=True)
     def blue(self):
-        return QColor("#0A84FF")
+        return QColor("#A9652F")
 
     @Property(QColor, constant=True)
     def green(self):
-        return QColor("#30D158")
+        return QColor("#8FBF87")
 
     @Property(QColor, constant=True)
     def red(self):
-        return QColor("#FF453A")
+        return QColor("#D96A5A")
 
     @Property(QColor, constant=True)
     def orange(self):
-        return QColor("#FF9F0A")
+        return QColor("#C98241")
 
     @Property(QColor, constant=True)
     def yellow(self):
-        return QColor("#FFD60A")
+        return QColor("#E4B45C")
 
     @Property(QColor, constant=True)
     def purple(self):
-        return QColor("#BF5AF2")
+        return QColor("#8A789C")
 
     @Property(QColor, constant=True)
     def teal(self):
-        return QColor("#64D2FF")
+        return QColor("#7FB3B3")
 
     @Property(QColor, constant=True)
     def indigo(self):
-        return QColor("#5E5CE6")
+        return QColor("#6E8391")
 
     @Property(QColor, constant=True)
     def pink(self):
-        return QColor("#FF375F")
+        return QColor("#C97E85")
 
     @Property(QColor, constant=True)
     def gray(self):
-        return QColor("#8E8E93")
+        return QColor("#8B8F98")
 
     @Property(QColor, notify=changed)
     def wallTop(self):

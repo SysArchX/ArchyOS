@@ -1,6 +1,6 @@
 import QtQuick
 
-// iOS 18 keyboard key: rounded 6 px, dark grey, white label.  The visual cap
+// Archy OS keyboard key: rounded 6 px, dark grey, white label.  The visual cap
 // stays compact while the touch surface can grow to the 44 px guideline.
 Rectangle {
     id: cap

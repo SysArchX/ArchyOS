@@ -1,6 +1,6 @@
 import QtQuick
 
-// iOS 18 Control Center vertical slider: rounded track that fills from the
+// Archy OS Control Center vertical slider: rounded track that fills from the
 // bottom, glyph pinned to the bottom edge and adapting to the fill colour.
 Item {
     id: slider

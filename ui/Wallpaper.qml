@@ -1,6 +1,6 @@
 import QtQuick
 
-// iOS 18 dark wallpaper: deep navy / indigo / magenta gradients, smooth and
+// Archy OS dark wallpaper: deep navy / indigo / magenta gradients, smooth and
 // grain free.  Optional user picture keeps the same dark tonal wash.
 Item {
     id: wall

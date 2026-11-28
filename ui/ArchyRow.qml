@@ -1,12 +1,12 @@
 import QtQuick
 
-// iOS Settings style row: coloured glyph tile, title, subtitle, value,
-// chevron or a switch.  Draws its own hairline separator.
+// Archy OS list row: square glyph plate, clear value column and the same
+// tap/switch contract used across the system.
 Item {
     id: row
 
     property string glyph: ""
-    property color glyphColor: theme.blue
+    property color glyphColor: theme.primary
     property string title: ""
     property string subtitle: ""
     property string rightText: ""
@@ -21,47 +21,51 @@ Item {
     signal toggled()
 
     width: parent ? parent.width : 288
-    height: subtitle !== "" ? 54 : 44
+    height: subtitle !== "" ? 56 : 46
 
     Rectangle {
         anchors.fill: parent
-        color: mouse.pressed && !row.hasSwitch ? Qt.rgba(1, 1, 1, 0.06) : "transparent"
+        color: mouse.pressed && !row.hasSwitch ? Qt.rgba(1, 1, 1, 0.05) : "transparent"
     }
 
     Item {
         id: glyphBox
         visible: row.glyph !== ""
-        x: 12
+        x: 10
         width: 28
         height: 28
         anchors.verticalCenter: parent.verticalCenter
 
         Rectangle {
             anchors.fill: parent
-            radius: 7
-            color: row.danger ? theme.red : row.glyphColor
-        }
-        Icon {
-            anchors.centerIn: parent
-            name: row.glyph
-            size: 15
-            color: "#FFFFFF"
+            radius: 5
+            color: Qt.rgba(row.glyphColor.r, row.glyphColor.g, row.glyphColor.b, 0.18)
+            border.width: 1
+            border.color: Qt.rgba(row.glyphColor.r, row.glyphColor.g, row.glyphColor.b, 0.45)
+
+            Icon {
+                anchors.centerIn: parent
+                name: row.glyph
+                size: 15
+                color: row.danger ? theme.red : row.glyphColor
+            }
         }
     }
 
     Column {
         id: labels
-        x: row.glyph !== "" ? 50 : 16
-        width: parent.width - x - (row.hasSwitch ? 60 : (row.showChevron ? 32 : 14))
+        x: row.glyph !== "" ? 48 : 14
+        width: parent.width - x - (row.hasSwitch ? 58 : (row.showChevron ? 30 : 12))
             - (row.rightText !== "" && !row.hasSwitch
-                ? Math.min(82, row.rightText.length * 7 + 8) : 0)
+                ? Math.min(84, row.rightText.length * 7 + 8) : 0)
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 1
+        spacing: 2
 
         Text {
             text: row.title
             color: row.danger ? theme.red : theme.text
             font.pixelSize: 13
+            font.bold: true
             elide: Text.ElideRight
             width: parent.width
         }
@@ -82,25 +86,24 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         width: Math.min(implicitWidth, 78)
         text: row.rightText
-        color: theme.outline
+        color: theme.subtext
         font.pixelSize: 12
         horizontalAlignment: Text.AlignRight
         elide: Text.ElideRight
     }
 
-    Icon {
+    Text {
         id: chevron
         visible: row.showChevron
         anchors.right: parent.right
         anchors.rightMargin: 12
         anchors.verticalCenter: parent.verticalCenter
-        name: "chevron-right"
-        size: 12
-        color: theme.outline
-        opacity: 0.8
+        text: "→"
+        color: theme.primary
+        font.pixelSize: 16
     }
 
-    IOSSwitch {
+    ArchySwitch {
         visible: row.hasSwitch
         checked: row.checked
         anchors.right: parent.right
@@ -112,11 +115,10 @@ Item {
     Rectangle {
         visible: row.divider
         anchors.bottom: parent.bottom
-        x: row.glyph !== "" ? 50 : 16
+        x: row.glyph !== "" ? 48 : 14
         width: parent.width - x
         height: 1
-        color: theme.separator
-        opacity: 0.5
+        color: Qt.rgba(1, 1, 1, 0.07)
     }
 
     MouseArea {

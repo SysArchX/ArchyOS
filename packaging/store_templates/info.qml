@@ -10,7 +10,7 @@ Item {
     signal inputFocus(var field)
     signal dismissKeyboard()
 
-    IOSPage {
+    ArchyPage {
         anchors.fill: parent
         title: "@@NAME@@"
         backLabel: "Voltar"

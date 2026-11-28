@@ -1,11 +1,11 @@
 """Build the ArchyOS icon set.
 
 Sources:
-  * icons/*.png|jpg  -> the user supplied iOS 18 icons (terminal, ajustes, arquivos, notas)
+  * icons/*.png|jpg  -> the user supplied Archy OS icons (terminal, ajustes, arquivos, notas)
   * Lucide SVG       -> clean vector glyphs for Monitor, Wi-Fi and Energia
 
-Every icon is normalised to a 108x108 (2x) rounded squircle with an alpha mask so
-the whole home screen shares the exact same iOS geometry.  The generated files
+Every icon is normalised to a 108x108 (2x) square tile with a small corner cut
+so the whole home screen shares the same Archy OS geometry.  The generated files
 live in icons/generated/ and are what the QML layer loads.
 """
 
@@ -28,7 +28,7 @@ ICONS = BASE / "icons"
 OUT = ICONS / "generated"
 
 SIZE = 108
-RADIUS = SIZE * 15.0 / 54.0  # 54 px icon with radius 15 -> 108 px with radius 30
+RADIUS = SIZE * 5.0 / 54.0   # 54 px tile with radius 5 -> 108 px with radius 10
 LUCIDE = "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/{}.svg"
 
 LOCAL = {
@@ -39,10 +39,10 @@ LOCAL = {
 }
 
 GLYPHS = {
-    "monitor": ("activity", "#0A84FF", "#5E5CE6"),
-    "wifi": ("wifi", "#32ADE6", "#007AFF"),
-    "energy": ("zap", "#FF453A", "#FF6961"),
-    "store": ("store", "#0A84FF", "#5E5CE6"),
+    "monitor": ("activity", "#A9652F", "#6E8391"),
+    "wifi": ("wifi", "#7FB3B3", "#3E7373"),
+    "energy": ("zap", "#C98241", "#D97757"),
+    "store": ("store", "#A9652F", "#6E8391"),
 }
 
 # Used when GitHub is unreachable so the build never breaks.
@@ -54,7 +54,7 @@ FALLBACK = {
 }
 
 
-def squircle(rect: QRectF) -> QPainterPath:
+def tile_path(rect: QRectF) -> QPainterPath:
     path = QPainterPath()
     path.addRoundedRect(rect, RADIUS, RADIUS)
     return path
@@ -91,7 +91,7 @@ def build_local(app_id: str, filename: str, report: list) -> None:
     painter = QPainter(out)
     painter.setRenderHint(QPainter.Antialiasing, True)
     painter.setRenderHint(QPainter.SmoothPixmapTransform, True)
-    painter.setClipPath(squircle(QRectF(0, 0, SIZE, SIZE)))
+    painter.setClipPath(tile_path(QRectF(0, 0, SIZE, SIZE)))
     painter.drawImage(QRectF(0, 0, SIZE, SIZE), image)
     painter.end()
     report.append(f"local  {app_id:<9} <- {filename} -> {save(out, app_id).name}")
@@ -114,18 +114,18 @@ def build_glyph(app_id: str, glyph: str, top: str, bottom: str, report: list) ->
     out = canvas()
     painter = QPainter(out)
     painter.setRenderHint(QPainter.Antialiasing, True)
-    painter.setClipPath(squircle(QRectF(0, 0, SIZE, SIZE)))
+    painter.setClipPath(tile_path(QRectF(0, 0, SIZE, SIZE)))
 
     gradient = QLinearGradient(0, 0, SIZE, SIZE)
     gradient.setColorAt(0.0, QColor(top))
     gradient.setColorAt(1.0, QColor(bottom))
-    painter.fillPath(squircle(QRectF(0, 0, SIZE, SIZE)), gradient)
+    painter.fillPath(tile_path(QRectF(0, 0, SIZE, SIZE)), gradient)
 
-    # Soft radial sheen from the top, the way iOS icons catch light.
+    # Soft radial sheen from the top, the way Archy OS icons catch light.
     sheen = QLinearGradient(0, 0, 0, SIZE * 0.6)
     sheen.setColorAt(0.0, QColor(255, 255, 255, 40))
     sheen.setColorAt(1.0, QColor(255, 255, 255, 0))
-    painter.fillPath(squircle(QRectF(0, 0, SIZE, SIZE)), sheen)
+    painter.fillPath(tile_path(QRectF(0, 0, SIZE, SIZE)), sheen)
 
     data = svg_text(glyph).encode("utf-8")
     renderer = QSvgRenderer(data)

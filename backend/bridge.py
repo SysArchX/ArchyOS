@@ -64,7 +64,7 @@ APP_DIR = pathlib.Path(__file__).resolve().parent.parent
 APPS_ROOT = APP_DIR / "apps"
 ICONS_ROOT = APP_DIR / "icons"
 
-# Baked 108x108 squircle icons (see packaging/build_icons.py).
+# Baked 108x108 square tiles (see packaging/build_icons.py).
 APP_ICONS = {
     app_id: ICONS_ROOT / "generated" / f"{app_id}.png"
     for app_id in ("monitor", "files", "terminal", "wifi", "notes", "settings", "energy", "store")
@@ -574,7 +574,7 @@ class Bridge(QObject):
 
         self._notifications = []
         self._notif_seq = 1
-        self._notify("ArchyOS", "Sistema iniciado · iOS 18 Dark", "power")
+        self._notify("Archy OS", "Sistema iniciado · tema Archy", "power")
         self._notify(
             "Rede",
             f"Conectado a {self.net.ssid} · {self.net.local_ip()}",
@@ -2067,7 +2067,7 @@ class Bridge(QObject):
 
     @Slot(str, result=str)
     def appIcon(self, app_id):
-        """Absolute file URI for the squircle icon, native or Store installed."""
+        """Absolute file URI for the square tile icon, native or Store installed."""
         path = APP_ICONS.get(str(app_id))
         if path is not None and path.exists():
             return path.as_uri()
@@ -2223,6 +2223,15 @@ class Bridge(QObject):
     @Property(bool, notify=cloudChanged)
     def cloudAuto(self):
         return bool(self._cloud_status.get("auto", self.cloud.auto))
+
+    @Slot()
+    def pinCloudHostKey(self):
+        """Pin the VPS key on first use; no manual known_hosts entry needed."""
+        if not self._feature("enableCloud") or not self._guard("cloud"):
+            return
+        ok, message = self.cloud.pin_host_key()
+        self.cloudChanged.emit()
+        self.toastRequested.emit(message[:120])
 
     @Slot()
     def cloudBackup(self):

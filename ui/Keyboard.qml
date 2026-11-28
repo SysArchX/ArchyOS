@@ -1,6 +1,6 @@
 import QtQuick
 
-// iOS 18 dark keyboard: prediction strip pinned above the keys, numbers layer
+// Archy OS dark keyboard: prediction strip pinned above the keys, numbers layer
 // and a blue return key.  Keys keep the compact look but expose 44 px touch
 // surfaces through KeyCap.touchMargin.
 Item {
@@ -69,7 +69,7 @@ Item {
         anchors.rightMargin: kb.pad
         spacing: 4
 
-        // Dark prediction bar, iOS style, with hairline separators.
+        // Dark prediction bar, estilo Archy OS, with hairline separators.
         Rectangle {
             width: parent.width
             height: 24
@@ -138,7 +138,7 @@ Item {
             }
         }
 
-        // Quick punctuation bar, in the iOS key grey.
+        // Quick punctuation bar, in the Archy OS key grey.
         Row {
             spacing: 4
 
