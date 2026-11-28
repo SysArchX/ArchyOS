@@ -353,7 +353,14 @@ Window {
         width: root.width
         height: root.height - root.contentTop - root.hiH
         z: 1
-        visible: !root.locked && root.activeApp === "" && !root.overlayOpen
+        readonly property bool shown: !root.locked && root.activeApp === "" && !root.overlayOpen
+        visible: home.opacity > 0.01
+        opacity: home.shown ? 1 : 0
+        scale: 0.985 + 0.015 * home.opacity
+        transformOrigin: Item.Center
+        Behavior on opacity {
+            NumberAnimation { duration: root.animMs; easing.type: Easing.OutCubic }
+        }
         onAppRequested: (id) => root.launchApp(id)
         onSpotlightRequested: root.openSpotlight()
     }
@@ -373,16 +380,26 @@ Window {
                 id: appSlot
                 property string appId: modelData.id
                 property alias loadedApp: appLoader.item
+                readonly property bool shown: root.activeApp === appSlot.appId
+                                              && !root.locked && !root.overlayOpen
+                property real reveal: appSlot.shown ? 1 : 0
                 x: 0
                 y: root.contentTop
                 width: root.width
                 height: (root.keyboardOpen ? root.height - keyboard.height : root.height - root.hiH) - root.contentTop
 
+                Behavior on reveal {
+                    NumberAnimation { duration: root.animMs; easing.type: Easing.OutCubic }
+                }
+
                 Loader {
                     id: appLoader
                     anchors.fill: parent
                     active: root.openedApps.indexOf(appSlot.appId) >= 0
-                    visible: root.activeApp === appSlot.appId && !root.locked && !root.overlayOpen
+                    visible: appSlot.reveal > 0.01
+                    opacity: appSlot.reveal
+                    scale: 0.975 + 0.025 * appSlot.reveal
+                    transformOrigin: Item.Center
                     asynchronous: true
                     source: (active && sys.appSource(appSlot.appId) !== "")
                         ? sys.appSource(appSlot.appId) : ""
@@ -785,11 +802,15 @@ Window {
         border.color: theme.border
         anchors.horizontalCenter: parent.horizontalCenter
         y: (root.keyboardOpen ? root.height - keyboard.height : root.height - root.hiH) - 46
+           + (root.toastVisible ? 0 : 10)
         opacity: root.toastVisible ? 1 : 0
         visible: opacity > 0.01
 
         Behavior on opacity {
             NumberAnimation { duration: root.animMs }
+        }
+        Behavior on y {
+            NumberAnimation { duration: root.animMs; easing.type: Easing.OutCubic }
         }
 
         Text {

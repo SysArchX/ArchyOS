@@ -4,8 +4,9 @@ Sources:
   * icons/squircle-mask.png  -> 180x180 alpha mask cropped from the user's
     reference: the white margin is discarded, only the black squircle shape is
     used.  It is applied at 108x108 (2x the 54 px home-screen tile).
-  * icons/vector/*.svg       -> vendored Lucide glyphs, downloaded once and
-    committed so the build is offline and deterministic.
+  * icons/vector/*.svg       -> vendored Phosphor Icons "fill" glyphs (MIT),
+    downloaded from phosphor-icons/core and committed so the build stays
+    offline and deterministic.  LICENSE-PHOSPHOR.txt ships alongside them.
 
 Every generated icon is a solid gradient squircle with a white glyph and fully
 transparent corners.  No legacy artwork or white background survives.
@@ -90,7 +91,7 @@ def build(app_id: str, glyph: str, top: str, bottom: str, report: list) -> None:
     renderer = QSvgRenderer(data.encode("utf-8"))
     if not renderer.isValid():
         raise SystemExit("SVG invalido: %s" % source)
-    box = SIZE * 0.52
+    box = SIZE * 0.54
     renderer.render(
         painter,
         QRectF(QPointF((SIZE - box) / 2, (SIZE - box) / 2), QPointF(box, box)),

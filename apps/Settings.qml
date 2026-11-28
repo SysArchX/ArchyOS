@@ -21,6 +21,23 @@ Item {
     onSectionChanged: {
         if (section === "cloud" && typeof sys.cloudRefresh === "function")
             sys.cloudRefresh()
+        if (!sectionLoader)
+            return
+        pageEnter.stop()
+        sectionLoader.opacity = 0
+        sectionLoader.scale = 0.99
+        pageEnter.start()
+    }
+
+    Timer {
+        id: pageEnter
+        interval: Math.max(1, settings.animMs / 3)
+        onTriggered: {
+            if (!sectionLoader)
+                return
+            sectionLoader.opacity = 1
+            sectionLoader.scale = 1
+        }
     }
 
     function goBack() {
@@ -671,6 +688,16 @@ Item {
             id: sectionLoader
             anchors.fill: parent
             sourceComponent: settings.componentFor(settings.section)
+            opacity: 1
+            scale: 1
+            transformOrigin: Item.Center
+
+            Behavior on opacity {
+                NumberAnimation { duration: settings.animMs; easing.type: Easing.OutCubic }
+            }
+            Behavior on scale {
+                NumberAnimation { duration: settings.animMs; easing.type: Easing.OutCubic }
+            }
         }
     }
 

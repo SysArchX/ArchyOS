@@ -39,7 +39,7 @@
   "enableStoreUpdates": true,
   "enableUiUpdates": true,
   "uiUpdateVersion": "1.0.0",
-  "uiUpdateReleaseVersion": "1.1.6",
+  "uiUpdateReleaseVersion": "1.1.7",
   "uiUpdateManifestUrl": "http://163.176.170.31:8090/updates/ui/ui-update.json",
   "systemUpdateManifestUrl": "https://github.com/SysArchX/ArchyOS/releases/latest/download/ArchyOS-1.1.0.img.xz.update.json",
   "enableWidgets": true,

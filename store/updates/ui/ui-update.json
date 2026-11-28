@@ -1,10 +1,10 @@
 {
   "baseVersion": "1.0.0",
-  "changelog": "Update unificado com aplicar/descartar no app, switches funcionais, textos sem corte, sem grade no papel de parede e seletor de papel de parede.",
+  "changelog": "Animacoes de apps e configuracoes, icones Phosphor com terminal novo, update unificado, switches funcionais e papel de parede sem grade.",
   "minOsVersion": "1.0.0",
   "released": "2026-11-28T00:00:00Z",
-  "sha256": "1dead789eb905f76ac42d636a40b7eb7e734cc79a7c92a995cecd197b06d174e",
-  "size": 245777,
-  "url": "http://163.176.170.31:8090/updates/ui/ui-update-1.1.6.tar.gz",
-  "version": "1.1.6"
+  "sha256": "939845f40046759f570ae0b91f9263c1159d09bba33122b1e7cce94895cb2928",
+  "size": 244663,
+  "url": "http://163.176.170.31:8090/updates/ui/ui-update-1.1.7.tar.gz",
+  "version": "1.1.7"
 }
