@@ -112,7 +112,7 @@ Depois, na VPS:
 
 ```bash
 cd ~/ArchyOS
-ARCHYOS_IMAGE="$PWD/ArchyOS-ios18.img.xz" bash packaging/deploy-image.sh
+ARCHYOS_IMAGE="$PWD/1.1.0.img.xz" bash packaging/deploy-image.sh
 curl -fsSI http://127.0.0.1:8090/catalog.json | head
 ls -l ~/archy-store-server/current/images/
 ```
@@ -148,7 +148,7 @@ de publicar, edite o campo `url` (ou defina `ARCHYOS_UPDATE_URL` no build) e
 valide junto com a release:
 
 ```
-ARCHYOS_UPDATE_MANIFEST="$PWD/ArchyOS-ios18.img.xz.update.json" \
+ARCHYOS_UPDATE_MANIFEST="$PWD/1.1.0.img.xz.update.json" \
   bash scripts/check-release.sh
 ```
 

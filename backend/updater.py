@@ -33,7 +33,7 @@ STATE_PATH = UPDATE_DIR / "state.json"
 RELEASE_CONFIG_PATH = pathlib.Path(__file__).resolve().parent.parent / "packaging" / "release-config.json"
 DEFAULT_MANIFEST_URL = (
     "https://github.com/SysArchX/ArchyOS/releases/latest/download/"
-    "ArchyOS-ios18.img.xz.update.json"
+    "1.1.0.img.xz.update.json"
 )
 MAX_MANIFEST_BYTES = 64 * 1024
 
