@@ -40,6 +40,10 @@ Item {
             applyAllConfirm.open = false
             return
         }
+        if (rollbackAllConfirm.open) {
+            rollbackAllConfirm.open = false
+            return
+        }
         if (firmwareConfirm.open) {
             firmwareConfirm.open = false
             return
@@ -269,6 +273,53 @@ Item {
         return "Atualizado"
     }
 
+    function updateSummary() {
+        return "UI " + settings.uiUpdateStateLabel()
+                + " · SYS " + settings.updateStateLabel()
+    }
+
+    function updateAvailableText() {
+        var found = []
+        if (typeof sys.uiUpdateAvailable === "boolean" && sys.uiUpdateAvailable)
+            found.push("UI " + settings.uiInfoValue("version", "?"))
+        if (settings.infoValue("version", "") !== ""
+                && settings.infoValue("sha256", "") !== "")
+            found.push("Sistema " + settings.infoValue("version", ""))
+        return found.length > 0 ? "Disponível: " + found.join(" + ")
+                                : "Nenhuma atualização disponível"
+    }
+
+    function updateChangelogText() {
+        var parts = []
+        if (settings.uiInfoValue("changelog", "") !== "")
+            parts.push(settings.uiInfoValue("changelog", ""))
+        if (settings.infoValue("changelog", "") !== "")
+            parts.push(settings.infoValue("changelog", ""))
+        return parts.join(" | ")
+    }
+
+    function updateProgressValue(state) {
+        return ({ idle: 0.05, available: 0.25, ready: 0.60,
+                  applying: 0.82, success: 1, failed: 1 })[state] || 0.05
+    }
+
+    function updateProgress() {
+        return Math.max(updateProgressValue(settings.uiUpdateState()),
+                        updateProgressValue(settings.updateState()))
+    }
+
+    function updateFailed() {
+        return settings.uiUpdateState() === "failed" || settings.updateState() === "failed"
+    }
+
+    function canApplyAny() {
+        return settings.uiUpdateState() === "ready" || settings.updateState() === "ready"
+    }
+
+    function canRollbackAny() {
+        return settings.canUiRollback() || settings.canRollback()
+    }
+
     function canUiDownload() {
         var state = settings.uiUpdateState()
         return state === "idle" || state === "available" || state === "failed"
@@ -335,12 +386,13 @@ Item {
     // -- one button for every available channel ------------------------
     function updateAll() {
         var work = 0
-        if (typeof sys.checkUiUpdate === "function") {
-            sys.checkUiUpdate()
+        if (typeof sys.checkSystemUpdate === "function" && sys.checkSystemUpdate())
             work++
-        }
+        if (typeof sys.checkUiUpdate === "function" && sys.checkUiUpdate())
+            work++
         var uiManifest = settings.uiManifestJson()
-        if (uiManifest !== "" && typeof sys.prepareUiUpdate === "function") {
+        var uiAvailable = typeof sys.uiUpdateAvailable === "boolean" && sys.uiUpdateAvailable
+        if (uiManifest !== "" && uiAvailable && typeof sys.prepareUiUpdate === "function") {
             sys.prepareUiUpdate(uiManifest)
             work++
         }
@@ -359,12 +411,23 @@ Item {
 
     function applyAll() {
         var ok = true
-        if (settings.canUiApply() && typeof sys.applyUiUpdate === "function")
+        if (settings.uiUpdateState() === "ready" && typeof sys.applyUiUpdate === "function")
             ok = sys.applyUiUpdate() && ok
         if (settings.updateState() === "ready" && typeof sys.applySystemUpdate === "function")
             ok = sys.applySystemUpdate() && ok
         if (typeof sys.showToast === "function")
             sys.showToast(ok ? "ArchyOS Update aplicado" : "Falha ao aplicar ArchyOS Update")
+        return ok
+    }
+
+    function rollbackAll() {
+        var ok = true
+        if (settings.canUiRollback() && typeof sys.rollbackUiUpdate === "function")
+            ok = sys.rollbackUiUpdate() && ok
+        if (settings.canRollback() && typeof sys.rollbackSystemUpdate === "function")
+            ok = sys.rollbackSystemUpdate() && ok
+        if (typeof sys.showToast === "function")
+            sys.showToast(ok ? "ArchyOS Update revertido" : "Falha ao reverter ArchyOS Update")
         return ok
     }
 
@@ -384,6 +447,15 @@ Item {
         applyAllConfirm.confirmName = "APPLY"
         applyAllConfirm.destructive = false
         applyAllConfirm.open = true
+    }
+
+    function confirmRollbackAll() {
+        rollbackAllConfirm.titleText = "Desfazer ArchyOS Update?"
+        rollbackAllConfirm.messageText = "Os canais com atualização aplicada voltam ao slot anterior."
+        rollbackAllConfirm.confirmLabel = "Desfazer"
+        rollbackAllConfirm.confirmName = "ROLLBACK"
+        rollbackAllConfirm.destructive = true
+        rollbackAllConfirm.open = true
     }
 
     function confirmApply() {
@@ -1805,7 +1877,7 @@ Item {
                             spacing: 8
 
                             Text {
-                                text: "ArchyOS System"
+                                text: "ArchyOS Update"
                                 color: theme.text
                                 font.pixelSize: 13
                                 font.bold: true
@@ -1816,14 +1888,17 @@ Item {
                                 height: 22
                                 width: stateLabel.implicitWidth + 14
                                 color: settings.updateState() === "failed"
+                                       || settings.uiUpdateState() === "failed"
                                     ? Qt.rgba(1, 0.27, 0.23, 0.18)
                                     : Qt.rgba(0.27, 0.85, 0.53, 0.16)
                                 anchors.verticalCenter: parent.verticalCenter
                                 Text {
                                     id: stateLabel
                                     anchors.centerIn: parent
-                                    text: settings.updateStateLabel()
-                                    color: settings.updateState() === "failed" ? theme.red : theme.green
+                                    text: settings.updateSummary()
+                                    color: settings.updateState() === "failed"
+                                          || settings.uiUpdateState() === "failed"
+                                           ? theme.red : theme.green
                                     font.pixelSize: 11
                                     font.bold: true
                                 }
@@ -1837,28 +1912,39 @@ Item {
 
                         Text {
                             width: parent.width
-                            text: "Versão " + settings.infoValue("version", "—")
-                                + (settings.infoValue("released", "") !== ""
-                                    ? " · " + settings.infoValue("released", "") : "")
+                            text: settings.updateAvailableText()
                             color: theme.accent
                             font.pixelSize: 11
+                            wrapMode: Text.WordWrap
                         }
                         Text {
-                            visible: settings.infoValue("changelog", "") !== ""
+                            visible: settings.uiInfoValue("version", "") !== ""
                             width: parent.width
-                            text: "Novidades: " + settings.infoValue("changelog", "")
+                            text: "ArchyOS UI " + settings.uiInfoValue("version", "")
+                                  + (settings.uiInfoValue("released", "") !== ""
+                                     ? " · " + settings.uiInfoValue("released", "") : "")
+                            color: theme.text
+                            font.pixelSize: 11
+                            elide: Text.ElideRight
+                        }
+                        Text {
+                            visible: settings.infoValue("version", "") !== ""
+                            width: parent.width
+                            text: "ArchyOS System " + settings.infoValue("version", "")
+                                  + (settings.infoValue("released", "") !== ""
+                                     ? " · " + settings.infoValue("released", "") : "")
+                            color: theme.text
+                            font.pixelSize: 11
+                            elide: Text.ElideRight
+                        }
+                        Text {
+                            visible: settings.updateChangelogText() !== ""
+                            width: parent.width
+                            text: "Novidades: " + settings.updateChangelogText()
                             color: theme.text
                             font.pixelSize: 11
                             wrapMode: Text.WordWrap
                             maximumLineCount: 3
-                            elide: Text.ElideRight
-                        }
-                        Text {
-                            visible: settings.infoValue("sha256", "") !== ""
-                            width: parent.width
-                            text: "SHA-256 " + settings.infoValue("sha256", "").substring(0, 16) + "…"
-                            color: theme.outline
-                            font.pixelSize: 11
                             elide: Text.ElideRight
                         }
 
@@ -1869,17 +1955,10 @@ Item {
                             color: theme.high
 
                             Rectangle {
-                                width: parent.width * ({
-                                    idle: 0.05,
-                                    available: 0.25,
-                                    ready: 0.60,
-                                    applying: 0.82,
-                                    success: 1,
-                                    failed: 1
-                                }[settings.updateState()] || 0.05)
+                                width: parent.width * settings.updateProgress()
                                 height: parent.height
                                 radius: 2
-                                color: settings.updateState() === "failed" ? theme.red : theme.accent
+                                color: settings.updateFailed() ? theme.red : theme.accent
                                 Behavior on width {
                                     NumberAnimation { duration: settings.animMs }
                                 }
@@ -1894,21 +1973,19 @@ Item {
                                 width: (parent.width - 12) / 3
                                 height: 44
                                 radius: 11
-                                color: settings.canDownload() ? theme.blue : theme.fill
-                                opacity: settings.canDownload() ? 1 : 0.5
+                                color: theme.blue
 
                                 Text {
                                     anchors.centerIn: parent
-                                    text: "Baixar"
-                                    color: settings.canDownload() ? "#FFFFFF" : theme.outline
-                                    font.pixelSize: 12
+                                    text: "Verificar e baixar"
+                                    color: "#FFFFFF"
+                                    font.pixelSize: 11
                                     font.bold: true
                                 }
                                 MouseArea {
                                     anchors.fill: parent
-                                    enabled: settings.canDownload()
-                                    onClicked: settings.downloadUpdate()
-                                    Accessible.name: "Baixar atualização"
+                                    onClicked: settings.confirmUpdateAll()
+                                    Accessible.name: "Verificar e baixar ArchyOS Update"
                                     Accessible.role: Accessible.Button
                                 }
                             }
@@ -1916,21 +1993,21 @@ Item {
                                 width: (parent.width - 12) / 3
                                 height: 44
                                 radius: 11
-                                color: settings.canApply() ? theme.green : theme.fill
-                                opacity: settings.canApply() ? 1 : 0.5
+                                color: settings.canApplyAny() ? theme.green : theme.fill
+                                opacity: settings.canApplyAny() ? 1 : 0.5
 
                                 Text {
                                     anchors.centerIn: parent
-                                    text: "Aplicar"
-                                    color: settings.canApply() ? "#FFFFFF" : theme.outline
-                                    font.pixelSize: 12
+                                    text: "Aplicar tudo"
+                                    color: settings.canApplyAny() ? "#FFFFFF" : theme.outline
+                                    font.pixelSize: 11
                                     font.bold: true
                                 }
                                 MouseArea {
                                     anchors.fill: parent
-                                    enabled: settings.canApply()
-                                    onClicked: settings.confirmApply()
-                                    Accessible.name: "Aplicar atualização"
+                                    enabled: settings.canApplyAny()
+                                    onClicked: settings.confirmApplyAll()
+                                    Accessible.name: "Aplicar ArchyOS Update"
                                     Accessible.role: Accessible.Button
                                 }
                             }
@@ -1938,167 +2015,22 @@ Item {
                                 width: (parent.width - 12) / 3
                                 height: 44
                                 radius: 11
-                                color: settings.canRollback() ? theme.fill : theme.fill
-                                opacity: settings.canRollback() ? 1 : 0.5
+                                color: theme.fill
+                                opacity: settings.canRollbackAny() ? 1 : 0.5
 
                                 Text {
                                     anchors.centerIn: parent
                                     text: "Desfazer"
-                                    color: settings.canRollback() ? theme.orange : theme.outline
-                                    font.pixelSize: 12
+                                    color: settings.canRollbackAny() ? theme.orange : theme.outline
+                                    font.pixelSize: 11
                                     font.bold: true
                                 }
                                 MouseArea {
                                     anchors.fill: parent
-                                    enabled: settings.canRollback()
-                                    onClicked: settings.rollbackUpdate()
-                                    Accessible.name: "Desfazer atualização"
+                                    enabled: settings.canRollbackAny()
+                                    onClicked: settings.confirmRollbackAll()
+                                    Accessible.name: "Desfazer ArchyOS Update"
                                     Accessible.role: Accessible.Button
-                                }
-                            }
-                        }
-                    }
-                }
-
-                Rectangle {
-                    visible: settings.feature("enableUiUpdates", true)
-                    width: parent.width
-                    height: uiUpdateCardColumn.height + 24
-                    radius: 13
-                    color: theme.container
-                    border.width: 1
-                    border.color: Qt.rgba(1, 1, 1, 0.06)
-
-                    Column {
-                        id: uiUpdateCardColumn
-                        x: 12
-                        y: 12
-                        width: parent.width - 24
-                        spacing: 7
-
-                        Row {
-                            width: parent.width
-                            spacing: 8
-
-                            Text {
-                                text: "ArchyOS UI"
-                                color: theme.text
-                                font.pixelSize: 13
-                                font.bold: true
-                                anchors.verticalCenter: parent.verticalCenter
-                            }
-                            Rectangle {
-                                radius: 9
-                                height: 22
-                                width: uiStateLabel.implicitWidth + 14
-                                color: settings.uiUpdateState() === "failed"
-                                    ? Qt.rgba(1, 0.27, 0.23, 0.18)
-                                    : Qt.rgba(0.27, 0.85, 0.53, 0.16)
-                                anchors.verticalCenter: parent.verticalCenter
-                                Text {
-                                    id: uiStateLabel
-                                    anchors.centerIn: parent
-                                    text: settings.uiUpdateStateLabel()
-                                    color: settings.uiUpdateState() === "failed" ? theme.red : theme.green
-                                    font.pixelSize: 11
-                                    font.bold: true
-                                }
-                            }
-                            LoadingSpinner {
-                                visible: settings.uiUpdateState() === "applying"
-                                running: visible
-                                anchors.verticalCenter: parent.verticalCenter
-                            }
-                        }
-
-                        Text {
-                            width: parent.width
-                            text: "Versão " + settings.uiInfoValue("version", "—")
-                                  + (settings.uiInfoValue("released", "") !== ""
-                                     ? " · " + settings.uiInfoValue("released", "") : "")
-                            color: theme.accent
-                            font.pixelSize: 11
-                        }
-                        Text {
-                            visible: settings.uiInfoValue("changelog", "") !== ""
-                            width: parent.width
-                            text: "Novidades: " + settings.uiInfoValue("changelog", "")
-                            color: theme.text
-                            font.pixelSize: 11
-                            wrapMode: Text.WordWrap
-                            maximumLineCount: 3
-                            elide: Text.ElideRight
-                        }
-                        Text {
-                            width: parent.width
-                            text: "Só QML, backend e configuração: alguns MB, sem reiniciar."
-                            color: theme.outline
-                            font.pixelSize: 11
-                            wrapMode: Text.WordWrap
-                        }
-
-                        Rectangle {
-                            width: parent.width
-                            height: 5
-                            radius: 2
-                            color: theme.high
-
-                            Rectangle {
-                                width: parent.width * ({
-                                    idle: 0.05,
-                                    available: 0.25,
-                                    ready: 0.60,
-                                    applying: 0.82,
-                                    success: 1,
-                                    failed: 1
-                                }[settings.uiUpdateState()] || 0.05)
-                                height: parent.height
-                                radius: 2
-                                color: settings.uiUpdateState() === "failed" ? theme.red : theme.accent
-                                Behavior on width {
-                                    NumberAnimation { duration: settings.animMs }
-                                }
-                            }
-                        }
-
-                        Grid {
-                            width: parent.width
-                            columns: 2
-                            rows: 2
-                            spacing: 6
-
-                            Repeater {
-                                model: [
-                                    { label: "Verificar", action: "check", enabled: true, color: theme.fill },
-                                    { label: "Baixar", action: "download",
-                                      enabled: settings.canUiDownload(), color: theme.blue },
-                                    { label: "Aplicar", action: "apply",
-                                      enabled: settings.canUiApply(), color: theme.green },
-                                    { label: "Desfazer", action: "rollback",
-                                      enabled: settings.canUiRollback(), color: theme.fill }
-                                ]
-                                delegate: Rectangle {
-                                    width: (parent.width - 6) / 2
-                                    height: 44
-                                    radius: 11
-                                    color: modelData.color
-                                    opacity: modelData.enabled ? 1 : 0.5
-
-                                    Text {
-                                        anchors.centerIn: parent
-                                        text: modelData.label
-                                        color: (modelData.action === "download" || modelData.action === "apply")
-                                               && modelData.enabled ? "#FFFFFF" : theme.text
-                                        font.pixelSize: 12
-                                        font.bold: true
-                                    }
-                                    MouseArea {
-                                        anchors.fill: parent
-                                        enabled: modelData.enabled
-                                        onClicked: settings.uiAction(modelData.action)
-                                        Accessible.name: modelData.label + " ArchyOS UI"
-                                        Accessible.role: Accessible.Button
-                                    }
                                 }
                             }
                         }
@@ -3048,6 +2980,18 @@ Item {
             applyAllConfirm.open = false
         }
         onDismissed: applyAllConfirm.open = false
+    }
+
+    PowerDialog {
+        id: rollbackAllConfirm
+        anchors.fill: parent
+        z: 10
+        onAction: (name) => {
+            if (name === "ROLLBACK")
+                settings.rollbackAll()
+            rollbackAllConfirm.open = false
+        }
+        onDismissed: rollbackAllConfirm.open = false
     }
 
     PowerDialog {

@@ -234,14 +234,15 @@ Os canais têm nomes próprios e não são genéricos:
 | **ArchyOS UI** | `Main.qml`, `apps/`, `ui/`, `backend/`, `store/` e `packaging/release-config.json` | poucos MB (~200 KB na release atual) | troca de slots A/B própria, sem reboot |
 | **ArchyOS System** | imagem completa `.img.xz` (kernel/rootfs) | ~1,6 GB | A/B com reboot |
 
-**ArchyOS Update** é o botão único na tela de ajustes: ele verifica os dois
-canais e baixa o que estiver disponível, começando pelo ArchyOS UI. Nada é
-aplicado automaticamente — download e aplicação têm confirmações separadas, e
-ambos os canais têm rollback.
+**ArchyOS Update** é o único painel de atualização na tela de ajustes: ele
+verifica os dois canais e baixa o que estiver disponível, começando pelo
+ArchyOS UI. Não há mais cards separados por canal. Nada é aplicado
+automaticamente — download e aplicação têm confirmações separadas, e o botão
+**Desfazer** reverte os canais aplicados.
 
-O contrato QML é `sys.uiUpdateState`, `sys.uiUpdateInfo`,
-`sys.uiUpdateAvailable`, `sys.uiUpdateSlots`, `sys.uiUpdateError`,
-`sys.checkUiUpdate()`, `sys.prepareUiUpdate(manifestJson)`,
+O contrato QML é `sys.checkSystemUpdate()`, `sys.uiUpdateState`,
+`sys.uiUpdateInfo`, `sys.uiUpdateAvailable`, `sys.uiUpdateSlots`,
+`sys.uiUpdateError`, `sys.checkUiUpdate()`, `sys.prepareUiUpdate(manifestJson)`,
 `sys.applyUiUpdate()` e `sys.rollbackUiUpdate()`. O estado fica em
 `data/ui-update/state.json`; no Linux o helper
 `/usr/local/bin/archyos-ui-update` troca `current`/`previous` por symlink

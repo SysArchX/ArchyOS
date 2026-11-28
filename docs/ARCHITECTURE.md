@@ -49,7 +49,8 @@ são renderizados por `packaging/store_templates/rich.qml` via `TEMPLATE_FOR_ID`
 | `sys.safeMode` | bool | Sistema iniciado com `/boot/archyos-safe`. |
 | `sys.rebootSafeMode()` | void | Alterna o marcador de Safe Mode e reinicia. |
 | `sys.updateState` | string | `idle`, `ready`, `success`, `rollback` ou `unknown`. |
-| `sys.updateInfo` | objeto | Conteúdo de `/var/lib/archyos/update/state.json`. |
+| `sys.updateInfo` | objeto | Release mais nova encontrada pelo `checkSystemUpdate()`. |
+| `sys.checkSystemUpdate()` | bool | Busca `systemUpdateManifestUrl` e só preenche `updateInfo` se a versão for mais nova que a imagem. |
 | `sys.prepareSystemUpdate(json)` | void | Chama `archyos-system-update prepare` com a URL do manifest. |
 | `sys.applySystemUpdate()` | void | Chama `archyos-system-update commit`. |
 | `sys.rollbackSystemUpdate()` | void | Chama `archyos-system-update rollback`. |
@@ -140,9 +141,11 @@ sobrescreve valores escolhidos pelo usuário.
   `store/updates/ui/ui-update.json`. `uiUpdateVersion` é a versão instalada na
   imagem; `uiUpdateReleaseVersion` é a versão publicada pelo bundle. Assim o
   patch recém-publicado aparece como disponível no primeiro boot.
-- **ArchyOS Update** é o botão único da interface: `updateAll()` verifica os
-  dois canais, baixa o ArchyOS UI primeiro e só baixa o ArchyOS System se houver
-  versão nova. Download e aplicação exigem confirmações distintas.
+- **ArchyOS Update** é o único painel de atualização: `updateAll()` chama
+  `checkSystemUpdate()` e `checkUiUpdate()` e baixa o que estiver disponível em
+  cada canal (UI primeiro, System só se houver imagem mais nova). Os cards
+  separados foram removidos; download e aplicação continuam com confirmações
+  distintas, e `rollbackAll()` desfaz os canais aplicados.
 
 ## Diretórios de dados criados no first boot
 

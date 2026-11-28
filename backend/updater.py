@@ -21,6 +21,7 @@ import urllib.request
 from .config import DATA_DIR
 from .manifest import clean_version
 from .securefs import atomic_write_json, read_json
+from .uiupdater import version_newer
 
 UPDATE_SCRIPT = pathlib.Path("/usr/local/bin/archyos-system-update")
 UPDATE_DIR = DATA_DIR / "updates"
@@ -29,11 +30,17 @@ SLOT_PATH = SLOT_DIR / "slot.json"
 PENDING_PATH = UPDATE_DIR / "pending.bin"
 STAGING_PATH = UPDATE_DIR / ".pending.part"
 STATE_PATH = UPDATE_DIR / "state.json"
+RELEASE_CONFIG_PATH = pathlib.Path(__file__).resolve().parent.parent / "packaging" / "release-config.json"
+DEFAULT_MANIFEST_URL = (
+    "https://github.com/SysArchX/ArchyOS/releases/latest/download/"
+    "ArchyOS-ios18.img.xz.update.json"
+)
+MAX_MANIFEST_BYTES = 64 * 1024
 
 STATES = frozenset({"idle", "available", "ready", "applying", "success", "failed"})
 MAX_PAYLOAD_BYTES = 512 * 1024 * 1024
 SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
-RELEASED_RE = re.compile(r"^\d{4}-\d{2}-\d{2}(?:[T ][0-9:+-]{1,20})?$")
+RELEASED_RE = re.compile(r"^\d{4}-\d{2}-\d{2}(?:[T ][0-9:+Z-]{1,20})?$")
 
 
 def empty_info() -> dict:
@@ -106,6 +113,7 @@ class UpdateManager:
         self.state = "idle"
         self.info = empty_info()
         self.error = ""
+        self.available = False
         self.target_slot = ""
         UPDATE_DIR.mkdir(parents=True, exist_ok=True)
         SLOT_DIR.mkdir(parents=True, exist_ok=True)
@@ -223,6 +231,67 @@ class UpdateManager:
         if hasher.hexdigest().lower() != digest:
             raise ValueError("sha256 do release nao confere")
         STAGING_PATH.replace(PENDING_PATH)
+
+    # ------------------------------------------------------------------
+    def _manifest_url(self) -> str:
+        """Manifest used by the single ArchyOS Update button."""
+        sources = []
+        if self.cfg is not None:
+            sources.append(self.cfg)
+        raw, ok = read_json(RELEASE_CONFIG_PATH, None)
+        if ok and isinstance(raw, dict):
+            sources.append(raw)
+        for source in sources:
+            for key in ("systemUpdateManifestUrl", "updateManifestUrl"):
+                value = str(source.get(key) or "").strip()
+                if value.startswith(("http://", "https://")) and len(value) <= 512:
+                    return value
+        return DEFAULT_MANIFEST_URL
+
+    def current_version(self) -> str:
+        """Version stamped into the running image, not the pending release."""
+        value = ""
+        if self.cfg is not None:
+            value = str(self.cfg.get("systemVersion", "") or "")
+        if not value:
+            value = str(self._slots.get("version") or "")
+        if os.name != "nt":
+            try:
+                for line in pathlib.Path("/etc/archyos-release").read_text(
+                    encoding="utf-8", errors="replace"
+                ).splitlines():
+                    if line.startswith("ARCHYOS_VERSION="):
+                        value = line.split("=", 1)[1].strip()
+                        break
+            except OSError:
+                pass
+        return clean_version(value, strict=True)
+
+    def check(self) -> bool:
+        """Fetch the system manifest; populate info only for a newer release.
+
+        This is intentionally separate from ``prepare``: checking never writes
+        a payload and never applies anything.
+        """
+        self.error = ""
+        self.info = empty_info()
+        self.available = False
+        try:
+            url = self._manifest_url()
+            request = urllib.request.Request(url, headers={"User-Agent": "ArchyOS-Updater/1"})
+            with urllib.request.urlopen(request, timeout=20) as response:
+                raw = response.read(MAX_MANIFEST_BYTES + 1)
+            if len(raw) > MAX_MANIFEST_BYTES:
+                raise ValueError("manifesto de sistema muito grande")
+            release = validate_release(json.loads(raw))
+        except Exception as exc:
+            self.error = str(exc)[:200]
+            return False
+        if not version_newer(release["version"], self.current_version()):
+            return False
+        self.info = {key: release[key] for key in empty_info()}
+        self.available = True
+        return True
 
     # ------------------------------------------------------------------
     def prepare(self, manifest_json: object) -> bool:

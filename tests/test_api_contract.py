@@ -114,6 +114,7 @@ UI_UPDATE_PROPERTIES = (
 )
 
 UI_UPDATE_SLOTS = (
+    "checkSystemUpdate",
     "checkUiUpdate",
     "prepareUiUpdate",
     "applyUiUpdate",

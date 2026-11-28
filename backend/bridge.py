@@ -1140,6 +1140,21 @@ class Bridge(QObject):
     def updateSlots(self):
         return self._updater.slots()
 
+    @Slot(result=bool)
+    def checkSystemUpdate(self):
+        """Let the single ArchyOS Update button discover a newer system image."""
+        if not self._guard("system") or not self._feature("enableStoreUpdates"):
+            return False
+        ok = self._updater.check()
+        self.updateChanged.emit()
+        if ok:
+            self.toastRequested.emit(
+                "Atualização do sistema disponível: %s" % self._updater.info.get("version", "")
+            )
+        elif self._updater.error:
+            self.toastRequested.emit("Falha: %s" % self._updater.error[:90])
+        return ok
+
     @Property(str, notify=updateChanged)
     def updateCurrentSlot(self):
         return str(self._updater.slots().get("current", ""))
