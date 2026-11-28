@@ -3,6 +3,19 @@
 Arquivos removidos intencionalmente. Nenhum arquivo de usuário preservado foi tocado:
 `0.fat`, `Image`, `bcm2710-rpi-3-b-plus.dtb`, `ArchyOS-ios18.img.xz`, `.sha256`, código-fonte e pacotes da Store.
 
+## Após a release v1.1.0 (28/11/2026)
+
+- `ArchyOS-1.0.0.img.xz` e `.sha256` (cópia antiga; hash `babe3d00…6b925`)
+- bundles superados `ui-update-1.1.0.tar.gz`, `1.1.1`, `1.1.2`, `1.1.3`
+- `0.fat`, `Image` e `bcm2710-rpi-3-b-plus.dtb` reextraídos para inspeção
+- todos os diretórios `__pycache__` (regeneráveis)
+- na VPS: `ArchyOS/ArchyOS.img` (8 GiB) e `ArchyOS/ArchyOS-ios18.img.xz`
+  (hash `babe3d00…6b925`), liberando ~10 GB
+
+Preservados: `releases/v1.1.0/ArchyOS-1.1.0.img.xz` e seus três arquivos de
+apoio, `store/updates/ui/ui-update.json`, `ui-update-1.1.4.tar.gz`, `data/`,
+`.freebuff/` (usado pelo Freebuff Desktop), `.git/` e todo o código-fonte.
+
 ## Host (Windows)
 
 - `1.img`
@@ -23,6 +36,5 @@ Arquivos removidos intencionalmente. Nenhum arquivo de usuário preservado foi t
 - logs/tars de deploy antigos: `ranged-store.log`, `store.sha256`,
   `archyos-*.tar.gz`, `build-archyos.log`
 
-Preservados na VPS: `ArchyOS.img` (até o novo build), `ArchyOS-ios18.img.xz`,
-`.sha256`, `_src`, `build/`, `data/`, `store/`, `ArchyCloudBackup`, `.ssh` e o
-serviço da Store.
+Preservados na VPS: `_src`, `build/`, `data/`, `store/`, `ArchyCloudBackup`,
+`.ssh` e o serviço da Store.
