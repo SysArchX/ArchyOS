@@ -183,7 +183,7 @@ def capabilities_for(permissions):
 def catalog_entries():
     result = []
     for app_id, name, category, description, glyph, tint, mode, pacman in APPS:
-        version = "1.0"
+        version = "1.0.0"
         permissions = permissions_for(app_id, mode)
         dependencies = sorted(set(list(pacman) + PACMAN_EXTRA.get(app_id, [])))
         result.append({

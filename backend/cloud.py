@@ -244,6 +244,44 @@ class CloudService:
         """Explicitly pin an SSH host key (interactive setup helper)."""
         try:
             if not entry:
+                # Prefer ssh itself.  Some ssh-keyscan builds (notably the one
+                # shipped with Windows OpenSSH) cannot negotiate the KEX
+                # algorithms offered by the VPS and fail with
+                # "choose_kex: unsupported KEX method".  ssh writes the same
+                # verified key to a throwaway known_hosts and works everywhere.
+                probe = CLOUD_DIR / "known_hosts.pin.tmp"
+                try:
+                    probe.unlink()
+                except OSError:
+                    pass
+                args = [
+                    "ssh", "-o", "BatchMode=yes",
+                    "-o", "ConnectTimeout=10",
+                    "-o", "StrictHostKeyChecking=accept-new",
+                    "-o", f"UserKnownHostsFile={probe}",
+                    "-o", f"GlobalKnownHostsFile={os.devnull}",
+                    "-o", "NumberOfPasswordPrompts=0",
+                    "-o", "LogLevel=ERROR",
+                ]
+                key = self.ssh_key()
+                if key is not None:
+                    args += ["-i", str(key)]
+                result = subprocess.run(
+                    args + [f"{self.user}@{self.host}", "true"],
+                    capture_output=True,
+                    text=True,
+                    timeout=18,
+                )
+                if result.returncode == 0:
+                    try:
+                        entry = probe.read_text(encoding="utf-8").strip()
+                    except OSError:
+                        entry = ""
+                try:
+                    probe.unlink()
+                except OSError:
+                    pass
+            if not entry:
                 result = subprocess.run(
                     ["ssh-keyscan", "-t", "ed25519", self.host],
                     capture_output=True,

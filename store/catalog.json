@@ -7,7 +7,7 @@
     "icon": "grid",
     "tint": "#8B8F98",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "calculator",
     "size": 12,
     "pacman": [],
@@ -17,14 +17,14 @@
       "files"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "files.read",
       "files.write"
     ],
-    "sha256": "cfb6ae5f7a85872f1d476c7ea35d78c1732066ed15a08ef1a93df454fe22cf9d",
-    "bytes": 1274
+    "sha256": "bc90a39c9b95d77e789bce388beea9be0c246723667cf3fbc3591da1eeafd0e3",
+    "bytes": 1272
   },
   {
     "id": "vault",
@@ -34,7 +34,7 @@
     "icon": "lock",
     "tint": "#A9652F",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "vault",
     "size": 12,
     "pacman": [],
@@ -44,14 +44,14 @@
       "vault"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "vault.secrets",
       "vault.totp"
     ],
-    "sha256": "7a2cacfb51135b68809fa1159af095c7caeb083371d047649d6d266e468e5e48",
-    "bytes": 4029
+    "sha256": "ead94d2f79c23de1590071d430bc93c7b6d7ca95386a1bbfca0ddb267193a17a",
+    "bytes": 4030
   },
   {
     "id": "authenticator",
@@ -61,7 +61,7 @@
     "icon": "lock",
     "tint": "#6E8391",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "data",
     "size": 12,
     "pacman": [],
@@ -72,15 +72,15 @@
       "vault"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "network.http",
       "vault.secrets",
       "vault.totp"
     ],
-    "sha256": "a2edb51ca05009c724708226ae745ddac92017f97e6e041635d3e20836650412",
-    "bytes": 1502
+    "sha256": "2e0b29e00a54d52255e023abee70706dec0299e44f294e9e414889ccbc0fbbbf",
+    "bytes": 1501
   },
   {
     "id": "draw",
@@ -90,7 +90,7 @@
     "icon": "image",
     "tint": "#C98241",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "draw",
     "size": 12,
     "pacman": [],
@@ -100,13 +100,13 @@
       "files"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "files.read",
       "files.write"
     ],
-    "sha256": "fa48d424e122c9d87a108392ec586e1b91e0c664816892557ecd4e298f4f0a23",
+    "sha256": "4d56cc6b355ae06369f9a6e7ae1e0e22dca6dd3e031f0817d8ea6e3f8d59ee6d",
     "bytes": 1419
   },
   {
@@ -117,7 +117,7 @@
     "icon": "files",
     "tint": "#D96A5A",
     "ram": 12,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "static",
     "size": 12,
     "pacman": [
@@ -131,13 +131,13 @@
     "dependencies": [
       "evince"
     ],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "files.read",
       "files.write"
     ],
-    "sha256": "c9fd43bdb9ec858f8bae03a5071ab4b5a8cad2c4eb70f073463ce14e91b862c0",
+    "sha256": "b8840d5633f2016b660cff6c1aec44173a4be6e8e4a1ad7da9ab744a1af897f8",
     "bytes": 1202
   },
   {
@@ -148,7 +148,7 @@
     "icon": "notes",
     "tint": "#E4B45C",
     "ram": 12,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "static",
     "size": 12,
     "pacman": [
@@ -162,13 +162,13 @@
     "dependencies": [
       "micro"
     ],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "files.read",
       "files.write"
     ],
-    "sha256": "5c60b4752e9b46cabc6e8813a5328492cc29b843fa66ea02aa8738d449493225",
+    "sha256": "b6fe1cab161ea6996b970d68166faa7f58d28c07f3043ead27797f8030892ece",
     "bytes": 4031
   },
   {
@@ -179,7 +179,7 @@
     "icon": "notes",
     "tint": "#A9652F",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "data",
     "size": 12,
     "pacman": [],
@@ -189,13 +189,13 @@
       "network"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "network.http"
     ],
-    "sha256": "153b2e9b66b972ec68b1f0b6c9a2d774abe6e6bc838d52329654a6c7f04c4d45",
-    "bytes": 4019
+    "sha256": "2432edb0f59f9ccd9651fba1f0bebd924abd2a0f46f207470804cefd565aa190",
+    "bytes": 4017
   },
   {
     "id": "calendar",
@@ -205,7 +205,7 @@
     "icon": "grid",
     "tint": "#A9652F",
     "ram": 12,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "static",
     "size": 12,
     "pacman": [],
@@ -213,11 +213,11 @@
     "manifestVersion": 2,
     "permissions": [],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [],
-    "sha256": "40b26ee9e0e91e2677ce66a9c99ea365ce259af141d5a3b2cc6c1ddee6189fa9",
-    "bytes": 1167
+    "sha256": "f0b893db3ba0ddf0cecc321ee9874a2991648a24e32bb01e0c61690521b0ea62",
+    "bytes": 1165
   },
   {
     "id": "tasks",
@@ -227,7 +227,7 @@
     "icon": "notes",
     "tint": "#8FBF87",
     "ram": 12,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "static",
     "size": 12,
     "pacman": [],
@@ -235,11 +235,11 @@
     "manifestVersion": 2,
     "permissions": [],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [],
-    "sha256": "ca226ab2def4f1948424a8fc9bba630dfb7f2b8d7434a79e099d2b633d1a431e",
-    "bytes": 3981
+    "sha256": "f8537d327ef924a937ecbcd136057cccbc550c2fa805fd5b36b459924e6499bd",
+    "bytes": 3982
   },
   {
     "id": "translator",
@@ -249,7 +249,7 @@
     "icon": "grid",
     "tint": "#7FB3B3",
     "ram": 12,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "static",
     "size": 12,
     "pacman": [],
@@ -257,10 +257,10 @@
     "manifestVersion": 2,
     "permissions": [],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [],
-    "sha256": "f55c7b4bd71f859fe9b465aa90d3c488797f7d0c21af69ed5eaf8de0973062b7",
+    "sha256": "fef679c151b5e7aeb41de1681f3b654c77ade1a0f742b1f5cea9a7895b357af8",
     "bytes": 1166
   },
   {
@@ -271,7 +271,7 @@
     "icon": "monitor",
     "tint": "#8B8F98",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "data",
     "size": 12,
     "pacman": [],
@@ -281,13 +281,13 @@
       "network"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "network.http"
     ],
-    "sha256": "8422cf75e5136fe3a315261b37eab364fce63aa2a4d0c55c63c794a5740d4fa4",
-    "bytes": 1485
+    "sha256": "6809fda8f6ac233b99d59bf9eb29d478dca977f473be71ae2575e169779c6fc5",
+    "bytes": 1483
   },
   {
     "id": "markets",
@@ -297,7 +297,7 @@
     "icon": "monitor",
     "tint": "#8FBF87",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "data",
     "size": 12,
     "pacman": [],
@@ -307,13 +307,13 @@
       "network"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "network.http"
     ],
-    "sha256": "6de7e4e9187a45403aad1c738696c016082a6e64f9dd483755adebf78d59129a",
-    "bytes": 1469
+    "sha256": "96844d5c0c2b0a9c3a9b9ca8f5fa1bf3e0a33db4acbdaec7e0c5bf406867698c",
+    "bytes": 1467
   },
   {
     "id": "crypto",
@@ -323,7 +323,7 @@
     "icon": "monitor",
     "tint": "#C98241",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "data",
     "size": 12,
     "pacman": [],
@@ -333,13 +333,13 @@
       "network"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "network.http"
     ],
-    "sha256": "84657ef1c84123582b8bc3c6c634e339032087a6f719001030bd4ca755c9d6b8",
-    "bytes": 1469
+    "sha256": "4c3215e4b9a36d3682f27d6e171d9cc77d22074aaf66f735d68d0ced1ef4e66e",
+    "bytes": 1471
   },
   {
     "id": "wallet",
@@ -349,7 +349,7 @@
     "icon": "files",
     "tint": "#8FBF87",
     "ram": 12,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "static",
     "size": 12,
     "pacman": [],
@@ -357,10 +357,10 @@
     "manifestVersion": 2,
     "permissions": [],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [],
-    "sha256": "c5f51a61dbe5e01c43c09515a02ef514687f0e4df588f2e36fc2787208955538",
+    "sha256": "e827e32c74b086497cc1c6d9abe6395365cc0f6bd441d0ae863e823a18d92465",
     "bytes": 1154
   },
   {
@@ -371,7 +371,7 @@
     "icon": "grid",
     "tint": "#8FBF87",
     "ram": 12,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "static",
     "size": 12,
     "pacman": [],
@@ -379,10 +379,10 @@
     "manifestVersion": 2,
     "permissions": [],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [],
-    "sha256": "57b5f15a1568d93a8de425d6b033d83596f107942dac36aa99005856da181ea5",
+    "sha256": "98f09d49c068980e4a54bec7ffa8558269bc43f09e9e1e67b4df50210bd6ae69",
     "bytes": 1161
   },
   {
@@ -393,7 +393,7 @@
     "icon": "monitor",
     "tint": "#7FB3B3",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "data",
     "size": 12,
     "pacman": [],
@@ -403,13 +403,13 @@
       "network"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "network.http"
     ],
-    "sha256": "dd170dd0bcbc4c495508cc098814a1c7c3544403861e6a22c59e39c0f8452349",
-    "bytes": 4005
+    "sha256": "68275bcb3f9bd88c75a20e29c79b9a72789b51309364f078685e232890ee7738",
+    "bytes": 4006
   },
   {
     "id": "taxcalc",
@@ -419,7 +419,7 @@
     "icon": "grid",
     "tint": "#E4B45C",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "data",
     "size": 12,
     "pacman": [],
@@ -427,11 +427,11 @@
     "manifestVersion": 2,
     "permissions": [],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [],
-    "sha256": "035eeaa486d19f11faed2b9b0459f10de444dc34b7ea49f81415f360d1ab2a68",
-    "bytes": 4003
+    "sha256": "8c128bba6bad5e4bf1609d28e4cd960d981be5c21a7d0d83c440fa14000dc864",
+    "bytes": 4004
   },
   {
     "id": "stocks",
@@ -441,7 +441,7 @@
     "icon": "monitor",
     "tint": "#A9652F",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "data",
     "size": 12,
     "pacman": [],
@@ -451,12 +451,12 @@
       "network"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "network.http"
     ],
-    "sha256": "66f506fc917ebccb334c1a8c206ff986ce48d31160011ea29f27809bc7e5e53e",
+    "sha256": "392654ba355d0f235e6c0f16fc7e65b21b65745ba64ee7663d206bfe10d2505a",
     "bytes": 1463
   },
   {
@@ -467,7 +467,7 @@
     "icon": "notes",
     "tint": "#D96A5A",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "data",
     "size": 12,
     "pacman": [],
@@ -477,13 +477,13 @@
       "network"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "network.http"
     ],
-    "sha256": "7041718c8dd24e633be0499487aae4a32a65b2767f7e9b9944066ce94d473bcd",
-    "bytes": 4005
+    "sha256": "f320820993999999f7a7e2a4e3b1f10e728a6f4ac663f2c48880b27e6ddbde5d",
+    "bytes": 4006
   },
   {
     "id": "podcasts",
@@ -493,7 +493,7 @@
     "icon": "signal",
     "tint": "#8A789C",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "data",
     "size": 12,
     "pacman": [],
@@ -503,13 +503,13 @@
       "network"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "network.http"
     ],
-    "sha256": "09a44fff140c497444bde1e508e16cd28e8edd536b07cf7a55dcb9545884d2ce",
-    "bytes": 1474
+    "sha256": "0dba1976d8adde79a56f30bc0f837d79781c13370ff9746d88ce8e77df88b46e",
+    "bytes": 1472
   },
   {
     "id": "news",
@@ -519,7 +519,7 @@
     "icon": "notes",
     "tint": "#8B8F98",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "data",
     "size": 12,
     "pacman": [],
@@ -529,13 +529,13 @@
       "network"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "network.http"
     ],
-    "sha256": "6a734c1b8fcbc8f19127b62d492912cfa1b31aa9c3c8d906bed3f35a037ee29e",
-    "bytes": 1459
+    "sha256": "f1aaf0d392157c2dba6d1e4ca8960777a650aa40b2ab57441812171abeb4c2f7",
+    "bytes": 1457
   },
   {
     "id": "weather",
@@ -545,7 +545,7 @@
     "icon": "image",
     "tint": "#7FB3B3",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "data",
     "size": 12,
     "pacman": [],
@@ -555,12 +555,12 @@
       "network"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "network.http"
     ],
-    "sha256": "99576bd490f5a912719adcf3b116a3a60cfd616f955b143aedbc3e9c04b5b0c7",
+    "sha256": "af0a8049122ab581cfa141b4aeb6c7e26d9bf2ad287c886521bc503ee0c27b72",
     "bytes": 4015
   },
   {
@@ -571,7 +571,7 @@
     "icon": "wifi",
     "tint": "#A9652F",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "data",
     "size": 12,
     "pacman": [
@@ -585,13 +585,13 @@
     "dependencies": [
       "nmap"
     ],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "network.http"
     ],
-    "sha256": "7bb2276f08ddcc8d00f86e27b4bf78b9b57bc6eac050d7c73e9f952d1f6a38fa",
-    "bytes": 1480
+    "sha256": "429b833e2ee2d89f1f37cfffde513160707ee24eb3474f49498ae805cfef3e7e",
+    "bytes": 1481
   },
   {
     "id": "browser",
@@ -601,7 +601,7 @@
     "icon": "search",
     "tint": "#6E8391",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "data",
     "size": 12,
     "pacman": [],
@@ -611,12 +611,12 @@
       "network"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "network.http"
     ],
-    "sha256": "a19ae2b28281ebb9521ee7ea2b9b90c5ae792bbe1828a045b5d88e332d11da8b",
+    "sha256": "f56e0f3bd65a897869520eca33924a2ca60c7d938feb2fd5a061585b46f7b76e",
     "bytes": 4001
   },
   {
@@ -627,7 +627,7 @@
     "icon": "signal",
     "tint": "#8A789C",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "data",
     "size": 12,
     "pacman": [],
@@ -637,13 +637,13 @@
       "network"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "network.http"
     ],
-    "sha256": "b19f474f4f21a8ee596d9158252e21e2f38999af9eb0f69b1fa19c1b5800c1bf",
-    "bytes": 3988
+    "sha256": "dc53f2575cc693f2cd6fbe10af42eee6ead09fbc7d4941084834f9cdc7dc7e13",
+    "bytes": 3987
   },
   {
     "id": "docker",
@@ -653,7 +653,7 @@
     "icon": "grid",
     "tint": "#7FB3B3",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "data",
     "size": 12,
     "pacman": [
@@ -667,12 +667,12 @@
     "dependencies": [
       "docker"
     ],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "network.http"
     ],
-    "sha256": "a9d11d1426aaf9cec91b71c1fd74a91392baa6ecf0205d54fa68c8ce9bf02cb9",
+    "sha256": "4f33a8c5536f650becaffcdd18e32f4d1e830b42c9e91ea0fa756891e2be8298",
     "bytes": 1463
   },
   {
@@ -683,7 +683,7 @@
     "icon": "settings",
     "tint": "#8B8F98",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "data",
     "size": 12,
     "pacman": [],
@@ -693,13 +693,13 @@
       "network"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "network.http"
     ],
-    "sha256": "74fd0181aec3c0525f8119339a0f1a6aa63de9d6263b365d639b8cfcdf6aa5fb",
-    "bytes": 1491
+    "sha256": "4809427ff2e5b33262bb30d2cdb13658a5b7510d29126d806f5f2d19722b4152",
+    "bytes": 1493
   },
   {
     "id": "speedtest",
@@ -709,7 +709,7 @@
     "icon": "wifi",
     "tint": "#6E8391",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "data",
     "size": 12,
     "pacman": [],
@@ -719,12 +719,12 @@
       "network"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "network.http"
     ],
-    "sha256": "e0d41bb41b4f065bfb83e1d4bba8cab6fb778b82ab0254df4f4791e3c7e4cf80",
+    "sha256": "bb509d770d0f67053fbdda722e601ad27f9bb499c4f0e335bf1a6214cd36298f",
     "bytes": 1463
   },
   {
@@ -735,7 +735,7 @@
     "icon": "search",
     "tint": "#7FB3B3",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "data",
     "size": 12,
     "pacman": [],
@@ -745,13 +745,13 @@
       "network"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "network.http"
     ],
-    "sha256": "c6d1a761a34eafde52231665fe2846c9ea1d2a22b4475d317a5b1c67b159a83b",
-    "bytes": 1464
+    "sha256": "2190dbd655270b8729b4ac68eb598f9c8a78cfaaf6e3285eb2f153127b2a9185",
+    "bytes": 1463
   },
   {
     "id": "ping",
@@ -761,7 +761,7 @@
     "icon": "wifi",
     "tint": "#A9652F",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "data",
     "size": 12,
     "pacman": [],
@@ -771,13 +771,13 @@
       "network"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "network.http"
     ],
-    "sha256": "16a145318dc4bef2fa5f81289789b09ed1484c960cc32ba71cdb0ffc8190e9a9",
-    "bytes": 3990
+    "sha256": "46c7bd0861a7dcd6fc5a3a84586cab93ec62059d97c91bd65c7aecc13d5c371c",
+    "bytes": 3989
   },
   {
     "id": "portscan",
@@ -787,7 +787,7 @@
     "icon": "search",
     "tint": "#C98241",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "data",
     "size": 12,
     "pacman": [],
@@ -797,13 +797,13 @@
       "network"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "network.http"
     ],
-    "sha256": "3d414cf21795a0494cb59104db7a5e3ef5d4894598402f9b5c10bcaeb6c08ba6",
-    "bytes": 1460
+    "sha256": "6f4be6caf29301df0ba135a262b9b8fb33e38058b8e3e466b12244b3de46c8e1",
+    "bytes": 1458
   },
   {
     "id": "vpn",
@@ -813,7 +813,7 @@
     "icon": "lock",
     "tint": "#6E8391",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "data",
     "size": 12,
     "pacman": [],
@@ -823,12 +823,12 @@
       "network"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "network.http"
     ],
-    "sha256": "a1ee3c45c33c411b4d242335a50cda1f9ad1dc86a906ec3f2384d9e1e0589dd1",
+    "sha256": "7ec65ce31c94279aa5d5d9e1ad053f04ba80acfb5a873975b1d87d6937d21b40",
     "bytes": 1459
   },
   {
@@ -839,7 +839,7 @@
     "icon": "files",
     "tint": "#8FBF87",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "data",
     "size": 12,
     "pacman": [],
@@ -849,12 +849,12 @@
       "network"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "network.http"
     ],
-    "sha256": "ee6300bfe8ee49abe1481e6e2da95f9407e546483cbfe92af2a8f2517d5fecfe",
+    "sha256": "f81be31d6076567f303882e2288ad23a7fc3c8a180b668ca90ceb93dec2f44aa",
     "bytes": 1460
   },
   {
@@ -865,7 +865,7 @@
     "icon": "terminal",
     "tint": "#8B8F98",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "data",
     "size": 12,
     "pacman": [],
@@ -875,13 +875,13 @@
       "network"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "network.http"
     ],
-    "sha256": "3268b3809bc2987891e5c07c641194a83e491bcbff813be47d26c13e3b883f9d",
-    "bytes": 4029
+    "sha256": "396b259362cdd90e5f661dba3b6ccc4bab3b619d2a9d10c1af33ca240ae12e53",
+    "bytes": 4030
   },
   {
     "id": "music",
@@ -891,7 +891,7 @@
     "icon": "signal",
     "tint": "#FA57BE",
     "ram": 12,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "static",
     "size": 12,
     "pacman": [
@@ -905,12 +905,12 @@
     "dependencies": [
       "cmus"
     ],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "media.playback"
     ],
-    "sha256": "be3f7ac39e1caf7666781d08059f897460f7e673a22694ee4a6ab96ab03de5df",
+    "sha256": "396bf510912a387c00842eec217e1cce8ad8bccb89396d56b872e8f7771c8de2",
     "bytes": 4005
   },
   {
@@ -921,7 +921,7 @@
     "icon": "image",
     "tint": "#D96A5A",
     "ram": 12,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "static",
     "size": 12,
     "pacman": [
@@ -935,12 +935,12 @@
     "dependencies": [
       "mpv"
     ],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "media.playback"
     ],
-    "sha256": "e16a5d436be749145ee97aeb8c08c683ce684e8190922acf428ee4144218d922",
+    "sha256": "6f9f9d20f0fb1dccd461be7f948bd170bd03f3e6fa69350086510da2f7faa47f",
     "bytes": 1187
   },
   {
@@ -951,7 +951,7 @@
     "icon": "grid",
     "tint": "#8A789C",
     "ram": 12,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "static",
     "size": 12,
     "pacman": [
@@ -965,13 +965,13 @@
     "dependencies": [
       "retroarch"
     ],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "media.playback"
     ],
-    "sha256": "7ce1cea7072afc15fe94f0b75a422968a8a299f97842fcf23ea9f1b801ed3ddf",
-    "bytes": 1188
+    "sha256": "e3eb568d1e5b3dddd53d8c227618d2cf77ffd1ab5a59db89a405ee1177ec73ea",
+    "bytes": 1189
   },
   {
     "id": "gallery",
@@ -981,7 +981,7 @@
     "icon": "image",
     "tint": "#C98241",
     "ram": 12,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "static",
     "size": 12,
     "pacman": [
@@ -995,13 +995,13 @@
     "dependencies": [
       "feh"
     ],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "files.read",
       "files.write"
     ],
-    "sha256": "5dcbe7e69ae7a3ff0d152f2c4916dd45dcd758934daf3cb35ca236b28845b593",
+    "sha256": "bae36b755be97240663dc0b533de89d57f6b0270fbffaeefb477889b3149cb6b",
     "bytes": 4014
   },
   {
@@ -1012,7 +1012,7 @@
     "icon": "image",
     "tint": "#8B8F98",
     "ram": 12,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "static",
     "size": 12,
     "pacman": [
@@ -1026,13 +1026,13 @@
     "dependencies": [
       "ffmpeg"
     ],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "camera.capture"
     ],
-    "sha256": "2281789c45f302a779de5c72fdae87c5f02609513bde6d112bd51f8d16c46da0",
-    "bytes": 1191
+    "sha256": "1ec89905cdf3a3226501b7b2b40dab21ba8f44a74232149cc3ff1fa169cab745",
+    "bytes": 1190
   },
   {
     "id": "radio",
@@ -1042,7 +1042,7 @@
     "icon": "signal",
     "tint": "#C98241",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "data",
     "size": 12,
     "pacman": [],
@@ -1053,14 +1053,14 @@
       "network"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "media.playback",
       "network.http"
     ],
-    "sha256": "203918facdec17e4bfcb194358c65b18b4113ea0940bf84a62072433878a6c29",
-    "bytes": 1472
+    "sha256": "95b42609809af53adfdcd66b161d7a0fcc5e4797e61305ef5ae17d1eb7257a90",
+    "bytes": 1470
   },
   {
     "id": "downloader",
@@ -1070,7 +1070,7 @@
     "icon": "files",
     "tint": "#7FB3B3",
     "ram": 12,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "static",
     "size": 12,
     "pacman": [],
@@ -1080,13 +1080,13 @@
       "network"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "network.http"
     ],
-    "sha256": "c45f06b8d02f7fba7e2d898f28df49942a96fc282536fdf9b4c2bb81713a0fad",
-    "bytes": 3995
+    "sha256": "a64ae6044f8f88add8d361b8c6f0ff88e5f57e3e9fa0c1f6edbdd3492f560527",
+    "bytes": 3992
   },
   {
     "id": "recorder",
@@ -1096,7 +1096,7 @@
     "icon": "signal",
     "tint": "#D96A5A",
     "ram": 12,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "static",
     "size": 12,
     "pacman": [],
@@ -1106,13 +1106,13 @@
       "files"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "files.read",
       "files.write"
     ],
-    "sha256": "ec8a78960458e8f1e80561fb1cc1a0a25445e1a36bbf85aa4be38dff58f55065",
+    "sha256": "8dbd2f0c20d55d3f5f7218b47ef312880626c55b3c8650b79fbc3b05df870255",
     "bytes": 1192
   },
   {
@@ -1123,7 +1123,7 @@
     "icon": "grid",
     "tint": "#6E8391",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "data",
     "size": 12,
     "pacman": [],
@@ -1133,13 +1133,13 @@
       "network"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "network.http"
     ],
-    "sha256": "3710bc3f1e2d5c40c8cb7304d2231af360ad13454a4f6b20455cc9d043028261",
-    "bytes": 4005
+    "sha256": "03f002252df84c024652c8d9124006cc606a0b90fb553bdd9ed25f3fd67029e8",
+    "bytes": 4007
   },
   {
     "id": "formulas",
@@ -1149,7 +1149,7 @@
     "icon": "notes",
     "tint": "#A9652F",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "data",
     "size": 12,
     "pacman": [],
@@ -1159,13 +1159,13 @@
       "network"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "network.http"
     ],
-    "sha256": "7210beb86a2d4d3b9a4f6741077bfbe7929fb5873b571f8fb17b1753a49cc668",
-    "bytes": 1463
+    "sha256": "49c3e5c77617d563d5a3ebb2c9fe03a75e52d1ab222e67ee42503a2a8ae245fe",
+    "bytes": 1460
   },
   {
     "id": "chemistry",
@@ -1175,7 +1175,7 @@
     "icon": "grid",
     "tint": "#8FBF87",
     "ram": 12,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "static",
     "size": 12,
     "pacman": [],
@@ -1183,10 +1183,10 @@
     "manifestVersion": 2,
     "permissions": [],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [],
-    "sha256": "64147bbd9d9b7b88508656279e58b55bf9710f71313ff4198906546404a92201",
+    "sha256": "28a2d7204ec2ab972f127abbbb7ef39016e61d700d420a264188c612d2d85700",
     "bytes": 1166
   },
   {
@@ -1197,7 +1197,7 @@
     "icon": "grid",
     "tint": "#A9652F",
     "ram": 12,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "static",
     "size": 12,
     "pacman": [],
@@ -1205,11 +1205,11 @@
     "manifestVersion": 2,
     "permissions": [],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [],
-    "sha256": "b7fefaa7acfe6438cf03bfe78fdffd0acd5781602243e1c92779c3d952e24fe9",
-    "bytes": 1158
+    "sha256": "a84edb92f99e11553d1b038145aa9529850875dd8428388584390110128104a8",
+    "bytes": 1159
   },
   {
     "id": "math",
@@ -1219,7 +1219,7 @@
     "icon": "grid",
     "tint": "#C98241",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "data",
     "size": 12,
     "pacman": [],
@@ -1229,13 +1229,13 @@
       "network"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "network.http"
     ],
-    "sha256": "ae5feb0a9413ecaeb18f419a070baca75acfc115101abc6c278f5ef873e86b72",
-    "bytes": 1467
+    "sha256": "f43c2cdc2eb6f5d2c4d7b8f373230f173b5fdf086ae74c0615c5308994b0bb95",
+    "bytes": 1466
   },
   {
     "id": "astronomy",
@@ -1245,7 +1245,7 @@
     "icon": "image",
     "tint": "#6E8391",
     "ram": 12,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "static",
     "size": 12,
     "pacman": [],
@@ -1253,11 +1253,11 @@
     "manifestVersion": 2,
     "permissions": [],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [],
-    "sha256": "6d2d19f2565b7ba14bfacd07f04ef44c2f23d8823171159ffe25cde2fc092ff2",
-    "bytes": 3986
+    "sha256": "492cd9bc03e3d81e0ff1585c62696c2c1d4ae1756fa6f1b64f1f07ee1f3dacd3",
+    "bytes": 3984
   },
   {
     "id": "biology",
@@ -1267,7 +1267,7 @@
     "icon": "image",
     "tint": "#8FBF87",
     "ram": 12,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "static",
     "size": 12,
     "pacman": [],
@@ -1275,11 +1275,11 @@
     "manifestVersion": 2,
     "permissions": [],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [],
-    "sha256": "33ef0807eec872df1f1feebe9765c09ff86d0e7c482f40ce27f803dc907db34d",
-    "bytes": 1164
+    "sha256": "da05624f7090d944abe14f8716ed4004d40fe85cac84d9a4259c1c27adfbff0b",
+    "bytes": 1166
   },
   {
     "id": "geography",
@@ -1289,7 +1289,7 @@
     "icon": "image",
     "tint": "#7FB3B3",
     "ram": 12,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "static",
     "size": 12,
     "pacman": [],
@@ -1297,11 +1297,11 @@
     "manifestVersion": 2,
     "permissions": [],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [],
-    "sha256": "5c644b331911f2e9dddd3e91131f41bca7b0a6786eebee3407cfb90e1805b6cf",
-    "bytes": 1156
+    "sha256": "d8a010f813d3263e2185f941ba596585b9e3be0a2d71be2e953a63417b36094d",
+    "bytes": 1154
   },
   {
     "id": "history",
@@ -1311,7 +1311,7 @@
     "icon": "notes",
     "tint": "#C98241",
     "ram": 12,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "static",
     "size": 12,
     "pacman": [],
@@ -1319,11 +1319,11 @@
     "manifestVersion": 2,
     "permissions": [],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [],
-    "sha256": "dcf7225867bbbead5105f36e52f6ef4bbc8b015742d97c6b42b597cefbe44912",
-    "bytes": 1159
+    "sha256": "c8a4ab297f41e12b575e2018bd79530678a5d616d91f9a700bea388ed0bf35be",
+    "bytes": 1160
   },
   {
     "id": "dictionary",
@@ -1333,7 +1333,7 @@
     "icon": "notes",
     "tint": "#8B8F98",
     "ram": 12,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "static",
     "size": 12,
     "pacman": [],
@@ -1341,11 +1341,11 @@
     "manifestVersion": 2,
     "permissions": [],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [],
-    "sha256": "b00afe0be42ee067c8b34c2ab8f7248439b1cf9097ee4fd7df683f4f2d935163",
-    "bytes": 1168
+    "sha256": "ff1c556267873226974bf059430ca6a350c104e86830205396a6f9bae50328f4",
+    "bytes": 1166
   },
   {
     "id": "terminal-plus",
@@ -1355,7 +1355,7 @@
     "icon": "terminal",
     "tint": "#2B2B33",
     "ram": 12,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "static",
     "size": 12,
     "pacman": [],
@@ -1365,12 +1365,12 @@
       "terminal"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "terminal.spawn"
     ],
-    "sha256": "f14490d6793affb64459a27827144412af2c3c5ad25911ec34018d73b64aa4d8",
+    "sha256": "0e877e26e991083b1a387cdc6ec79cf24e76816e9dba36acedc9b0761b8296fa",
     "bytes": 1169
   },
   {
@@ -1381,7 +1381,7 @@
     "icon": "files",
     "tint": "#7FB3B3",
     "ram": 12,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "static",
     "size": 12,
     "pacman": [],
@@ -1391,14 +1391,14 @@
       "files"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "files.read",
       "files.write"
     ],
-    "sha256": "b45390b7b162148161e8af2d5f6d7cfa0bc3e487f515001412bbb8cae3aa2073",
-    "bytes": 1191
+    "sha256": "a7b4fa484d53e8d910a95dcd4d505bf6f6c56402b38732ae8aae308e64e1695f",
+    "bytes": 1190
   },
   {
     "id": "backup-local",
@@ -1408,7 +1408,7 @@
     "icon": "files",
     "tint": "#8B8F98",
     "ram": 12,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "static",
     "size": 12,
     "pacman": [],
@@ -1418,13 +1418,13 @@
       "files"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "files.read",
       "files.write"
     ],
-    "sha256": "b008fe9161ab35ad4f4f047c7b25b38d6e6cb90c3355a7443a6101d150c30257",
+    "sha256": "ef463c61d9bd6b2de354685f50677ae3744355b9f59e8114c20d450e2d7e388a",
     "bytes": 1188
   },
   {
@@ -1435,7 +1435,7 @@
     "icon": "files",
     "tint": "#C98241",
     "ram": 12,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "static",
     "size": 12,
     "pacman": [],
@@ -1445,14 +1445,14 @@
       "files"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "files.read",
       "files.write"
     ],
-    "sha256": "8a4032ce65ba86a4c88a980129c874f9ab571a9ebc2284c879ccf8b1ef03d5b7",
-    "bytes": 4015
+    "sha256": "f3cdf17a306ef8eb3e5201aef6ea7c33cdaed84ba949b0e0ce788cf631e6dcec",
+    "bytes": 4014
   },
   {
     "id": "hashgen",
@@ -1462,7 +1462,7 @@
     "icon": "key",
     "tint": "#8B8F98",
     "ram": 12,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "static",
     "size": 12,
     "pacman": [],
@@ -1470,11 +1470,11 @@
     "manifestVersion": 2,
     "permissions": [],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [],
-    "sha256": "0698dc7555e711cadeb3249efcb51d32853e75380541a6af8dcf87c7c24efc4b",
-    "bytes": 3994
+    "sha256": "87c427ce147b795d51d59af53634cb24e2f5a24d0ce7e61f521f379cb6677379",
+    "bytes": 3992
   },
   {
     "id": "stopwatch",
@@ -1484,7 +1484,7 @@
     "icon": "clock",
     "tint": "#8FBF87",
     "ram": 12,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "static",
     "size": 12,
     "pacman": [],
@@ -1492,11 +1492,11 @@
     "manifestVersion": 2,
     "permissions": [],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [],
-    "sha256": "8e3ad39b82fd9298cf15250709695b6d91a03d8894029b41a5391a7ae576ff98",
-    "bytes": 3995
+    "sha256": "38892ffa2995705428ded824215c78f2e1f5cc8d690bac9987a112174e229936",
+    "bytes": 3993
   },
   {
     "id": "screenrec",
@@ -1506,7 +1506,7 @@
     "icon": "image",
     "tint": "#D96A5A",
     "ram": 12,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "static",
     "size": 12,
     "pacman": [],
@@ -1516,14 +1516,14 @@
       "files"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "files.read",
       "files.write"
     ],
-    "sha256": "eb29f54a949cfc7a3cdf368478f88cbc7e5c418d14f889286097062b39c536be",
-    "bytes": 1200
+    "sha256": "699502787b7b2d4ef2459b02ab615ec4377609f3e05996ff321a766c802fd50b",
+    "bytes": 1199
   },
   {
     "id": "screenshot",
@@ -1533,7 +1533,7 @@
     "icon": "image",
     "tint": "#A9652F",
     "ram": 12,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "static",
     "size": 12,
     "pacman": [],
@@ -1543,14 +1543,14 @@
       "files"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "files.read",
       "files.write"
     ],
-    "sha256": "1427c9f32d095964ac39333e5a46b7f1b35cf466ab82f6e8a8d93406ce9037a2",
-    "bytes": 1191
+    "sha256": "dda80e3b0784256e8acca31e5eeb39b06f22d5242dbb488d266dc3b2128c0c19",
+    "bytes": 1192
   },
   {
     "id": "theme",
@@ -1560,7 +1560,7 @@
     "icon": "settings",
     "tint": "#8A789C",
     "ram": 12,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "static",
     "size": 12,
     "pacman": [],
@@ -1570,14 +1570,14 @@
       "files"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "files.read",
       "files.write"
     ],
-    "sha256": "a8fd03bb19bf3ea54827f762a5907c721c09e8e161afc6821b072435bd4fe541",
-    "bytes": 1187
+    "sha256": "bdf3a628d11b90b080cc4be4243ead11b61611309eaf173a2a070dc47f6b32fa",
+    "bytes": 1188
   },
   {
     "id": "launcher",
@@ -1587,7 +1587,7 @@
     "icon": "settings",
     "tint": "#8B8F98",
     "ram": 12,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "static",
     "size": 12,
     "pacman": [],
@@ -1597,14 +1597,14 @@
       "files"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "files.read",
       "files.write"
     ],
-    "sha256": "5931ea861130c88c9dd6fd121e8ae3a6929f18979934a4bb4bf4a32b924d8b38",
-    "bytes": 1187
+    "sha256": "422e1d75a69ab4e107f9442f56c18e1c890957207308c4af8029bc2bb0e9d093",
+    "bytes": 1186
   },
   {
     "id": "battery",
@@ -1614,7 +1614,7 @@
     "icon": "power",
     "tint": "#8FBF87",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "data",
     "size": 12,
     "pacman": [],
@@ -1624,13 +1624,13 @@
       "network"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "network.http"
     ],
-    "sha256": "b605287886c5ee2c6faaa0e49912772ca552af0a759bba614213ff65cdeb08f7",
-    "bytes": 1468
+    "sha256": "75fb0df8def2f0d91da478d3e9fef2427682990a40495f8ea5a3a501a5f58f55",
+    "bytes": 1470
   },
   {
     "id": "temperature",
@@ -1640,7 +1640,7 @@
     "icon": "monitor",
     "tint": "#D96A5A",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "data",
     "size": 12,
     "pacman": [],
@@ -1650,13 +1650,13 @@
       "network"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "network.http"
     ],
-    "sha256": "e956ba374bcd5a1d751c90baa9e100aef6771563c73a8d359476003dd0118d87",
-    "bytes": 4002
+    "sha256": "cf607016e90a55e15f92e3ccbf24b04b745ac92e5c90a56ead79fa80e2124fd1",
+    "bytes": 4003
   },
   {
     "id": "processes",
@@ -1666,7 +1666,7 @@
     "icon": "grid",
     "tint": "#8B8F98",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "data",
     "size": 12,
     "pacman": [],
@@ -1676,13 +1676,13 @@
       "network"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "network.http"
     ],
-    "sha256": "3729ee32607ab585ac96967904e6fffddfaffc171fa8d90556785b658e520fa1",
-    "bytes": 4006
+    "sha256": "69d8cc4b1467f857c4130239b39230ad6f20790252cbaa9ea55709e0e8c841dc",
+    "bytes": 4007
   },
   {
     "id": "cron",
@@ -1692,7 +1692,7 @@
     "icon": "terminal",
     "tint": "#6E8391",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "data",
     "size": 12,
     "pacman": [],
@@ -1702,12 +1702,12 @@
       "network"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "network.http"
     ],
-    "sha256": "48dbeb128a87a72534ec48919c7d49a95fc676749360fcc137e0ee229e8b8388",
+    "sha256": "ef730ac8f0482fad7d489273fb9d1af11de4587b130b1ca016caa33fa1e58ebe",
     "bytes": 1461
   },
   {
@@ -1718,7 +1718,7 @@
     "icon": "terminal",
     "tint": "#7FB3B3",
     "ram": 12,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "static",
     "size": 12,
     "pacman": [],
@@ -1728,13 +1728,13 @@
       "terminal"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "terminal.spawn"
     ],
-    "sha256": "2dafacf252b4d09950e11f23521cca45a1205dfd205d3b5e485db90813a541c3",
-    "bytes": 3997
+    "sha256": "d50d126b03991540e575d14318c1f6600ede76deb1912ffa7b3a40505b40e7ad",
+    "bytes": 3996
   },
   {
     "id": "pacman",
@@ -1744,7 +1744,7 @@
     "icon": "store",
     "tint": "#7FB3B3",
     "ram": 15,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "data",
     "size": 12,
     "pacman": [],
@@ -1755,14 +1755,14 @@
       "system"
     ],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [
       "store.catalog",
       "system.packages"
     ],
-    "sha256": "26a6e6b0390fe7f5deff13505ca53e6aac9410c681cf43b942cbefc540d0063a",
-    "bytes": 4015
+    "sha256": "e6f221fd1d9236de4e956ecde93702c1ae09ab8686f48ce325ba543594344553",
+    "bytes": 4013
   },
   {
     "id": "qrcode",
@@ -1772,7 +1772,7 @@
     "icon": "grid",
     "tint": "#A9652F",
     "ram": 12,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "static",
     "size": 12,
     "pacman": [],
@@ -1780,11 +1780,11 @@
     "manifestVersion": 2,
     "permissions": [],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [],
-    "sha256": "d68cf07bd20011d4af5b4272c66a7789752dedba1701a1a3bc9333d5bf2ae8fb",
-    "bytes": 3982
+    "sha256": "93a9e7ea940bdf9de7adc47049016e1dc7d256496d9b581d5f5c4a002131709b",
+    "bytes": 3984
   },
   {
     "id": "barcode",
@@ -1794,7 +1794,7 @@
     "icon": "grid",
     "tint": "#8B8F98",
     "ram": 12,
-    "version": "1.0",
+    "version": "1.0.0",
     "mode": "static",
     "size": 12,
     "pacman": [],
@@ -1802,10 +1802,10 @@
     "manifestVersion": 2,
     "permissions": [],
     "dependencies": [],
-    "changelog": "1.0: versão inicial publicada na Store.",
+    "changelog": "1.0.0: versão inicial publicada na Store.",
     "minOsVersion": "1.0.0",
     "capabilities": [],
-    "sha256": "eb72dc147070ccb5092d69e08685cfa13d5a71835c6043f845843d4f66bba71d",
+    "sha256": "2bd3638e53b7f5cd71cd8ad25fdc5deb07c6f8a047c390c021c14f1817bcaa59",
     "bytes": 1166
   }
 ]
