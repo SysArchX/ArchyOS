@@ -17,6 +17,10 @@ Item {
     property bool detail: false
     property bool refreshing: false
     property string pendingUninstallId: ""
+    property string pendingInstallId: ""
+    property string pendingName: ""
+    property var pendingPackages: []
+    property var pendingDependencies: []
     property var selectedManifest: store.manifestOf(store.selected ? store.selected.id : "")
 
     readonly property var categories: ["Todos", "Produtividade", "Financeiro", "Notícias", "Rede", "Mídia", "Educação", "Utilidades"]
@@ -43,6 +47,10 @@ Item {
         store.dismissKeyboard()
         if (uninstallConfirm.open) {
             uninstallConfirm.open = false
+            return
+        }
+        if (dependencySheet.open) {
+            dependencySheet.close()
             return
         }
         if (permissionsSheet.open) {
@@ -74,6 +82,38 @@ Item {
         store.query = ""
         search.text = ""
         store.dismissKeyboard()
+    }
+
+    // The installer runs pacman for the packages an app declares, so the user
+    // has to accept those before the download starts.  Permissions do not block:
+    // they are shown in the permissions sheet and enforced at runtime.
+    function requestInstall(item) {
+        if (!item || sys.storeBusy) {
+            return
+        }
+        var prompt = (typeof sys.dependencyPrompt === "function")
+            ? (sys.dependencyPrompt(item.id) || {}) : {}
+        var packages = store.valuesOf(prompt.pacman)
+        var dependencies = store.valuesOf(prompt.dependencies)
+        if (prompt.required && !prompt.consented && (packages.length > 0 || dependencies.length > 0)) {
+            store.pendingInstallId = item.id
+            store.pendingName = item.name
+            store.pendingPackages = packages
+            store.pendingDependencies = dependencies
+            dependencySheet.open = true
+            return
+        }
+        sys.storeInstall(item.id)
+    }
+
+    function acceptDependencies() {
+        var id = store.pendingInstallId
+        store.pendingInstallId = ""
+        dependencySheet.open = false
+        if (id === "")
+            return
+        sys.confirmDependencies(id, true)
+        sys.storeInstall(id)
     }
 
     function confirmUninstall(id, name) {
@@ -788,7 +828,7 @@ Item {
                             if (store.selected.installed)
                                 store.openSelected(store.selected.id)
                             else
-                                sys.storeInstall(store.selected.id)
+                                store.requestInstall(store.selected)
                         }
                         Accessible.name: store.selected && store.selected.installed ? "Abrir app" : "Obter e instalar"
                         Accessible.role: Accessible.Button
@@ -796,7 +836,7 @@ Item {
                         Keys.onReturnPressed: {
                             if (sys.storeBusy || store.selected === null) return
                             if (store.selected.installed) store.openSelected(store.selected.id)
-                            else sys.storeInstall(store.selected.id)
+                            else store.requestInstall(store.selected)
                         }
                     }
                 }
@@ -840,6 +880,103 @@ Item {
                         Accessible.name: "Desinstalar app"
                         Accessible.role: Accessible.Button
                         activeFocusOnTab: store.detail && store.selected && store.selected.installed
+                    }
+                }
+            }
+        }
+    }
+
+    ModalSheet {
+        id: dependencySheet
+        anchors.fill: parent
+        z: 13
+        title: "Confirmar instalação"
+        subtitle: store.pendingName
+        onDismissed: store.pendingInstallId = ""
+
+        Column {
+            anchors.fill: parent
+            spacing: 8
+
+            Text {
+                width: parent.width
+                text: "O ArchyOS baixa só o app. Estes itens entram junto:"
+                color: theme.subtext
+                font.pixelSize: 11
+                wrapMode: Text.WordWrap
+            }
+
+            Text {
+                visible: store.pendingPackages.length > 0
+                width: parent.width
+                text: "Pacotes do Arch: " + store.pendingPackages.join(", ")
+                color: theme.text
+                font.pixelSize: 12
+                wrapMode: Text.WordWrap
+            }
+
+            Text {
+                visible: store.pendingDependencies.length > 0
+                width: parent.width
+                text: "Apps necessários: " + store.pendingDependencies.join(", ")
+                color: theme.text
+                font.pixelSize: 12
+                wrapMode: Text.WordWrap
+            }
+
+            Text {
+                visible: store.pendingPackages.length > 0
+                width: parent.width
+                text: "Os pacotes são instalados com pacman -S --noconfirm durante a instalação."
+                color: theme.outline
+                font.pixelSize: 10
+                wrapMode: Text.WordWrap
+            }
+
+            Row {
+                width: parent.width
+                height: 44
+                spacing: 8
+
+                Rectangle {
+                    width: (parent.width - 8) / 2
+                    height: 44
+                    radius: theme.radius
+                    color: theme.fill
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "Cancelar"
+                        color: theme.text
+                        font.pixelSize: 12
+                        font.bold: true
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: dependencySheet.close()
+                        Accessible.name: "Cancelar instalação"
+                        Accessible.role: Accessible.Button
+                    }
+                }
+
+                Rectangle {
+                    width: (parent.width - 8) / 2
+                    height: 44
+                    radius: theme.radius
+                    color: theme.accent
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "Aceitar"
+                        color: "#FFFFFF"
+                        font.pixelSize: 12
+                        font.bold: true
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: store.acceptDependencies()
+                        Accessible.name: "Aceitar dependências e instalar"
+                        Accessible.role: Accessible.Button
                     }
                 }
             }

@@ -1,7 +1,8 @@
 import QtQuick
 
-// Archy OS switch: rectangular track and square knob, with a full 44 px
-// touch target.  Keeps the same checked/toggled contract as before.
+// Archy OS switch: a graphite channel with a keyed knob and an LED that only
+// lights when the switch is on.  The knob travels 16 px inside the channel, so
+// the state is visible without reading the label.
 Item {
     id: sw
 
@@ -10,31 +11,47 @@ Item {
 
     signal toggled()
 
-    width: 42
+    width: 40
     height: 22
 
     Rectangle {
         anchors.fill: parent
-        radius: theme.radius
-        color: sw.checked ? theme.primary : theme.fill
+        radius: 3
+        color: sw.checked ? Qt.rgba(theme.primary.r, theme.primary.g, theme.primary.b, 0.20) : theme.container
         border.width: 1
-        border.color: sw.checked ? Qt.rgba(1, 1, 1, 0.18) : theme.press
+        border.color: sw.checked ? theme.primary : theme.hairline
 
         Behavior on color {
+            ColorAnimation { duration: sw.animMs }
+        }
+        Behavior on border.color {
             ColorAnimation { duration: sw.animMs }
         }
     }
 
     Rectangle {
-        width: 14
-        height: 14
-        radius: theme.radius
+        width: 16
+        height: 16
+        radius: 2
         y: 3
-        x: sw.checked ? parent.width - 17 : 3
-        color: sw.checked ? "#FFFFFF" : theme.subtext
+        x: sw.checked ? parent.width - 19 : 3
+        color: sw.checked ? theme.primary : theme.outline
+        border.width: 1
+        border.color: sw.checked ? theme.primary : theme.hairline
 
         Behavior on x {
-            NumberAnimation { duration: sw.animMs }
+            NumberAnimation { duration: sw.animMs; easing.type: Easing.OutCubic }
+        }
+        Behavior on color {
+            ColorAnimation { duration: sw.animMs }
+        }
+
+        Rectangle {
+            anchors.centerIn: parent
+            width: 8
+            height: 2
+            color: sw.checked ? "#08090B" : theme.surface
+            opacity: sw.checked ? 0.9 : 0.7
         }
     }
 

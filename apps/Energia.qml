@@ -174,7 +174,6 @@ Item {
 
                     ArchyRow {
                         glyph: "leaf"
-                        glyphColor: theme.green
                         title: "Modo economia"
                         subtitle: sys.ecoMode ? "Ativo · menos animações" : "Desativado"
                         hasSwitch: true
@@ -184,7 +183,6 @@ Item {
 
                     ArchyRow {
                         glyph: "cpu"
-                        glyphColor: theme.indigo
                         title: "Carga de CPU"
                         rightText: Math.round(sys.cpu) + "%"
                         divider: false
@@ -196,7 +194,6 @@ Item {
 
                     ArchyRow {
                         glyph: "lock"
-                        glyphColor: theme.blue
                         title: "Bloquear tela"
                         showChevron: true
                         onClicked: sys.powerAction("LOCK")
@@ -204,7 +201,6 @@ Item {
 
                     ArchyRow {
                         glyph: "refresh"
-                        glyphColor: theme.orange
                         title: "Reiniciar"
                         showChevron: true
                         onClicked: energy.confirmPower("REBOOT", "Reiniciar",
@@ -213,7 +209,6 @@ Item {
 
                     ArchyRow {
                         glyph: "power"
-                        glyphColor: theme.red
                         title: "Desligar"
                         danger: true
                         showChevron: true

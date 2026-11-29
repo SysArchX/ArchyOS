@@ -1,13 +1,13 @@
 import QtQuick
 
-// Archy OS section: a labelled panel with a left rail instead of the grouped
-// rounded cards used by other systems.
+// Archy OS section: silkscreen header with a plate tick, then one graphite
+// card.  The rail replaces the grouped rounded cards of other systems.
 Item {
     id: group
 
     property string header: ""
     property string footer: ""
-    property int radius: 6
+    property int radius: theme.radius
 
     width: parent ? parent.width : 288
     height: column.height
@@ -22,23 +22,24 @@ Item {
         Row {
             visible: group.header !== ""
             x: 2
-            height: group.header !== "" ? 26 : 0
-            spacing: 8
+            height: group.header !== "" ? 24 : 0
+            spacing: 7
 
             Rectangle {
-                width: 3
-                height: 12
-                anchors.verticalCenter: parent.verticalCenter
+                width: 2
+                height: 10
                 color: theme.primary
+                anchors.verticalCenter: parent.verticalCenter
             }
 
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: group.header
-                color: theme.subtext
-                font.pixelSize: 12
+                color: theme.outline
+                font.pixelSize: theme.microSize
                 font.bold: true
-                font.letterSpacing: 0.4
+                font.capitalization: Font.AllUppercase
+                font.letterSpacing: theme.capsSpacing
             }
         }
 
@@ -51,6 +52,14 @@ Item {
             border.color: theme.border
             clip: true
 
+            Rectangle {
+                // Keyed corner: the same cut as the icon plate, at 1:1.
+                width: 10
+                height: 1
+                color: theme.primary
+                opacity: 0.55
+            }
+
             Column {
                 id: cardColumn
                 width: parent.width
@@ -61,11 +70,11 @@ Item {
             visible: group.footer !== ""
             x: 4
             width: column.width - 8
-            topPadding: 7
+            topPadding: 6
             bottomPadding: 2
             text: group.footer
             color: theme.outline
-            font.pixelSize: 11
+            font.pixelSize: 10
             wrapMode: Text.WordWrap
         }
     }

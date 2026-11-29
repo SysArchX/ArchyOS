@@ -64,11 +64,17 @@ APP_DIR = pathlib.Path(__file__).resolve().parent.parent
 APPS_ROOT = APP_DIR / "apps"
 ICONS_ROOT = APP_DIR / "icons"
 
-# Baked 108x108 square tiles (see packaging/build_icons.py).
-APP_ICONS = {
-    app_id: ICONS_ROOT / "generated" / f"{app_id}.png"
-    for app_id in ("monitor", "files", "terminal", "wifi", "notes", "settings", "energy", "store")
-}
+# Baked 108x108 tiles (see packaging/build_icons.py), one folder per palette
+# direction so the icon accent follows the active theme.
+APP_ICON_IDS = ("monitor", "files", "terminal", "wifi", "notes", "settings", "energy", "store")
+# Every glyph name the catalogue and the .desktop scan can ask for.  A new app
+# arrives with one of these names, so it gets a baked mark in the active
+# direction instead of a generic fallback.
+APP_ICON_GLYPHS = APP_ICON_IDS + (
+    "grid", "image", "signal", "lock", "search", "key", "clock", "power",
+)
+APP_ICON_DIRECTIONS = ("cobre", "fosforo", "cobalto")
+APP_ICONS = {app_id: ICONS_ROOT / "generated" / f"{app_id}.png" for app_id in APP_ICON_IDS}
 
 FALLBACK_APPS = [
     {"id": "monitor", "name": "Monitor", "icon": "monitor", "tint": "#0A84FF", "ram": 21, "source": "apps/Monitor.qml"},
@@ -330,10 +336,120 @@ def _desktop_icon(name, categories):
     return "grid"
 
 
-def _scan_desktop_apps():
+# Arch packages ship their artwork in the icon theme tree, not in the .desktop
+# file.  The index below maps an icon name to the best file on disk, so an app
+# installed from the repositories keeps its own icon instead of a generic glyph.
+ICON_SUFFIXES = (".png", ".svg", ".xpm")
+# Raster first: it always decodes with plain Qt.  A scalable SVG is used only
+# when the package ships nothing else, so a missing QtSvg plugin never blanks an
+# icon.
+ICON_SIZES = ("512x512", "256x256", "128x128", "96x96", "64x64", "48x48", "32x32", "24x24", "22x22", "16x16", "scalable")
+
+
+def _icon_roots():
+    home = pathlib.Path.home()
+    return (
+        pathlib.Path("/usr/share/icons"),
+        pathlib.Path("/usr/local/share/icons"),
+        home / ".local/share/icons",
+        home / ".icons",
+    )
+
+
+def _pixmap_roots():
+    home = pathlib.Path.home()
+    return (
+        pathlib.Path("/usr/share/pixmaps"),
+        pathlib.Path("/usr/local/share/pixmaps"),
+        home / ".local/share/pixmaps",
+    )
+
+
+def _icon_score(path):
+    """Largest raster wins; SVG and XPM are only picked when nothing else exists."""
+    suffix = path.suffix.lower()
+    if suffix == ".svg":
+        return 12
+    if suffix == ".png":
+        for size in (512, 256, 128, 96, 64, 48, 32, 24, 22, 16):
+            if f"{size}x{size}" in path.as_posix():
+                return size
+        return 20
+    return 10
+
+
+_ICON_INDEX = None
+
+
+def _icon_index(rebuild=False):
+    """icon name -> best file on disk.  One walk per process, symbolic skipped."""
+    global _ICON_INDEX
+    if _ICON_INDEX is not None and not rebuild:
+        return _ICON_INDEX
+    index = {}
+    for root in _icon_roots() + _pixmap_roots():
+        try:
+            if not root.is_dir():
+                continue
+            for folder, subfolders, files in os.walk(root):
+                subfolders[:] = [name for name in subfolders if name != "symbolic"]
+                for name in files:
+                    path = pathlib.Path(folder) / name
+                    if path.suffix.lower() not in ICON_SUFFIXES:
+                        continue
+                    key = path.stem.lower()
+                    best = index.get(key)
+                    if best is None or _icon_score(path) > _icon_score(best):
+                        index[key] = path
+        except OSError:
+            continue
+    _ICON_INDEX = index
+    return index
+
+
+def _probe_icon(name):
+    """Direct hit in hicolor or pixmaps; cheap enough to run before the walk."""
+    for size in ICON_SIZES:
+        for root in _icon_roots():
+            base = root / "hicolor" / size
+            for folder in (base / "apps", base):
+                for suffix in ICON_SUFFIXES:
+                    path = folder / (name + suffix)
+                    if path.is_file():
+                        return path
+    for root in _pixmap_roots():
+        for suffix in ICON_SUFFIXES:
+            path = root / (name + suffix)
+            if path.is_file():
+                return path
+    return None
+
+
+def resolve_desktop_icon(value):
+    """File on disk for a .desktop Icon= value, or None when it is missing."""
+    value = str(value or "").strip().strip('"')
+    if not value:
+        return None
+    absolute = pathlib.Path(value)
+    if absolute.is_absolute() and absolute.suffix.lower() in ICON_SUFFIXES:
+        return absolute if absolute.is_file() else None
+    name = value.rsplit("/", 1)[-1]
+    if "." in name:
+        name = name.rsplit(".", 1)[0]
+    name = name.strip().lower()
+    if not re.fullmatch(r"[a-z0-9][a-z0-9._+-]{0,80}", name):
+        return None
+    # Most packages install into hicolor, so the index walk only runs for the
+    # names that live in a full theme (Papirus, Adwaita, breeze).
+    return _probe_icon(name) or _icon_index().get(name)
+
+
+def _scan_desktop_apps(rebuild_icons=False):
     """Collect installed /usr/share/applications entries for the drawer."""
     found = []
     seen = set()
+    if rebuild_icons:
+        _icon_index(rebuild=True)
     for folder in DESKTOP_DIRS:
         try:
             files = sorted(folder.glob("*.desktop"))
@@ -377,6 +493,7 @@ def _scan_desktop_apps():
             if not name or not command or name in seen:
                 continue
             seen.add(name)
+            icon_file = resolve_desktop_icon(data.get("Icon", ""))
             found.append(
                 {
                     "id": "ext:" + path.stem,
@@ -386,6 +503,7 @@ def _scan_desktop_apps():
                     "external": True,
                     "exec": command,
                     "path": str(path),
+                    "iconPath": icon_file.as_posix() if icon_file else "",
                     "comment": data.get("Comment", "Aplicativo do sistema"),
                 }
             )
@@ -622,6 +740,39 @@ class Bridge(QObject):
     def _valid_app(self, app_id):
         return valid_app_id(app_id) and any(a["id"] == app_id for a in self._apps)
 
+    def _known_app(self, app_id):
+        """Anything the launcher can show: native, Store package or Arch .desktop."""
+        if self._valid_app(app_id):
+            return True
+        app_id = str(app_id)
+        return app_id.startswith("ext:") and any(
+            item["id"] == app_id for item in getattr(self, "_external_apps", [])
+        )
+
+    def _pinnable(self, app_id):
+        """Known app, or an id already on the Home/Dock so it can be removed."""
+        app_id = str(app_id)
+        return (
+            app_id in getattr(self, "_pinned", [])
+            or app_id in getattr(self, "_dock", [])
+            or self._known_app(app_id)
+        )
+
+    def _prune_external_pins(self):
+        """Forget pins whose .desktop app disappeared; never leave a list empty."""
+        def alive(app_id):
+            return not str(app_id).startswith("ext:") or self._known_app(app_id)
+
+        pinned = [item for item in self._pinned if alive(item)]
+        dock = [item for item in self._dock if alive(item)]
+        if pinned == self._pinned and dock == self._dock:
+            return
+        self._pinned = pinned or list(FACTORY_PINNED)
+        self._dock = dock or list(FACTORY_DOCK)
+        self.cfg.set("pinned", self._pinned)
+        self.cfg.set("dock", self._dock)
+        self.launcherChanged.emit()
+
     def _feature(self, name):
         return feature_flags.enabled(name, self._feature_flags)
 
@@ -654,6 +805,7 @@ class Bridge(QObject):
             self._external_apps = []
         else:
             self._external_apps = _scan_desktop_apps()
+        self._prune_external_pins()
         self._reload_catalog()
         self.systemChanged.emit()
 
@@ -661,7 +813,7 @@ class Bridge(QObject):
         """Load pinned/dock from config, filtering unknown or stale app ids."""
         def clean(value, fallback, limit):
             if isinstance(value, list):
-                result = [str(item) for item in value if self._valid_app(item)]
+                result = [str(item) for item in value if self._known_app(item)]
                 result = list(dict.fromkeys(result))[:limit]
                 if result:
                     return result
@@ -2120,7 +2272,8 @@ class Bridge(QObject):
         if self._safe_mode or not self._feature("enableExternalApps"):
             self.toastRequested.emit("Apps externos desativados")
             return
-        self._external_apps = _scan_desktop_apps()
+        self._external_apps = _scan_desktop_apps(rebuild_icons=True)
+        self._prune_external_pins()
         self.launcherChanged.emit()
         self.toastRequested.emit(
             f"{len(self._external_apps)} apps do sistema encontrados"
@@ -2190,7 +2343,7 @@ class Bridge(QObject):
 
     @Slot(str)
     def togglePin(self, app_id):
-        if not self._guard("settings") or not self._valid_app(app_id):
+        if not self._guard("settings") or not self._pinnable(app_id):
             return
         if app_id in self._pinned:
             if len(self._pinned) <= 1:
@@ -2204,7 +2357,7 @@ class Bridge(QObject):
 
     @Slot(str)
     def toggleDock(self, app_id):
-        if not self._guard("settings") or not self._valid_app(app_id):
+        if not self._guard("settings") or not self._pinnable(app_id):
             return
         if app_id in self._dock:
             if len(self._dock) <= 1:
@@ -2231,12 +2384,46 @@ class Bridge(QObject):
             self.cfg.set("pinned", self._pinned)
             self.launcherChanged.emit()
 
+    def _palette_icon(self, name, palette):
+        """Baked mark for `name` in the active direction, or "" when absent."""
+        try:
+            direction = APP_ICON_DIRECTIONS[int(palette) % len(APP_ICON_DIRECTIONS)]
+        except (TypeError, ValueError, IndexError):
+            direction = APP_ICON_DIRECTIONS[0]
+        variant = ICONS_ROOT / "generated" / direction / f"{name}.png"
+        return variant.as_uri() if variant.exists() else ""
+
+    @Slot(str, int, result=str)
+    def appIconFor(self, app_id, palette):
+        """Icon artwork for a palette direction, falling back to the copper build."""
+        app_id = str(app_id)
+        if app_id in APP_ICONS:
+            artwork = self._palette_icon(app_id, palette)
+            if artwork:
+                return artwork
+        return self.appIcon(app_id)
+
+    @Slot(str, int, result=str)
+    def glyphIconFor(self, glyph, palette):
+        """Baked mark for a glyph name, so a Store app still joins the set."""
+        glyph = str(glyph)
+        if glyph not in APP_ICON_GLYPHS:
+            return ""
+        return self._palette_icon(glyph, palette)
+
     @Slot(str, result=str)
     def appIcon(self, app_id):
-        """Absolute file URI for the square tile icon, native or Store installed."""
-        path = APP_ICONS.get(str(app_id))
+        """Absolute file URI for the icon: native, Store installed or Arch package."""
+        app_id = str(app_id)
+        path = APP_ICONS.get(app_id)
         if path is not None and path.exists():
             return path.as_uri()
+        if app_id.startswith("ext:"):
+            meta = next((a for a in self._external_apps if a["id"] == app_id), None)
+            icon_path = str(meta.get("iconPath", "")) if meta else ""
+            if icon_path and pathlib.Path(icon_path).is_file():
+                return pathlib.Path(icon_path).as_uri()
+            return ""
         if valid_app_id(app_id) and app_id not in BUILTIN_IDS:
             try:
                 candidate = self.store.app_dir(app_id) / "icon.png"
@@ -3586,6 +3773,29 @@ class Bridge(QObject):
                 self.themePaletteRequested.emit(palette)
             self._notify_app_data("settings", "auto-theme")
         return done
+
+    @Slot(int, result=bool)
+    def choosePalette(self, index):
+        """Manual palette pick.
+
+        It also switches the automatic theme off: otherwise the day/night
+        service would overwrite the choice on the next launch, which is exactly
+        the \"my palette keeps reverting\" case.
+        """
+        active = str(self._active_app or "")
+        if active and not app_permissions.is_trusted(active) and not self._permitted("settings"):
+            return self._denied("settings")
+        try:
+            index = int(index)
+        except (TypeError, ValueError):
+            return False
+        if self.auto_theme.enabled:
+            self.auto_theme.set_enabled(False)
+        self._auto_theme_palette = None
+        self.cfg.set("theme", index)
+        self.themePaletteRequested.emit(index)
+        self.appDataRefresh.emit()
+        return True
 
     # -- gallery / music / diagnostics ----------------------------------
     @Property("QVariantList", notify=appDataRefresh)

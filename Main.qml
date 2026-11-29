@@ -75,6 +75,13 @@ Window {
     }
 
     function launchApp(id) {
+        // Apps from the Arch repositories are OS processes with their own window,
+        // not a QML screen, so they never enter the shell's session list.
+        if (String(id).indexOf("ext:") === 0) {
+            hideKeyboard()
+            sys.launchExternal(id)
+            return
+        }
         hideKeyboard()
         closeCurtains()
         switcherOpen = false
@@ -321,6 +328,9 @@ Window {
         function onToastRequested(message) { root.showToast(message) }
         function onLockRequested() { root.lockNow() }
         function onSessionsChanged() { root.syncOpenedApps() }
+        // Auto theme and manual palette picks both arrive here, so the whole
+        // shell (panels, wallpaper, icon artwork) re-tints in the same frame.
+        function onThemePaletteRequested(index) { theme.setPalette(index) }
     }
 
     Component.onCompleted: {
@@ -358,6 +368,13 @@ Window {
         opacity: home.shown ? 1 : 0
         scale: 0.985 + 0.015 * home.opacity
         transformOrigin: Item.Center
+        // Launcher settles upward instead of popping: 10 px of travel.
+        transform: Translate {
+            y: home.shown ? 0 : 10
+            Behavior on y {
+                NumberAnimation { duration: root.animMs; easing.type: Easing.OutCubic }
+            }
+        }
         Behavior on opacity {
             NumberAnimation { duration: root.animMs; easing.type: Easing.OutCubic }
         }
@@ -383,8 +400,11 @@ Window {
                 readonly property bool shown: root.activeApp === appSlot.appId
                                               && !root.locked && !root.overlayOpen
                 property real reveal: appSlot.shown ? 1 : 0
+                // The page rises into place while it fades: the same 10 px
+                // travel as the launcher, so the shell has one motion voice.
+                property real rise: (1 - appSlot.reveal) * 10
                 x: 0
-                y: root.contentTop
+                y: root.contentTop + appSlot.rise
                 width: root.width
                 height: (root.keyboardOpen ? root.height - keyboard.height : root.height - root.hiH) - root.contentTop
 
@@ -627,13 +647,14 @@ Window {
             anchors.left: parent.left
             anchors.right: parent.right
             height: 1
-            color: theme.press
+            color: theme.hairline
+            opacity: 0.7
         }
         Rectangle {
             x: 0
             y: 0
-            width: 3
-            height: parent.height
+            width: 2
+            height: 16
             color: theme.primary
         }
 
@@ -653,30 +674,32 @@ Window {
                     height: root.hiH
 
                     Rectangle {
-                        x: 6
-                        y: 4
-                        width: parent.width - 12
-                        height: 32
+                        x: 4
+                        y: 3
+                        width: parent.width - 8
+                        height: 34
                         radius: theme.radius
-                        color: railPress.pressed ? theme.high : "transparent"
+                        color: railPress.pressed ? theme.press : "transparent"
                         border.width: 1
-                        border.color: theme.border
+                        border.color: railPress.pressed ? theme.primary : "transparent"
 
                         Icon {
                             x: 5
                             anchors.verticalCenter: parent.verticalCenter
                             name: modelData.glyph
-                            size: 15
+                            size: 14
                             color: theme.primary
                         }
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.right: parent.right
-                            anchors.rightMargin: 5
+                            anchors.rightMargin: 4
                             text: modelData.label
                             color: theme.text
-                            font.pixelSize: 10
+                            font.pixelSize: 9
                             font.bold: true
+                            font.capitalization: Font.AllUppercase
+                            font.letterSpacing: 0.4
                         }
                     }
 
@@ -797,9 +820,9 @@ Window {
         width: Math.min(root.width - 40, 250)
         height: 40
         radius: theme.radius
-        color: Qt.rgba(0.07, 0.07, 0.08, 0.97)
+        color: Qt.rgba(0.055, 0.062, 0.074, 0.98)
         border.width: 1
-        border.color: theme.border
+        border.color: theme.hairline
         anchors.horizontalCenter: parent.horizontalCenter
         y: (root.keyboardOpen ? root.height - keyboard.height : root.height - root.hiH) - 46
            + (root.toastVisible ? 0 : 10)
@@ -818,13 +841,21 @@ Window {
             anchors.leftMargin: 14
             anchors.rightMargin: 14
             text: root.toastText
-            color: "#FFFFFF"
-            font.pixelSize: 13
+            color: theme.text
+            font.pixelSize: 12
             wrapMode: Text.Wrap
             maximumLineCount: 2
             elide: Text.ElideRight
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
+        }
+
+        Rectangle {
+            x: 0
+            y: 8
+            width: 2
+            height: toast.height - 16
+            color: theme.primary
         }
     }
 

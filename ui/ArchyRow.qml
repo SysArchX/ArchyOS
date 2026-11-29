@@ -1,12 +1,18 @@
 import QtQuick
 
-// Archy OS list row: square glyph plate, clear value column and the same
-// tap/switch contract used across the system.
+// Archy OS list row: silkscreen glyph, value column and the same tap/switch
+// contract used across the system.
+//
+// The glyph is printed bare, like the launcher marks: no tile, no outline.  It
+// stays muted bone so the row text leads and the accent is reserved for state,
+// which is what keeps a long settings list from looking like a colour chart.
 Item {
     id: row
 
     property string glyph: ""
-    property color glyphColor: theme.primary
+    // Set for apps that ship their own artwork (Arch packages): the row prints
+    // the app's real icon instead of a glyph.
+    property string appId: ""
     property string title: ""
     property string subtitle: ""
     property string rightText: ""
@@ -27,41 +33,43 @@ Item {
     onToggled: row.visualChecked = !row.visualChecked
 
     width: parent ? parent.width : 288
-    height: subtitle !== "" ? 56 : 46
+    height: subtitle !== "" ? 54 : 46
+
+    Rectangle {
+        x: 0
+        width: 2
+        height: parent.height
+        color: row.danger ? theme.red : theme.primary
+        opacity: mouse.pressed && !row.hasSwitch ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 90 } }
+    }
 
     Rectangle {
         anchors.fill: parent
         color: mouse.pressed && !row.hasSwitch ? theme.press : "transparent"
     }
 
-    Item {
-        id: glyphBox
-        visible: row.glyph !== ""
-        x: 10
-        width: 28
-        height: 28
+    Icon {
+        visible: row.glyph !== "" && row.appId === ""
+        x: 12
         anchors.verticalCenter: parent.verticalCenter
+        name: row.glyph
+        size: 18
+        color: row.danger ? theme.red : theme.subtext
+    }
 
-        Rectangle {
-            anchors.fill: parent
-            radius: theme.radius
-            color: Qt.rgba(row.glyphColor.r, row.glyphColor.g, row.glyphColor.b, 0.18)
-            border.width: 1
-            border.color: Qt.rgba(row.glyphColor.r, row.glyphColor.g, row.glyphColor.b, 0.45)
-
-            Icon {
-                anchors.centerIn: parent
-                name: row.glyph
-                size: 15
-                color: row.danger ? theme.red : row.glyphColor
-            }
-        }
+    AppIcon {
+        visible: row.appId !== ""
+        x: 8
+        anchors.verticalCenter: parent.verticalCenter
+        size: 22
+        appId: row.appId
     }
 
     Column {
         id: labels
-        x: row.glyph !== "" ? 48 : 14
-        width: Math.max(80, parent.width - x - (row.hasSwitch ? 58 : (row.showChevron ? 30 : 12))
+        x: (row.glyph !== "" || row.appId !== "") ? 42 : 14
+        width: Math.max(80, parent.width - x - (row.hasSwitch ? 58 : (row.showChevron ? 28 : 12))
             - (row.rightText !== "" && !row.hasSwitch
                 ? Math.min(84, row.rightText.length * 7 + 8) : 0))
         anchors.verticalCenter: parent.verticalCenter
@@ -71,7 +79,7 @@ Item {
             text: row.title
             color: row.danger ? theme.red : theme.text
             font.pixelSize: 13
-            font.bold: true
+            font.weight: Font.Medium
             elide: Text.ElideRight
             width: parent.width
         }
@@ -79,7 +87,7 @@ Item {
             visible: row.subtitle !== ""
             text: row.subtitle
             color: theme.outline
-            font.pixelSize: 11
+            font.pixelSize: 10
             elide: Text.ElideRight
             width: parent.width
         }
@@ -88,25 +96,25 @@ Item {
     Text {
         visible: row.rightText !== "" && !row.hasSwitch
         anchors.right: row.showChevron ? chevron.left : parent.right
-        anchors.rightMargin: row.showChevron ? 8 : 14
+        anchors.rightMargin: row.showChevron ? 6 : 14
         anchors.verticalCenter: parent.verticalCenter
         width: Math.min(implicitWidth, 78)
         text: row.rightText
         color: theme.subtext
-        font.pixelSize: 12
+        font.pixelSize: 11
         horizontalAlignment: Text.AlignRight
         elide: Text.ElideRight
     }
 
-    Text {
+    Icon {
         id: chevron
         visible: row.showChevron
         anchors.right: parent.right
-        anchors.rightMargin: 12
+        anchors.rightMargin: 11
         anchors.verticalCenter: parent.verticalCenter
-        text: "→"
-        color: theme.primary
-        font.pixelSize: 16
+        name: "chevron-right"
+        size: 11
+        color: theme.outline
     }
 
     ArchySwitch {
@@ -121,10 +129,10 @@ Item {
     Rectangle {
         visible: row.divider
         anchors.bottom: parent.bottom
-        x: row.glyph !== "" ? 48 : 14
+        x: (row.glyph !== "" || row.appId !== "") ? 42 : 14
         width: parent.width - x
         height: 1
-        color: Qt.rgba(1, 1, 1, 0.07)
+        color: theme.border
     }
 
     MouseArea {

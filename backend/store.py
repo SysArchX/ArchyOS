@@ -416,7 +416,11 @@ class StoreService:
         packages = [str(item) for item in (meta.get("pacman") or [])[:20] if valid_package(item)]
         dependencies = [str(item) for item in (meta.get("dependencies") or [])[:20] if valid_app_id(item)]
         permissions = [str(item) for item in (meta.get("permissions") or [])[:20]]
-        required = bool(packages or dependencies or permissions)
+        # Only the packages the installer really runs through pacman, and other
+        # apps, are worth stopping for.  Declared permissions are reviewed in the
+        # permissions sheet and enforced at runtime, so gating the install on them
+        # dead-ended every app that declares one.
+        required = bool(packages or dependencies)
         return {
             "id": meta["id"],
             "name": str(meta.get("name", meta["id"])),
@@ -426,7 +430,7 @@ class StoreService:
             "required": required,
             "consented": meta["id"] in self.consented,
             "message": (
-                "Este app solicita pacotes e/ou permissões adicionais."
+                "Este app instala pacotes do sistema ou depende de outros apps."
                 if required else "Sem dependências adicionais."
             ),
         }

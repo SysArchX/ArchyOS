@@ -116,7 +116,6 @@ Item {
 
                 ArchyRow {
                     glyph: "wifi"
-                    glyphColor: theme.blue
                     title: "Wi-Fi"
                     hasSwitch: true
                     checked: sys.wifiOn
@@ -124,7 +123,6 @@ Item {
                 }
                 ArchyRow {
                     glyph: "bluetooth"
-                    glyphColor: theme.blue
                     title: "Bluetooth"
                     rightText: sys.btConnected
                     hasSwitch: true
@@ -133,7 +131,6 @@ Item {
                 }
                 ArchyRow {
                     glyph: "hotspot"
-                    glyphColor: theme.green
                     title: "Hotspot"
                     hasSwitch: true
                     checked: sys.hotspotOn
@@ -141,7 +138,6 @@ Item {
                 }
                 ArchyRow {
                     glyph: "terminal"
-                    glyphColor: theme.indigo
                     title: "Servidor SSH"
                     subtitle: "ssh " + sys.hostname + "@" + sys.ip
                     hasSwitch: true
@@ -150,7 +146,6 @@ Item {
                 }
                 ArchyRow {
                     glyph: "share"
-                    glyphColor: theme.purple
                     title: "Compartilhamento Web"
                     subtitle: sys.httpShareOn ? sys.shareUrl : "Servidor HTTP :8080"
                     hasSwitch: true
@@ -169,7 +164,6 @@ Item {
 
                     delegate: ArchyRow {
                         glyph: modelData.secured ? "lock" : "wifi"
-                        glyphColor: modelData.active ? theme.blue : theme.gray
                         title: modelData.ssid
                         subtitle: modelData.active
                             ? "Conectado"
@@ -189,7 +183,6 @@ Item {
                 ArchyRow {
                     visible: sys.wifiNetworks.length === 0 && !sys.wifiScanning
                     glyph: "search"
-                    glyphColor: theme.gray
                     title: "Nenhuma rede encontrada"
                     subtitle: "Toque para procurar novamente"
                     divider: false
@@ -236,7 +229,6 @@ Item {
 
                     delegate: ArchyRow {
                         glyph: "bluetooth"
-                        glyphColor: modelData.connected ? theme.blue : theme.gray
                         title: modelData.name
                         subtitle: modelData.connected ? "Conectado · áudio" : "Disponível"
                         rightText: modelData.connected ? "Ativo" : ""
@@ -247,7 +239,6 @@ Item {
 
                 ArchyRow {
                     glyph: "search"
-                    glyphColor: theme.gray
                     title: "Procurar dispositivos"
                     divider: false
                     onClicked: sys.scanBt()

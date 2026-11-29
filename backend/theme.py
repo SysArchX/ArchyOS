@@ -1,38 +1,47 @@
 from PySide6.QtCore import Property, QObject, QTimer, Signal, Slot
 from PySide6.QtGui import QColor
 
-# Archy OS identity: graphite surfaces and warm/cool local accents.  The
-# palettes are original wallpaper presets, not borrowed platform themes.
+# Archy OS identity: "Chapa".
+#
+# The shell is read as a control panel bolted onto the board: graphite plates,
+# silkscreen labels, 1 px rules and one LED accent.  The three directions below
+# share that grammar and only change the light in the panel, so switching one
+# re-tints the whole system without touching layout.
 PALETTES = [
     {
         "name": "Cobre",
-        "accent": "#C98241",
-        "wallTop": "#241B16",
-        "wallMid": "#1A1512",
-        "wallBottom": "#101013",
+        "accent": "#D2743A",
+        "deep": "#3B241A",
+        "wallTop": "#191410",
+        "wallMid": "#0E0C0A",
+        "wallBottom": "#070708",
     },
     {
-        "name": "Turquesa",
-        "accent": "#7FB3B3",
-        "wallTop": "#162526",
-        "wallMid": "#101B1D",
-        "wallBottom": "#0C1113",
+        "name": "Fósforo",
+        "accent": "#9DBE5C",
+        "deep": "#28331B",
+        "wallTop": "#141812",
+        "wallMid": "#0B0F0B",
+        "wallBottom": "#060806",
     },
     {
-        "name": "Oliva",
-        "accent": "#A9B969",
-        "wallTop": "#20261A",
-        "wallMid": "#171B13",
-        "wallBottom": "#0E110C",
-    },
-    {
-        "name": "Cardume",
-        "accent": "#6E9FD1",
-        "wallTop": "#18222E",
-        "wallMid": "#101821",
-        "wallBottom": "#0B0F14",
+        "name": "Cobalto",
+        "accent": "#6D9BD8",
+        "deep": "#1C2A3A",
+        "wallTop": "#111823",
+        "wallMid": "#090F17",
+        "wallBottom": "#06090D",
     },
 ]
+
+# One shared graphite stack for every direction.  Slightly warm so the bone
+# text and the copper plate do not read as a default dark theme.
+BG = "#08090B"
+SURFACE = "#0E1013"
+CONTAINER = "#14171B"
+HIGH = "#1B1F25"
+FILL = "#242931"
+TEXT = "#F2EEE3"
 
 
 def _rgba(hex_color, alpha):
@@ -81,7 +90,7 @@ class Theme(QObject):
     def _color(self, key):
         return QColor(self._hex(key))
 
-    # -- palette ---------------------------------------------------------
+    # -- direction -------------------------------------------------------
     @Property(int, notify=changed)
     def index(self):
         return self._index
@@ -145,146 +154,182 @@ class Theme(QObject):
     # -- surfaces --------------------------------------------------------
     @Property(QColor, constant=True)
     def bg(self):
-        return QColor("#09090B")
+        return QColor(BG)
 
     @Property(QColor, constant=True)
     def surface(self):
-        return QColor("#111114")
+        return QColor(SURFACE)
 
     @Property(QColor, notify=changed)
     def container(self):
-        return QColor("#17171B")
+        return QColor(CONTAINER)
 
     @Property(QColor, notify=changed)
     def high(self):
-        return QColor("#202026")
+        return QColor(HIGH)
 
     @Property(QColor, notify=changed)
     def fill(self):
-        return QColor("#2B2B33")
+        return QColor(FILL)
 
     @Property(QColor, notify=changed)
     def chrome(self):
-        return _rgba("#111114", 235)
+        return _rgba(SURFACE, 236)
 
     @Property(QColor, notify=changed)
     def dock(self):
-        # Superfície do painel inferior: grafite fechado com leve transparência.
-        return _rgba("#17171B", 235)
+        # Dock and bottom rail: closed graphite plate, no glass blur.
+        return _rgba(CONTAINER, 244)
 
     @Property(QColor, notify=changed)
     def curtain(self):
-        # Fundo dos painéis de avisos e controles.
-        return _rgba("#111114", 250)
+        return _rgba(SURFACE, 250)
 
     @Property(QColor, notify=changed)
     def separator(self):
-        return _rgba("#3A3A42", 190)
+        return _rgba(TEXT, 62)
 
+    @Property(QColor, notify=changed)
+    def scrim(self):
+        return _rgba(BG, 214)
+
+    # -- geometry --------------------------------------------------------
     @Property(int, notify=changed)
     def radius(self):
-        return 6
+        return 4
 
     @Property(int, notify=changed)
     def panelRadius(self):
-        return 8
+        return 6
 
+    # Silkscreen metrics: one micro size and one tracking for every caps label
+    # in the system, so headers, rails and buttons share one voice.
+    @Property(int, notify=changed)
+    def microSize(self):
+        return 9
+
+    @Property(float, notify=changed)
+    def capsSpacing(self):
+        return 1.15
+
+    # Keyed plate: two opposite corners chamfered, the other two lightly
+    # rounded.  Fractions of the shorter side, matching packaging/build_icons.py.
+    @Property(float, notify=changed)
+    def chipChamfer(self):
+        return 0.18
+
+    @Property(float, notify=changed)
+    def chipCorner(self):
+        return 0.05
+
+    # -- strokes ---------------------------------------------------------
     @Property(QColor, notify=changed)
     def border(self):
-        return _rgba("#FFFFFF", 26)
+        return _rgba(TEXT, 26)
+
+    @Property(QColor, notify=changed)
+    def hairline(self):
+        return _rgba(TEXT, 40)
 
     @Property(QColor, notify=changed)
     def press(self):
-        return _rgba("#FFFFFF", 14)
+        return _rgba(TEXT, 15)
 
+    # -- accent ----------------------------------------------------------
     @Property(QColor, notify=changed)
     def primary(self):
-        return QColor("#A9652F")
+        return self._color("accent")
 
     @Property(QColor, notify=changed)
     def onPrimary(self):
-        return QColor("#FFFFFF")
+        return QColor("#0A0B0D")
 
     @Property(QColor, notify=changed)
     def primaryContainer(self):
-        return QColor("#A9652F")
+        return self._color("deep")
 
     @Property(QColor, notify=changed)
     def onPrimaryContainer(self):
-        return QColor("#FFFFFF")
+        return QColor(TEXT)
 
     @Property(QColor, notify=changed)
     def secondaryContainer(self):
-        return QColor("#111114")
+        return QColor(CONTAINER)
 
     @Property(QColor, notify=changed)
     def onSecondaryContainer(self):
-        return QColor("#FFFFFF")
+        return QColor(TEXT)
 
     @Property(QColor, notify=changed)
     def tertiaryContainer(self):
-        return QColor("#2A1E18")
+        return QColor("#2A1A17")
 
     @Property(QColor, notify=changed)
     def onTertiaryContainer(self):
-        return QColor("#D96A5A")
+        return QColor("#CE6450")
 
     @Property(QColor, notify=changed)
+    def glow(self):
+        return _rgba(self._hex("accent"), 44)
+
+    # -- type ------------------------------------------------------------
+    @Property(QColor, notify=changed)
     def text(self):
-        return QColor("#FFFFFF")
+        return QColor(TEXT)
 
     @Property(QColor, notify=changed)
     def subtext(self):
-        return _rgba("#E6E7EA", 165)
+        return _rgba(TEXT, 172)
 
     @Property(QColor, notify=changed)
     def outline(self):
-        return QColor("#8B8F98")
+        return QColor("#8A9099")
 
     @Property(QColor, notify=changed)
     def accent(self):
         return self._color("accent")
 
-    @Property(QColor, constant=True)
+    @Property(QColor, notify=changed)
     def blue(self):
-        return QColor("#A9652F")
+        return self._color("accent")
 
     @Property(QColor, constant=True)
     def green(self):
-        return QColor("#8FBF87")
+        return QColor("#8FAF74")
 
     @Property(QColor, constant=True)
     def red(self):
-        return QColor("#D96A5A")
+        return QColor("#CE6450")
 
     @Property(QColor, constant=True)
     def orange(self):
-        return QColor("#C98241")
+        return QColor("#D2743A")
 
     @Property(QColor, constant=True)
     def yellow(self):
-        return QColor("#E4B45C")
+        return QColor("#D8B45C")
 
     @Property(QColor, constant=True)
     def purple(self):
-        return QColor("#8A789C")
+        return QColor("#9385AE")
 
     @Property(QColor, constant=True)
     def teal(self):
-        return QColor("#7FB3B3")
+        return QColor("#6E9E96")
 
     @Property(QColor, constant=True)
     def indigo(self):
-        return QColor("#6E8391")
+        return QColor("#6C7F96")
 
     @Property(QColor, constant=True)
     def pink(self):
-        return QColor("#C97E85")
+        return QColor("#C08A86")
 
     @Property(QColor, constant=True)
     def gray(self):
-        return QColor("#8B8F98")
+        return QColor("#8A9099")
 
+    # -- wallpaper -------------------------------------------------------
     @Property(QColor, notify=changed)
     def wallTop(self):
         return self._color("wallTop")

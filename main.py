@@ -42,6 +42,8 @@ def main():
         index = args.index("--open")
         if index + 1 < len(args):
             open_app = args[index + 1]
+    # --home unlocks straight to the launcher; used for visual review.
+    home_mode = "--home" in args
     open_section = ""
     if "--section" in args:
         index = args.index("--section")
@@ -98,14 +100,16 @@ def main():
 
     window = engine.rootObjects()[0]
 
-    if open_app:
+    if open_app or home_mode:
         def open_requested():
             window.setProperty("locked", False)
+            if not open_app:
+                return
             window.launchApp(open_app)
             if open_section and open_app == "settings":
-                item = window.appItem("settings")
-                if item is not None:
-                    item.openSection(open_section)
+                # Same path the shell uses: the section is applied once the
+                # lazily loaded Settings page exists.
+                window.openSettingsSection(open_section)
         QTimer.singleShot(300, open_requested)
 
     if selftest or shot_path:

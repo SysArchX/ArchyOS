@@ -1,7 +1,7 @@
 import QtQuick
 
-// Archy OS status rail: compact diagnostics plus two explicit buttons for
-// the notification and control panels.  Nothing here depends on edge gestures.
+// Archy OS status rail: silkscreen diagnostics and two keyed buttons for the
+// notification and control panels.  Nothing here depends on edge gestures.
 Item {
     id: bar
     height: 30
@@ -11,35 +11,37 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Qt.rgba(0.04, 0.04, 0.05, 0.82)
+        color: Qt.rgba(0.031, 0.035, 0.043, 0.86)
     }
     Rectangle {
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         anchors.right: parent.right
         height: 1
-        color: Qt.rgba(1, 1, 1, 0.07)
+        color: theme.hairline
+        opacity: 0.7
     }
 
     Row {
         anchors.left: parent.left
         anchors.leftMargin: 8
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 4
-        width: 112
+        spacing: 5
+        width: 108
 
         Icon {
             name: sys.wifiOn ? "wifi" : "signal"
-            size: 12
-            color: theme.subtext
-            opacity: sys.wifiOn ? 1 : 0.55
+            size: 11
+            color: sys.wifiOn ? theme.primary : theme.outline
+            opacity: sys.wifiOn ? 1 : 0.6
             anchors.verticalCenter: parent.verticalCenter
         }
         Text {
             text: sys.ip
             color: theme.subtext
-            font.pixelSize: 10
-            width: 90
+            font.pixelSize: theme.microSize
+            font.letterSpacing: 0.5
+            width: 86
             elide: Text.ElideRight
             anchors.verticalCenter: parent.verticalCenter
         }
@@ -53,50 +55,63 @@ Item {
         color: theme.text
         font.pixelSize: 12
         font.bold: true
-        font.letterSpacing: 0.2
+        font.letterSpacing: 0.8
         Accessible.name: "Hora " + text
         Accessible.role: Accessible.StaticText
     }
 
+    Rectangle {
+        anchors.horizontalCenter: clockLabel.horizontalCenter
+        anchors.top: clockLabel.bottom
+        anchors.topMargin: 1
+        width: 10
+        height: 1
+        color: theme.primary
+        opacity: 0.8
+    }
+
     Row {
         anchors.right: parent.right
-        anchors.rightMargin: 6
+        anchors.rightMargin: 5
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 2
+        spacing: 1
 
-        Rectangle {
+        Row {
             visible: sys.sshOn
-            width: 5
-            height: 5
-            radius: theme.radius
-            color: theme.green
+            spacing: 3
             anchors.verticalCenter: parent.verticalCenter
-        }
-        Text {
-            visible: sys.sshOn
-            text: "SSH"
-            color: theme.subtext
-            font.pixelSize: 10
-            font.bold: true
-            anchors.verticalCenter: parent.verticalCenter
+            Rectangle {
+                width: 4
+                height: 4
+                color: theme.green
+                anchors.verticalCenter: parent.verticalCenter
+            }
+            Text {
+                text: "SSH"
+                color: theme.subtext
+                font.pixelSize: theme.microSize
+                font.bold: true
+                font.letterSpacing: 0.8
+                anchors.verticalCenter: parent.verticalCenter
+            }
         }
 
         Item {
-            width: 30
-            height: 30
+            width: 28
+            height: 28
 
             Rectangle {
                 anchors.fill: parent
-                anchors.margins: 3
+                anchors.margins: 2
                 radius: theme.radius
-                color: noticePress.pressed ? theme.high : "transparent"
+                color: noticePress.pressed ? theme.press : "transparent"
                 border.width: 1
-                border.color: theme.border
+                border.color: noticePress.pressed ? theme.primary : "transparent"
             }
             Icon {
                 anchors.centerIn: parent
                 name: "bell"
-                size: 14
+                size: 13
                 color: noticePress.pressed ? theme.primary : theme.subtext
             }
             MouseArea {
@@ -111,21 +126,21 @@ Item {
         }
 
         Item {
-            width: 30
-            height: 30
+            width: 28
+            height: 28
 
             Rectangle {
                 anchors.fill: parent
-                anchors.margins: 3
+                anchors.margins: 2
                 radius: theme.radius
-                color: controlPress.pressed ? theme.high : "transparent"
+                color: controlPress.pressed ? theme.press : "transparent"
                 border.width: 1
-                border.color: theme.border
+                border.color: controlPress.pressed ? theme.primary : "transparent"
             }
             Icon {
                 anchors.centerIn: parent
                 name: "sliders"
-                size: 14
+                size: 13
                 color: controlPress.pressed ? theme.primary : theme.subtext
             }
             MouseArea {

@@ -1,11 +1,12 @@
 import QtQuick
 
-// Archy OS navigation page.  Own chrome: left title rail, square back target
-// and a quiet header, with no Archy OS/Android conventions baked in.
+// Archy OS navigation page: a silkscreen header, a keyed back plate and an
+// optional kicker above the large title.  No stock toolbar, no system chrome.
 Item {
     id: page
 
     property string title: ""
+    property string kicker: ""
     property string largeTitle: ""
     property bool showBack: true
     property string backLabel: "Voltar"
@@ -19,13 +20,13 @@ Item {
     Rectangle {
         id: nav
         width: parent.width
-        height: 46
+        height: 44
         color: theme.surface
 
         Rectangle {
             x: 0
             y: 0
-            width: 3
+            width: 2
             height: parent.height
             color: theme.primary
         }
@@ -35,32 +36,33 @@ Item {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             height: 1
-            color: Qt.rgba(1, 1, 1, 0.07)
+            color: theme.hairline
+            opacity: 0.6
         }
 
         Item {
             id: backZone
             visible: page.showBack
             x: 8
-            width: 88
+            width: 92
             height: nav.height
 
             Row {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 6
 
-                Rectangle {
-                    width: 26
-                    height: 26
-                    radius: theme.radius
-                    color: mouse.pressed ? theme.high : "transparent"
-                    border.width: 1
-                    border.color: theme.border
+                Squircle {
+                    width: 24
+                    height: 24
+                    color1: mouse.pressed ? theme.press : "transparent"
+                    color2: mouse.pressed ? theme.press : "transparent"
+                    outline: theme.hairline
+                    outlineWidth: 1
 
                     Icon {
                         anchors.centerIn: parent
                         name: "back"
-                        size: 13
+                        size: 12
                         color: theme.primary
                     }
                 }
@@ -68,8 +70,10 @@ Item {
                 Text {
                     text: page.backLabel
                     color: theme.primary
-                    font.pixelSize: 12
+                    font.pixelSize: 11
                     font.bold: true
+                    font.capitalization: Font.AllUppercase
+                    font.letterSpacing: 0.9
                     anchors.verticalCenter: parent.verticalCenter
                 }
             }
@@ -88,13 +92,15 @@ Item {
 
         Text {
             visible: page.largeTitle === ""
-            x: page.showBack ? 104 : 20
-            width: parent.width - (page.showBack ? 120 : 40) - (page.rightLabel !== "" ? 76 : 0)
+            x: page.showBack ? 108 : 20
+            width: parent.width - (page.showBack ? 126 : 40) - (page.rightLabel !== "" ? 72 : 0)
             anchors.verticalCenter: parent.verticalCenter
             text: page.title
             color: theme.text
-            font.pixelSize: 14
+            font.pixelSize: 11
             font.bold: true
+            font.capitalization: Font.AllUppercase
+            font.letterSpacing: 1.1
             elide: Text.ElideRight
         }
 
@@ -105,8 +111,10 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: page.rightLabel
             color: theme.primary
-            font.pixelSize: 12
+            font.pixelSize: 11
             font.bold: true
+            font.capitalization: Font.AllUppercase
+            font.letterSpacing: 0.8
 
             MouseArea {
                 anchors.fill: parent
@@ -120,24 +128,58 @@ Item {
         }
     }
 
-    Text {
-        id: bigTitle
+    Item {
+        id: titleBlock
         visible: page.largeTitle !== ""
-        x: 18
-        y: nav.height + 14
-        width: parent.width - 36
-        text: page.largeTitle
-        color: theme.text
-        font.pixelSize: 23
-        font.bold: true
-        elide: Text.ElideRight
+        x: 14
+        y: nav.height + 10
+        width: parent.width - 28
+        height: kickerText.visible ? 52 : 34
+
+        Rectangle {
+            id: kickerBar
+            visible: kickerText.visible
+            x: 0
+            y: 3
+            width: 14
+            height: 2
+            color: theme.primary
+        }
+
+        Text {
+            id: kickerText
+            visible: page.kicker !== ""
+            x: 20
+            y: 0
+            width: parent.width - 20
+            text: page.kicker
+            color: theme.primary
+            font.pixelSize: theme.microSize
+            font.bold: true
+            font.capitalization: Font.AllUppercase
+            font.letterSpacing: theme.capsSpacing
+            elide: Text.ElideRight
+        }
+
+        Text {
+            id: bigTitle
+            x: 0
+            y: kickerText.visible ? 16 : 0
+            width: parent.width
+            text: page.largeTitle
+            color: theme.text
+            font.pixelSize: 22
+            font.weight: Font.DemiBold
+            font.letterSpacing: -0.3
+            elide: Text.ElideRight
+        }
     }
 
     Item {
         id: body
         anchors.left: parent.left
         anchors.right: parent.right
-        y: bigTitle.visible ? bigTitle.y + bigTitle.height + 12 : nav.height + 8
+        y: titleBlock.visible ? titleBlock.y + titleBlock.height + 10 : nav.height + 6
         height: parent.height - y
     }
 }

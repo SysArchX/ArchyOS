@@ -107,6 +107,7 @@ Item {
         if (section === "safety") return "Modo Seguro"
         if (section === "advanced") return "Avançado"
         if (section === "touch") return "Toque e Diagnóstico"
+        if (section === "apps") return "Apps do Sistema"
         if (section === "developer") return "Desenvolvedor"
         if (section === "about") return "Geral"
         return "Ajustes"
@@ -178,6 +179,14 @@ Item {
     function setAutoTheme(value) {
         if (typeof sys.setAutoTheme === "function")
             sys.setAutoTheme(value)
+    }
+
+    // Palette picks go through the bridge so the automatic theme is switched
+    // off at the same time; otherwise it would win on the next launch.
+    function pickPalette(value) {
+        if (typeof sys.choosePalette === "function")
+            sys.choosePalette(value)
+        theme.setPalette(value)
     }
 
     function confirmFirmware() {
@@ -671,6 +680,7 @@ Item {
         if (name === "safety") return safetyPage
         if (name === "advanced") return advancedPage
         if (name === "touch") return touchPage
+        if (name === "apps") return appsPage
         if (name === "developer") return developerPage
         if (name === "about") return aboutPage
         if (name === "cloud") return cloudPage
@@ -680,6 +690,7 @@ Item {
     ArchyPage {
         anchors.fill: parent
         title: settings.sectionTitle()
+        kicker: settings.section === "" ? "Sistema · ArchyOS" : ""
         largeTitle: settings.section === "" ? "Ajustes" : ""
         backLabel: settings.section === "" ? "Início" : "Voltar"
         onBackRequested: settings.goBack()
@@ -724,51 +735,48 @@ Item {
                     height: 78
                     radius: theme.radius
                     color: theme.container
+                    border.width: 1
+                    border.color: theme.border
 
                     Rectangle {
-                        x: 12
-                        width: 46
-                        height: 46
-                        radius: theme.radius
-                        anchors.verticalCenter: parent.verticalCenter
-                        gradient: Gradient {
-                            GradientStop { position: 0.0; color: theme.blue }
-                            GradientStop { position: 1.0; color: theme.indigo }
-                        }
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: "A"
-                            color: "#FFFFFF"
-                            font.pixelSize: 22
-                            font.bold: true
-                        }
+                        x: 0
+                        y: 10
+                        width: 2
+                        height: parent.height - 20
+                        color: theme.primary
+                        opacity: 0.85
                     }
 
                     Column {
-                        x: 70
-                        width: parent.width - 96
+                        x: 14
+                        width: parent.width - 44
                         anchors.verticalCenter: parent.verticalCenter
-                        spacing: 2
+                        spacing: 3
 
                         Text {
-                            text: "ArchyOS"
-                            color: theme.text
-                            font.pixelSize: 15
+                            text: "ArchyOS · Raspberry Pi 3B+"
+                            color: theme.primary
+                            font.pixelSize: theme.microSize
                             font.bold: true
-                        }
-                        Text {
-                            text: "Raspberry Pi 3B+ · " + sys.ip
-                            color: theme.outline
-                            font.pixelSize: 11
+                            font.capitalization: Font.AllUppercase
+                            font.letterSpacing: theme.capsSpacing
                             width: parent.width
                             elide: Text.ElideRight
                         }
                         Text {
-                            text: "Apple-style shell · 320x480"
+                            text: sys.osVersion
+                            color: theme.text
+                            font.pixelSize: 14
+                            font.weight: Font.Medium
+                            width: parent.width
+                            elide: Text.ElideRight
+                        }
+                        Text {
+                            text: "tela 320x480 · " + sys.ip
                             color: theme.outline
-                            font.pixelSize: 11
-                            opacity: 0.8
+                            font.pixelSize: 10
+                            width: parent.width
+                            elide: Text.ElideRight
                         }
                     }
 
@@ -789,6 +797,16 @@ Item {
                     }
                 }
 
+                ArchyGroup {
+                    header: "Direção visual"
+                    footer: "Troca a paleta de todo o sistema: painéis, acento, papel de parede e ícones."
+
+                    ArchyPalette {
+                        width: parent.width
+                        height: 88
+                    }
+                }
+
                 Rectangle {
                     visible: settings.feature("enableCloud", true)
                     width: parent.width
@@ -797,34 +815,29 @@ Item {
                     color: theme.container
 
                     Rectangle {
-                        x: 12
-                        y: 16
-                        width: 46
-                        height: 46
-                        radius: theme.radius
-                        gradient: Gradient {
-                            GradientStop { position: 0.0; color: theme.blue }
-                            GradientStop { position: 1.0; color: theme.indigo }
-                        }
-                        Icon {
-                            anchors.centerIn: parent
-                            name: "shield"
-                            size: 22
-                            color: "#FFFFFF"
-                        }
+                        x: 0
+                        y: 10
+                        width: 2
+                        height: parent.height - 20
+                        color: sys.cloudOnline ? theme.primary : theme.outline
+                        opacity: sys.cloudOnline ? 0.9 : 0.35
                     }
 
                     Column {
-                        x: 70
-                        y: 14
-                        width: parent.width - 92
-                        spacing: 2
+                        x: 14
+                        y: 12
+                        width: parent.width - 32
+                        spacing: 3
 
                         Text {
-                            text: "Archy Cloud • Backup VPS"
-                            color: theme.text
-                            font.pixelSize: 13
+                            text: "Archy Cloud · Backup VPS"
+                            color: theme.primary
+                            font.pixelSize: theme.microSize
                             font.bold: true
+                            font.capitalization: Font.AllUppercase
+                            font.letterSpacing: theme.capsSpacing
+                            elide: Text.ElideRight
+                            width: parent.width
                         }
                         Text {
                             text: "Último backup: " + sys.cloudLastBackup
@@ -855,7 +868,6 @@ Item {
 
                     ArchyRow {
                         glyph: "wifi"
-                        glyphColor: theme.blue
                         title: "Wi-Fi"
                         rightText: sys.wifiOn ? sys.ssid : "Desligado"
                         showChevron: true
@@ -863,7 +875,6 @@ Item {
                     }
                     ArchyRow {
                         glyph: "bluetooth"
-                        glyphColor: theme.blue
                         title: "Bluetooth"
                         rightText: sys.btOn ? (sys.btConnected !== "" ? sys.btConnected : "Ativado") : "Desligado"
                         showChevron: true
@@ -871,7 +882,6 @@ Item {
                     }
                     ArchyRow {
                         glyph: "speaker"
-                        glyphColor: theme.pink
                         title: "Áudio e Brilho"
                         rightText: sys.audioOutput
                         showChevron: true
@@ -885,14 +895,12 @@ Item {
 
                     ArchyRow {
                         glyph: "image"
-                        glyphColor: theme.purple
                         title: "Papel de Parede"
                         showChevron: true
                         onClicked: settings.section = "wallpaper"
                     }
                     ArchyRow {
                         glyph: "apps"
-                        glyphColor: theme.orange
                         title: "Apps em Segundo Plano"
                         rightText: sys.sessions.length + ""
                         showChevron: true
@@ -900,7 +908,6 @@ Item {
                     }
                     ArchyRow {
                         glyph: "lock"
-                        glyphColor: theme.green
                         title: "Senha / Código"
                         subtitle: sys.lockEnabled
                             ? (sys.lockMode === "pin" ? "PIN de 4 dígitos ativo" : "Senha alfanumérica ativa")
@@ -910,23 +917,13 @@ Item {
                     }
                     ArchyRow {
                         glyph: "edit"
-                        glyphColor: theme.purple
                         title: "Fontes"
                         rightText: settings.fontLabel(settings.currentFont)
                         showChevron: true
                         onClicked: settings.section = "fonts"
                     }
                     ArchyRow {
-                        glyph: "image"
-                        glyphColor: theme.indigo
-                        title: "Papel de parede"
-                        subtitle: "Degradês e imagens do aparelho"
-                        showChevron: true
-                        onClicked: settings.section = "wallpaper"
-                    }
-                    ArchyRow {
                         glyph: "sun"
-                        glyphColor: theme.orange
                         title: "Aparência"
                         subtitle: "Tema dia/noite e movimento"
                         showChevron: true
@@ -940,7 +937,6 @@ Item {
 
                     ArchyRow {
                         glyph: "shield"
-                        glyphColor: settings.safeMode() ? theme.orange : theme.gray
                         title: "Modo Seguro"
                         rightText: settings.safeMode() ? "Ativo" : ""
                         showChevron: true
@@ -948,7 +944,6 @@ Item {
                     }
                     ArchyRow {
                         glyph: "grid"
-                        glyphColor: theme.purple
                         title: "Toque e diagnóstico"
                         rightText: settings.calibrationPoints().length + "/4"
                         showChevron: true
@@ -958,7 +953,6 @@ Item {
                         visible: settings.feature("enableStoreUpdates", true)
                                  || settings.feature("enableUiUpdates", true)
                         glyph: "refresh"
-                        glyphColor: theme.blue
                         title: "ArchyOS Update"
                         rightText: settings.unifiedButtonLabel()
                         showChevron: true
@@ -966,36 +960,38 @@ Item {
                     }
                     ArchyRow {
                         glyph: "info"
-                        glyphColor: theme.gray
                         title: "Sobre"
-                        rightText: "1.0"
+                        subtitle: "Versão, hardware e licenças"
                         showChevron: true
                         onClicked: settings.section = "about"
                     }
                     ArchyRow {
                         glyph: "settings"
-                        glyphColor: theme.gray
                         title: "Avançado"
                         subtitle: "Flags, atualizações e recursos experimentais"
                         showChevron: true
                         onClicked: settings.section = "advanced"
                     }
                     ArchyRow {
-                        glyph: "refresh"
-                        glyphColor: theme.gray
-                        title: "Procurar apps .desktop"
+                        glyph: "grid"
+                        title: "Apps do Sistema"
+                        subtitle: "Apps .desktop do Arch, com o ícone de cada um"
                         rightText: sys.externalApps.length + ""
                         showChevron: true
                         divider: false
-                        onClicked: sys.refreshExternalApps()
+                        onClicked: settings.section = "apps"
                     }
                 }
 
                 Text {
                     x: 4
-                    text: "ArchyOS 1.0 · " + sys.model
+                    width: parent.width - 8
+                    text: sys.osVersion + " · " + sys.model
                     color: theme.outline
-                    font.pixelSize: 11
+                    font.pixelSize: 10
+                    font.capitalization: Font.AllUppercase
+                    font.letterSpacing: 0.5
+                    elide: Text.ElideRight
                 }
             }
         }
@@ -1033,7 +1029,6 @@ Item {
                 ArchyGroup {
                     ArchyRow {
                         glyph: "bluetooth"
-                        glyphColor: theme.blue
                         title: "Bluetooth"
                         hasSwitch: true
                         checked: sys.btOn
@@ -1050,7 +1045,6 @@ Item {
 
                         delegate: ArchyRow {
                             glyph: "bluetooth"
-                            glyphColor: theme.gray
                             title: modelData.name
                             subtitle: modelData.connected ? "Conectado" : "Disponível"
                             rightText: modelData.connected ? "Áudio" : ""
@@ -1063,7 +1057,6 @@ Item {
                     ArchyRow {
                         visible: sys.btDevices.length === 0
                         glyph: "search"
-                        glyphColor: theme.gray
                         title: "Nenhum dispositivo"
                         subtitle: "Ative o Bluetooth e procure"
                         divider: false
@@ -1188,7 +1181,6 @@ Item {
 
                         delegate: ArchyRow {
                             glyph: "speaker"
-                            glyphColor: theme.pink
                             title: modelData
                             rightText: sys.audioOutput === modelData ? "✓" : ""
                             divider: index < sys.audioOutputs.length - 1
@@ -1203,7 +1195,6 @@ Item {
 
                     ArchyRow {
                         glyph: "leaf"
-                        glyphColor: theme.green
                         title: "Modo economia"
                         subtitle: sys.ecoMode ? "Ativado" : "Desempenho equilibrado"
                         hasSwitch: true
@@ -1219,7 +1210,6 @@ Item {
 
                     ArchyRow {
                         glyph: "monitor"
-                        glyphColor: theme.blue
                         title: "Versão instalada"
                         rightText: settings.firmwareVersion()
                         divider: false
@@ -1282,7 +1272,6 @@ Item {
 
                         delegate: ArchyRow {
                             glyph: "edit"
-                            glyphColor: theme.purple
                             title: settings.fontLabel(modelData)
                             rightText: settings.fontLabel(settings.currentFont)
                                 === settings.fontLabel(modelData) ? "✓" : ""
@@ -1299,7 +1288,6 @@ Item {
                         visible: !((typeof sys.fonts !== "undefined" && sys.fonts)
                             && sys.fonts.length > 0)
                         glyph: "info"
-                        glyphColor: theme.gray
                         title: "Nenhuma fonte disponível"
                         subtitle: "Instale fontes no sistema e reinicie o ArchyOS"
                         divider: false
@@ -1328,15 +1316,25 @@ Item {
                 spacing: 10
 
                 ArchyGroup {
+                    header: "Direção visual"
+                    footer: "Cobre, Fósforo ou Cobalto: a mesma gramática, luz diferente."
+
+                    ArchyPalette {
+                        width: parent.width
+                        height: 88
+                    }
+                }
+
+                ArchyGroup {
                     header: "Tema"
-                    footer: "O tema automático usa o horário do sistema: claro durante o dia e escuro à noite."
+                    footer: "Por padrão o automático escolhe Fósforo de dia e Cobre à noite."
 
                     ArchyRow {
                         glyph: "moon"
-                        glyphColor: theme.indigo
                         title: "Tema automático"
                         subtitle: settings.autoTheme()
-                            ? "Claro de dia · escuro à noite" : "Tema escuro fixo"
+                            ? "Dia: " + theme.names[1] + " · Noite: " + theme.names[0]
+                            : "Direção fixa: " + theme.name
                         hasSwitch: true
                         checked: settings.autoTheme()
                         divider: false
@@ -1349,7 +1347,6 @@ Item {
                     footer: "Escolha um degradê ou uma imagem salva no aparelho."
                     ArchyRow {
                         glyph: "image"
-                        glyphColor: theme.indigo
                         title: "Alterar papel de parede"
                         subtitle: theme.wallpaperKind === "image" ? "Imagem personalizada" : "Degradê Archy OS"
                         showChevron: true
@@ -1363,7 +1360,6 @@ Item {
                     footer: "O modo economia reduz animações e o intervalo de coleta do monitor."
                     ArchyRow {
                         glyph: "leaf"
-                        glyphColor: theme.green
                         title: "Animações reduzidas"
                         subtitle: sys.ecoMode ? "Ativado" : "Desempenho equilibrado"
                         hasSwitch: true
@@ -1394,54 +1390,85 @@ Item {
                 width: parent.width - 32
                 spacing: 12
 
+                Row {
+                    x: 2
+                    spacing: 7
+
+                    Rectangle {
+                        width: 2
+                        height: 10
+                        color: theme.primary
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+                    Text {
+                        text: "Direções visuais"
+                        color: theme.outline
+                        font.pixelSize: theme.microSize
+                        font.bold: true
+                        font.capitalization: Font.AllUppercase
+                        font.letterSpacing: theme.capsSpacing
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+                }
+
                 Grid {
                     width: parent.width
                     columns: 2
-                    spacing: 12
+                    spacing: 10
 
                     Repeater {
                         model: theme.wallpapers
 
                         delegate: Item {
-                            width: (wallColumn.width - 12) / 2
-                            height: 150
+                            width: (wallColumn.width - 10) / 2
+                            height: 108
 
                             Rectangle {
                                 anchors.fill: parent
                                 radius: theme.radius
-                                border.width: theme.index === index ? 2 : 1
-                                border.color: theme.index === index ? "#FFFFFF" : theme.press
+                                border.width: 1
+                                border.color: theme.index === index ? theme.primary : theme.border
                                 gradient: Gradient {
                                     GradientStop { position: 0.0; color: modelData.top }
                                     GradientStop { position: 0.55; color: modelData.mid }
                                     GradientStop { position: 1.0; color: modelData.bottom }
                                 }
 
-                                Text {
-                                    x: 10
-                                    y: 8
-                                    text: modelData.name
-                                    color: "#FFFFFF"
-                                    font.pixelSize: 11
-                                    font.bold: true
+                                Rectangle {
+                                    x: 0
+                                    y: 10
+                                    width: 2
+                                    height: parent.height - 20
+                                    color: modelData.accent
+                                    opacity: theme.index === index ? 1 : 0.45
                                 }
 
-                                Icon {
-                                    visible: theme.index === index
-                                    anchors.right: parent.right
-                                    anchors.rightMargin: 8
+                                Rectangle {
+                                    x: 10
+                                    y: 9
+                                    width: 6
+                                    height: 6
+                                    color: modelData.accent
+                                    opacity: theme.index === index ? 1 : 0.4
+                                }
+
+                                Text {
+                                    x: 10
                                     anchors.bottom: parent.bottom
-                                    anchors.bottomMargin: 8
-                                    name: "check"
-                                    size: 16
-                                    color: "#FFFFFF"
+                                    anchors.bottomMargin: 9
+                                    text: modelData.name
+                                    color: theme.text
+                                    font.pixelSize: theme.microSize
+                                    font.bold: true
+                                    font.capitalization: Font.AllUppercase
+                                    font.letterSpacing: theme.capsSpacing
                                 }
                             }
 
                             MouseArea {
                                 anchors.fill: parent
                                 onClicked: {
-                                    theme.setPalette(index)
+                                    settings.pickPalette(index)
                                     theme.setWallpaper("gradient", String(index))
                                 }
                                 Accessible.name: "Tema " + modelData.name
@@ -1460,7 +1487,6 @@ Item {
 
                         delegate: ArchyRow {
                             glyph: "image"
-                            glyphColor: theme.indigo
                             title: modelData.split("/").pop()
                             subtitle: "Usar como papel de parede"
                             divider: index < sys.wallpaperImages().length - 1
@@ -1471,7 +1497,6 @@ Item {
                     ArchyRow {
                         visible: sys.wallpaperImages().length === 0
                         glyph: "image"
-                        glyphColor: theme.gray
                         title: "Nenhuma imagem encontrada"
                         subtitle: "Salve uma foto em Imagens e volte aqui"
                         divider: false
@@ -1482,8 +1507,8 @@ Item {
                     x: 4
                     width: parent.width - 8
                     text: theme.wallpaperKind === "image"
-                          ? "Papel de parede atual: imagem personalizada. Toque em um degradê para voltar."
-                          : "Degradês Archy OS limpos, sem quadriculados ou ruído."
+                          ? "Papel de parede atual: imagem personalizada. Toque em uma direção para voltar."
+                          : "Três direções com a mesma gramática: chapa grafite, fita de luz e caret de acento. Sem quadriculado."
                     color: theme.outline
                     font.pixelSize: 11
                     wrapMode: Text.WordWrap
@@ -1508,7 +1533,7 @@ Item {
                         anchors.fill: parent
                         onClicked: {
                             theme.resetWallpaper()
-                            theme.setPalette(0)
+                            settings.pickPalette(0)
                         }
                         Accessible.name: "Restaurar papel de parede padrão"
                         Accessible.role: Accessible.Button
@@ -1545,7 +1570,6 @@ Item {
 
                         delegate: ArchyRow {
                             glyph: modelData.icon
-                            glyphColor: modelData.tint
                             title: modelData.name
                             subtitle: modelData.ram + " MB estimados"
                             rightText: "Fechar"
@@ -1557,7 +1581,6 @@ Item {
                     ArchyRow {
                         visible: sys.sessions.length === 0
                         glyph: "apps"
-                        glyphColor: theme.gray
                         title: "Nenhum app em segundo plano"
                         divider: false
                     }
@@ -1610,7 +1633,6 @@ Item {
 
                     ArchyRow {
                         glyph: "lock"
-                        glyphColor: theme.green
                         title: "Exigir credencial"
                         subtitle: sys.lockEnabled ? "Ativo" : "Deslizar para desbloquear"
                         hasSwitch: true
@@ -1779,7 +1801,6 @@ Item {
 
                     ArchyRow {
                         glyph: "key"
-                        glyphColor: theme.blue
                         title: "Autenticação em duas etapas"
                         subtitle: settings.totpCount() + " contas configuradas"
                         showChevron: true
@@ -1794,7 +1815,6 @@ Item {
                     }
                     ArchyRow {
                         glyph: "restore"
-                        glyphColor: theme.orange
                         title: "Códigos de recuperação"
                         showChevron: true
                         divider: false
@@ -1924,7 +1944,6 @@ Item {
 
                     ArchyRow {
                         glyph: "shield"
-                        glyphColor: theme.orange
                         title: "Sessão atual"
                         rightText: settings.safeMode() ? "Segura" : "Normal"
                         divider: false
@@ -2165,7 +2184,6 @@ Item {
 
                     ArchyRow {
                         glyph: "cloud"
-                        glyphColor: theme.blue
                         title: "enableCloud"
                         subtitle: "Backup e sincronização na VPS"
                         hasSwitch: true
@@ -2174,7 +2192,6 @@ Item {
                     }
                     ArchyRow {
                         glyph: "refresh"
-                        glyphColor: theme.blue
                         title: "enableStoreUpdates"
                         subtitle: "ArchyOS System: imagem completa pela Store"
                         hasSwitch: true
@@ -2183,7 +2200,6 @@ Item {
                     }
                     ArchyRow {
                         glyph: "settings"
-                        glyphColor: theme.purple
                         title: "enableUiUpdates"
                         subtitle: "ArchyOS UI: QML e configuração em poucos MB"
                         hasSwitch: true
@@ -2192,7 +2208,6 @@ Item {
                     }
                     ArchyRow {
                         glyph: "widgets"
-                        glyphColor: theme.purple
                         title: "enableWidgets"
                         subtitle: "Widgets na tela inicial"
                         hasSwitch: true
@@ -2201,7 +2216,6 @@ Item {
                     }
                     ArchyRow {
                         glyph: "shield"
-                        glyphColor: theme.orange
                         title: "enableSafeMode"
                         subtitle: "Modo de recuperação"
                         hasSwitch: true
@@ -2210,7 +2224,6 @@ Item {
                     }
                     ArchyRow {
                         glyph: "check"
-                        glyphColor: theme.green
                         title: "enableOnboarding"
                         subtitle: "Assistente de primeira inicialização"
                         hasSwitch: true
@@ -2219,7 +2232,6 @@ Item {
                     }
                     ArchyRow {
                         glyph: "leaf"
-                        glyphColor: theme.green
                         title: "enableEcoMode"
                         subtitle: "Animações reduzidas e coleta mais lenta"
                         hasSwitch: true
@@ -2229,7 +2241,6 @@ Item {
                     }
                     ArchyRow {
                         glyph: "apps"
-                        glyphColor: theme.orange
                         title: "enableExternalApps"
                         subtitle: "Entradas .desktop do sistema"
                         hasSwitch: true
@@ -2238,7 +2249,6 @@ Item {
                     }
                     ArchyRow {
                         glyph: "info"
-                        glyphColor: theme.gray
                         title: "enableTelemetry"
                         subtitle: "Envio anônimo de diagnósticos"
                         hasSwitch: true
@@ -2246,6 +2256,60 @@ Item {
                         divider: false
                         onToggled: settings.setFeature("enableTelemetry", !settings.feature("enableTelemetry", false))
                     }
+                }
+            }
+        }
+    }
+
+    // ----------------------------------------------------------- apps page
+    Component {
+        id: appsPage
+
+        Flickable {
+            anchors.fill: parent
+            contentWidth: width
+            contentHeight: appsColumn.height + 20
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+
+            Column {
+                id: appsColumn
+                x: 16
+                y: 4
+                width: parent.width - 32
+                spacing: 10
+
+                ArchyGroup {
+                    header: "Instalados no sistema"
+
+                    ArchyRow {
+                        glyph: "refresh"
+                        title: "Procurar de novo"
+                        subtitle: "Relê /usr/share/applications e os temas de ícones"
+                        showChevron: true
+                        divider: sys.externalApps.length > 0
+                        onClicked: sys.refreshExternalApps()
+                    }
+
+                    Repeater {
+                        model: sys.externalApps
+
+                        delegate: ArchyRow {
+                            appId: modelData.id
+                            title: modelData.name
+                            divider: index < sys.externalApps.length - 1
+                            onClicked: sys.launchExternal(modelData.id)
+                        }
+                    }
+                }
+
+                Text {
+                    width: parent.width
+                    visible: sys.externalApps.length === 0
+                    text: "Nenhum app .desktop encontrado. Instale pelo pacman e procure de novo."
+                    color: theme.outline
+                    font.pixelSize: 11
+                    wrapMode: Text.WordWrap
                 }
             }
         }
@@ -2317,7 +2381,6 @@ Item {
 
                         delegate: ArchyRow {
                             glyph: modelData.name.indexOf("USB") >= 0 ? "usb" : "files"
-                            glyphColor: theme.blue
                             title: modelData.name
                             subtitle: modelData.text + " · " + Math.round(modelData.pct) + "%"
                             divider: index < sys.storages.length - 1
@@ -2406,13 +2469,11 @@ Item {
 
                     ArchyRow {
                         glyph: "clock"
-                        glyphColor: theme.blue
                         title: "Último backup"
                         rightText: sys.cloudLastBackup
                     }
                     ArchyRow {
                         glyph: "server"
-                        glyphColor: theme.green
                         title: "Espaço na VPS"
                         rightText: sys.cloudBytesText
                     }
@@ -2894,7 +2955,6 @@ Item {
 
                     ArchyRow {
                         glyph: "terminal"
-                        glyphColor: theme.green
                         title: "Registros do sistema"
                         subtitle: "Filtrar, ler e exportar logs"
                         showChevron: true
@@ -2903,7 +2963,6 @@ Item {
                     }
                     ArchyRow {
                         glyph: "image"
-                        glyphColor: theme.blue
                         title: "Capturar tela"
                         subtitle: "Salvar screenshot no armazenamento"
                         showChevron: true
@@ -2915,7 +2974,6 @@ Item {
                     }
                     ArchyRow {
                         glyph: "info"
-                        glyphColor: theme.purple
                         title: "Notas de lançamento"
                         subtitle: {
                             if (typeof sys.releaseNotes === "function")
@@ -2943,7 +3001,6 @@ Item {
 
                     ArchyRow {
                         glyph: "grid"
-                        glyphColor: theme.green
                         title: "Widgets na tela inicial"
                         hasSwitch: true
                         checked: typeof sys.widgetsEnabled !== "undefined" ? sys.widgetsEnabled : true
@@ -2964,7 +3021,6 @@ Item {
 
                         ArchyRow {
                             glyph: "power"
-                            glyphColor: theme.blue
                             title: "Botão externo conectado"
                             subtitle: "Disponível apenas neste dispositivo"
                             divider: false

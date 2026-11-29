@@ -72,34 +72,65 @@ Item {
     }
 
     // ------------------------------------------------------------- clock
-    Column {
+    // Silkscreen block: accent caret, caps kicker, left-aligned time and a
+    // hairline register under it.  Same grammar as the launcher plate.
+    Item {
         id: clockBox
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: 58
-        spacing: 0
+        x: 16
+        y: 62
+        width: lock.width - 32
+        height: 150
         opacity: lock.authOpen ? 0 : 1
 
         Behavior on opacity {
             NumberAnimation { duration: lock.animMs }
         }
 
-        Text {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: sys.dateStr
-            color: theme.text
-            font.pixelSize: 12
-            font.bold: true
-            opacity: 0.9
+        Rectangle {
+            x: 0
+            y: 1
+            width: 2
+            height: 14
+            color: theme.primary
         }
 
         Text {
-            anchors.horizontalCenter: parent.horizontalCenter
+            x: 10
+            y: -2
+            text: "ArchyOS"
+            color: theme.primary
+            font.pixelSize: theme.microSize
+            font.bold: true
+            font.capitalization: Font.AllUppercase
+            font.letterSpacing: 1.6
+        }
+
+        Text {
+            x: -3
+            y: 18
             text: sys.clock
             color: theme.text
-            font.pixelSize: 76
+            font.pixelSize: 62
             font.weight: Font.Light
-            font.letterSpacing: -3
-            y: -6
+            font.letterSpacing: -2.4
+        }
+
+        Rectangle {
+            y: 104
+            width: parent.width
+            height: 1
+            color: theme.hairline
+            opacity: 0.7
+        }
+
+        Text {
+            y: 112
+            text: sys.dateStr
+            color: theme.subtext
+            font.pixelSize: 10
+            font.bold: true
+            font.capitalization: Font.AllUppercase
+            font.letterSpacing: 1.1
         }
     }
 
@@ -116,9 +147,8 @@ Item {
 
         Icon {
             name: sys.lockEnabled ? "lock" : "chevron-up"
-            size: 15
-            color: theme.text
-            opacity: 0.8
+            size: 14
+            color: theme.primary
             anchors.horizontalCenter: parent.horizontalCenter
         }
 
@@ -127,8 +157,10 @@ Item {
                 ? "Deslize para cima para desbloquear"
                 : (sys.lockMode === "pin" ? "Deslize para cima e digite o PIN" : "Deslize para cima e digite a senha")
             color: theme.text
-            font.pixelSize: 11
-            opacity: 0.85
+            font.pixelSize: 10
+            font.capitalization: Font.AllUppercase
+            font.letterSpacing: 0.8
+            opacity: 0.9
             anchors.horizontalCenter: parent.horizontalCenter
         }
 

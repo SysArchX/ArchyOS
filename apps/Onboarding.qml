@@ -322,7 +322,6 @@ Item {
                 ArchyGroup {
                     ArchyRow {
                         glyph: "wifi"
-                        glyphColor: theme.blue
                         title: "Wi-Fi"
                         subtitle: sys.wifiOn ? (sys.ssid || "Procurando rede…") : "Desligado"
                         hasSwitch: true
@@ -341,7 +340,6 @@ Item {
 
                         delegate: ArchyRow {
                             glyph: modelData.secured ? "lock" : "wifi"
-                            glyphColor: modelData.active ? theme.blue : theme.gray
                             title: modelData.ssid
                             subtitle: modelData.active ? "Conectado" : "Disponível"
                             rightText: modelData.active ? "✓" : ""
@@ -353,7 +351,6 @@ Item {
                     ArchyRow {
                         visible: sys.wifiNetworks.length === 0 && !sys.wifiScanning
                         glyph: "search"
-                        glyphColor: theme.gray
                         title: "Nenhuma rede encontrada"
                         subtitle: "Você pode continuar sem conexão"
                         divider: false
@@ -685,7 +682,6 @@ Item {
 
                     ArchyRow {
                         glyph: "cloud"
-                        glyphColor: theme.blue
                         title: "Backup automático"
                         subtitle: "Diário quando houver Wi-Fi"
                         hasSwitch: true
