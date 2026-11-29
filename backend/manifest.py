@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 
-from .permissions import CAPABILITIES
+from .permissions import CAPABILITIES, CAPABILITY_TOKENS
 from .securefs import valid_app_id
 
 MANIFEST_VERSION = 2
@@ -136,7 +136,7 @@ def clean_v2_fields(raw: object, strict: bool = False) -> dict:
 
     if "capabilities" in raw:
         result["capabilities"] = clean_string_list(
-            raw.get("capabilities"), allowed=CAPABILITIES, strict=strict
+            raw.get("capabilities"), allowed=CAPABILITY_TOKENS, strict=strict
         )
 
     if "dependencies" in raw:
@@ -227,7 +227,7 @@ def merge_manifest(
     result["capabilities"] = _merge_list(
         installed_fields.get("capabilities"),
         catalog_fields.get("capabilities"),
-        allowed=CAPABILITIES,
+        allowed=CAPABILITY_TOKENS,
     )
     result["dependencies"] = _merge_list(
         installed_fields.get("dependencies"), catalog_fields.get("dependencies")

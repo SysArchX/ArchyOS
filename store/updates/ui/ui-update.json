@@ -3,8 +3,8 @@
   "changelog": "Store: instalar apps sem erro de dependencias (aceite explicito dos pacotes), redesign Chapa com 3 paletas, icones proprios, pagina Apps do Sistema e fixar qualquer app na Home/Dock.",
   "minOsVersion": "1.0.0",
   "released": "2026-11-29T19:30:38Z",
-  "sha256": "e17a2f0edd6fca6a672b0c6023fe493177b01909d9d8d2432b06fad4033abb20",
-  "size": 410979,
+  "sha256": "7b74c124da1350669c7e4c1b88488b3848d7cc0c52f883be841320b77c3e32d3",
+  "size": 411168,
   "url": "http://163.176.170.31:8090/updates/ui/ui-update-1.3.2.tar.gz",
   "version": "1.3.2"
 }

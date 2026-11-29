@@ -26,6 +26,26 @@ CAPABILITIES = frozenset(
         "store",
         "settings",
         "camera",
+        "media",
+    }
+)
+
+# Fine-grained tokens advertised by hosted packages, derived from the coarse
+# permissions above by store/apps_data.py.  They are informational for the UI:
+# check() still grants by coarse permission, so a manifest is valid when it
+# declares tokens from this table and permissions from CAPABILITIES.
+CAPABILITY_TOKENS = frozenset(
+    {
+        "files.read",
+        "files.write",
+        "network.http",
+        "vault.secrets",
+        "vault.totp",
+        "terminal.spawn",
+        "media.playback",
+        "camera.capture",
+        "system.packages",
+        "store.catalog",
     }
 )
 
