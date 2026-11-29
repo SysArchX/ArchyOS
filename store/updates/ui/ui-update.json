@@ -3,8 +3,8 @@
   "changelog": "Store com catalogo v2 corrigido, backup SSH sem erro no Windows, sistema 1.3.0, icones sem corte e animacoes.",
   "minOsVersion": "1.0.0",
   "released": "2026-11-28T00:00:00Z",
-  "sha256": "8d7df51d17ae2a5de00402f02ae65a3c6bbe9d3bd52108daf2d1d7ed75a7db3e",
-  "size": 251214,
+  "sha256": "d0355fb1721996ebbf988a8add3179b1e79827a3535004191ce50c041e11bfd2",
+  "size": 251254,
   "url": "http://163.176.170.31:8090/updates/ui/ui-update-1.3.1.tar.gz",
   "version": "1.3.1"
 }
